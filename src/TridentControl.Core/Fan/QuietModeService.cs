@@ -58,8 +58,14 @@ public sealed class QuietModeService : IAsyncDisposable
             Apply(d);
             if (_policy.State == QuietState.Quiet && _fan.SupportsManualLevels && r.At - _lastKeepAlive > _keepAlive)
             {
-                _fan.KeepAlive();
-                _lastKeepAlive = r.At;
+                try { _fan.KeepAlive(); _lastKeepAlive = r.At; }
+                catch (Exception ex)
+                {
+                    try { _fan.SetAuto(); } catch { }
+                    _policy.Disable();
+                    Changed?.Invoke(QuietState.Off, r, $"Fan seviyesi korunamadı, otomatiğe dönüldü: {ex.Message}");
+                    return;
+                }
             }
             Changed?.Invoke(_policy.State, r, d.Reason);
         }

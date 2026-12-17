@@ -64,7 +64,7 @@ public sealed record QuietModeOptions
     public double GpuLimitC { get; init; } = 80;
     public double HysteresisC { get; init; } = 10;
     public TimeSpan CoolDown { get; init; } = TimeSpan.FromSeconds(30);
-    /// <summary>Victus S'de manuel seviye (yüz RPM). 0 = BIOS'un kendi en düşük eğrisi.</summary>
+    /// <summary>Victus S'de manuel seviye (yüz RPM). 0 = BIOS fan tablosundaki en düşük seviye.</summary>
     public int CpuFanHundreds { get; init; } = 0;
     public int GpuFanHundreds { get; init; } = 0;
 }

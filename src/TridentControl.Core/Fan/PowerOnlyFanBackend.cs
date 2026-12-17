@@ -11,7 +11,7 @@ public sealed class PowerOnlyFanBackend(PowerPlanService power) : IFanBackend
 {
     private int? _original;
 
-    public string Description => "Güç planı (işlemci boost kapalı)";
+    public string Description => "Güç planı";
     public bool SupportsManualLevels => false;
 
     public void SetQuiet(int cpuHundredsRpm, int gpuHundredsRpm)
@@ -39,14 +39,15 @@ public static class FanBackendFactory
         {
             var bios = new HpWmiBios();
             var probe = new HpFanController(bios, HpThermalFamily.Unknown);
-            // Linux hp-wmi aileyi anakart koduna göre seçer; burada model adı + termal politika sürümü
-            // ile yaklaşık tahmin ediyoruz. Yeni bir cihazda önce tools/hp-wmi-probe ile doğrula.
-            var model = ReadModel();
+            // Önce anakart koduna bakılır. Listede yoksa model adı + termal politika sürümüyle tahmin edilir;
+            // böyle bir cihazda önce tools/hp-wmi-probe ile doğrula.
+            if (HpBoards.Lookup(ReadWmi("Win32_BaseBoard", "Product")) is { } known) return new HpFanController(bios, known);
+            var model = ReadWmi("Win32_ComputerSystem", "Model");
             var version = probe.ReadThermalPolicyVersion();
             var family = model.Contains("victus", StringComparison.OrdinalIgnoreCase)
-                ? (version == 1 ? HpThermalFamily.VictusSOrOmenV1 : HpThermalFamily.Victus)
+                ? HpThermalFamily.Victus
                 : model.Contains("omen", StringComparison.OrdinalIgnoreCase)
-                    ? (version == 0 ? HpThermalFamily.OmenV0 : HpThermalFamily.VictusSOrOmenV1)
+                    ? (version == 0 ? HpThermalFamily.OmenV0 : HpThermalFamily.OmenV1)
                     : HpThermalFamily.Unknown;
             if (family == HpThermalFamily.Unknown) return new PowerOnlyFanBackend(power);
             return new HpFanController(bios, family);
@@ -57,10 +58,10 @@ public static class FanBackendFactory
         }
     }
 
-    private static string ReadModel()
+    private static string ReadWmi(string cls, string prop)
     {
-        using var s = new System.Management.ManagementObjectSearcher("SELECT Model FROM Win32_ComputerSystem");
-        foreach (var o in s.Get()) return o["Model"]?.ToString() ?? "";
+        using var s = new System.Management.ManagementObjectSearcher($"SELECT {prop} FROM {cls}");
+        foreach (var o in s.Get()) return o[prop]?.ToString() ?? "";
         return "";
     }
 }
