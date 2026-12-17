@@ -1,0 +1,40 @@
+// Geliştirici modu: bilgisayar mühendisliği öğrencisi için gündelik kolaylıklar.
+[
+  {
+    "id": "dev.longpaths",
+    "title": "Uzun dosya yolları",
+    "description": "260 karakter sınırı kalkar. node_modules ve derin Java/Gradle klasörlerinde \"path too long\" hatası biter.",
+    "profile": "dev",
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "dev.devmode",
+    "title": "Windows Geliştirici Modu",
+    "description": "Yönetici olmadan sembolik bağlantı (symlink) oluşturmayı ve imzasız uygulama paketlerini yüklemeyi açar.",
+    "profile": "dev",
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock", "name": "AllowDevelopmentWithoutDevLicense", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "dev.file-ext",
+    "title": "Dosya uzantılarını göster",
+    "description": "Gezginde .env, .json, .exe gibi uzantılar görünür. Hem kod yazarken hem güvenlik için önemli.",
+    "profile": "dev",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideFileExt", "valueKind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "dev.hidden-files",
+    "title": "Gizli dosyaları göster",
+    "description": ".git, .vscode gibi klasörler gezginde görünür.",
+    "profile": "dev",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Hidden", "valueKind": "DWord", "value": 1 }
+    ]
+  }
+]

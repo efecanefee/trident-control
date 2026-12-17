@@ -1,0 +1,23 @@
+// Sessiz mod (sadece prize takılıyken). Pil ayarlarına dokunulmaz.
+// Prize takınca fanın hemen bağırmasının ana sebebi işlemcinin turbo hızlarına çıkması.
+[
+  {
+    "id": "quiet.boost-efficient",
+    "title": "Turbo verimli modda",
+    "description": "İşlemci turboyu sadece gerçekten gerektiğinde kullanır. Isı ve fan sesi belirgin düşer, oyunda fark küçüktür.",
+    "profile": "quiet",
+    "actions": [
+      { "type": "powercfg", "subgroup": "SUB_PROCESSOR", "setting": "PERFBOOSTMODE", "acValue": 3 }
+    ]
+  },
+  {
+    "id": "quiet.boost-off",
+    "title": "Turbo tamamen kapalı (en sessiz)",
+    "description": "İşlemci taban hızında kalır. Ders, kod, film için ideal; oyunda FPS düşer.",
+    "profile": "quiet",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "powercfg", "subgroup": "SUB_PROCESSOR", "setting": "PERFBOOSTMODE", "acValue": 0 }
+    ]
+  }
+]

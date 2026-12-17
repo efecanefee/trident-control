@@ -1,0 +1,96 @@
+using TridentControl.Core.Sensors;
+
+namespace TridentControl.Core.Fan;
+
+/// <summary>
+/// Tek tuşla sessiz mod. 2 sn'de bir sıcaklığa bakar, QuietModePolicy'ye sorar, kararı donanıma uygular.
+/// Uygulama kapanırsa fanlar otomatiğe döner; uygulama çökerse HP firmware'i en geç 120 sn sonra kendi döner.
+/// </summary>
+public sealed class QuietModeService : IAsyncDisposable
+{
+    private readonly IFanBackend _fan;
+    private readonly TemperatureMonitor _temps;
+    private readonly QuietModePolicy _policy;
+    private readonly TimeSpan _keepAlive = TimeSpan.FromSeconds(90);
+    private CancellationTokenSource? _cts;
+    private Task? _loop;
+    private DateTimeOffset _lastKeepAlive;
+
+    public event Action<QuietState, TemperatureReading, string>? Changed;
+
+    public QuietModeService(IFanBackend fan, TemperatureMonitor temps, QuietModeOptions options)
+    {
+        _fan = fan;
+        _temps = temps;
+        Options = options;
+        _policy = new QuietModePolicy(options);
+    }
+
+    public QuietModeOptions Options { get; }
+    public QuietState State => _policy.State;
+
+    public void Toggle()
+    {
+        if (_policy.State == QuietState.Off) Start(); else _ = StopAsync();
+    }
+
+    public void Start()
+    {
+        Apply(_policy.Enable());
+        _cts = new CancellationTokenSource();
+        _loop = Task.Run(() => LoopAsync(_cts.Token));
+    }
+
+    public async Task StopAsync()
+    {
+        _cts?.Cancel();
+        if (_loop is not null) { try { await _loop; } catch (OperationCanceledException) { } }
+        Apply(_policy.Disable());
+    }
+
+    private async Task LoopAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        while (await timer.WaitForNextTickAsync(ct))
+        {
+            var r = _temps.Read();
+            var d = _policy.Decide(r.CpuC, r.GpuC, r.At);
+            Apply(d);
+            if (_policy.State == QuietState.Quiet && _fan.SupportsManualLevels && r.At - _lastKeepAlive > _keepAlive)
+            {
+                _fan.KeepAlive();
+                _lastKeepAlive = r.At;
+            }
+            Changed?.Invoke(_policy.State, r, d.Reason);
+        }
+    }
+
+    private void Apply(QuietDecision d)
+    {
+        try
+        {
+            switch (d.Command)
+            {
+                case FanCommand.Quiet:
+                    _fan.SetQuiet(Options.CpuFanHundreds, Options.GpuFanHundreds);
+                    _lastKeepAlive = DateTimeOffset.Now;
+                    break;
+                case FanCommand.Auto:
+                    _fan.SetAuto();
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            // Donanım komutu başarısızsa en güvenli yol: otomatiğe dön ve modu kapat.
+            try { _fan.SetAuto(); } catch { }
+            _policy.Disable();
+            Changed?.Invoke(QuietState.Off, _temps.Read(), $"Fan komutu başarısız: {ex.Message}");
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_policy.State != QuietState.Off) await StopAsync();
+    }
+}

@@ -1,0 +1,45 @@
+# HP Victus / Omen fan denetimi
+
+## Sorun
+
+Birçok Victus ve Omen modeli prize takılınca daha yüksek güç sınırına ve daha sert bir fan eğrisine geçer. Pilde işlemci az güç çektiği için fan sessizdir; prizde boşta bile fan döner.
+
+## Neden fanları tamamen kapatmıyoruz
+
+Bu cihazlarda işlemci ve ekran kartı ağır yükte birkaç saniyede 90 °C'yi geçebilir. Fan dururken ısı yükselirse işlemci kendini yavaşlatır (FPS düşer), uzun vadede de pil, menteşe çevresi ve VRM bileşenleri yıpranır. Bu yüzden sessiz mod fanı en düşük seviyeye indirir, sıcaklık sınırında otomatiğe döner, ve ısı okunamazsa hiç açılmaz.
+
+## Arayüz
+
+HP, BIOS'a `root\wmi` altındaki `hpqBIntM` sınıfıyla erişim verir. Girdi `hpqBDataIn` yapısıdır:
+
+| Alan | Değer |
+|---|---|
+| Sign | "SECU" |
+| Command | 0x20008 (oyun komutları) |
+| CommandType | aşağıdaki tablo |
+| Size | veri baytı sayısı |
+| hpqBData | 128 baytlık veri |
+
+Çıktı boyutuna göre `hpqBIOSInt0/4/128/1024/4096` yöntemlerinden biri çağrılır.
+
+| CommandType | Anlamı |
+|---|---|
+| 0x10 | Fan sayısı; manuel modu canlı tutmak için de kullanılır |
+| 0x11 | Fan hızı (klasik) |
+| 0x1A | Termal profil ayarla: veri {0xFF, profil} |
+| 0x26 / 0x27 | Maksimum fan oku / ayarla |
+| 0x28 | Sistem tasarım verisi; 4. bayt termal politika sürümü |
+| 0x2D / 0x2E | Victus S fan hızı oku / ayarla (100 rpm birimi, 0 = otomatik) |
+
+Termal profiller: klasik Victus Varsayılan 0x00, Performans 0x01, Sessiz 0x03. Victus S ve Omen v1: Varsayılan 0x30, Performans 0x31 (sessiz profil yok). Omen v0: 0, 1, 2 (serin).
+
+Firmware, elle verilen fan seviyesini 120 saniye sonra kendi moduna döndürür. Uygulama bu yüzden 90 saniyede bir canlı tutma komutu yollar. Uygulama çökerse bu güvenlik ağı fanları geri açar.
+
+Bu tablo Linux çekirdeğindeki `hp-wmi` sürücüsünün davranışından ve topluluk araçlarından derlendi. Bu projedeki kod sıfırdan yazıldı; her cihazda önce `tools/hp-wmi-probe.ps1` ile doğrulanmalı.
+
+## Kendi başına deneyebileceklerin
+
+- HP Destek Asistanı'ndan BIOS ve sürücü güncellemesi.
+- Bazı modellerde BIOS'ta "Fan Always On" seçeneği var; açıksa kapatmak boştaki fan sesini azaltabilir.
+- OMEN Gaming Hub'da "Sessiz" ya da "Dengeli" mod.
+- Fan ızgarası temizliği; birkaç yıllık cihazda termal macun yenileme.

@@ -1,0 +1,187 @@
+<Window x:Class="TridentControl.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:TridentControl.App.Views"
+        xmlns:vm="clr-namespace:TridentControl.App.ViewModels"
+        Title="TridentControl" Width="980" Height="660" MinWidth="760" MinHeight="520"
+        Background="{StaticResource Kar}" FontFamily="{StaticResource Govde}"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+
+  <Window.Resources>
+    <vm:PageVisibility x:Key="Sayfa"/>
+    <vm:EmptyToCollapsed x:Key="BossaGizle"/>
+
+    <!-- Ayar satırı: başlık + açıklama solda, anahtar sağda, altında ince çizgi -->
+    <DataTemplate x:Key="AyarSatiri" DataType="{x:Type vm:TweakItem}">
+      <Grid Margin="0,0,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,14,24,14">
+          <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Description}" Style="{StaticResource Aciklama}"/>
+          <TextBlock Text="{Binding Note}" Foreground="{StaticResource Kor}" FontSize="{StaticResource FsKucuk}"
+                     Visibility="{Binding Note, Converter={StaticResource BossaGizle}}"/>
+        </StackPanel>
+        <CheckBox Grid.Column="1" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
+                  IsChecked="{Binding IsOn, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}"/>
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1" Background="{StaticResource Cizgi}"/>
+      </Grid>
+    </DataTemplate>
+
+    <Style x:Key="Liste" TargetType="ItemsControl">
+      <Setter Property="ItemTemplate" Value="{StaticResource AyarSatiri}"/>
+      <Setter Property="Focusable" Value="False"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="180"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Sol menü -->
+    <DockPanel Background="{StaticResource Panel}">
+      <TextBlock DockPanel.Dock="Top" Text="TridentControl" FontFamily="{StaticResource Baslik}"
+                 FontSize="{StaticResource FsAra}" FontWeight="SemiBold" Margin="22,28,0,24"/>
+      <TextBlock DockPanel.Dock="Bottom" Text="{Binding FanBackend}" Style="{StaticResource Aciklama}"
+                 FontSize="{StaticResource FsKucuk}" Margin="22,0,16,20"/>
+      <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding Page, Mode=TwoWay}"
+               ItemContainerStyle="{StaticResource MenuOgesi}" Background="Transparent" BorderThickness="0"
+               AutomationProperties.Name="Sayfalar"/>
+    </DockPanel>
+    <Border Grid.Column="0" Width="1" HorizontalAlignment="Right" Background="{StaticResource Cizgi}"/>
+
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <Grid Margin="{StaticResource SayfaBosluk}" MaxWidth="760" HorizontalAlignment="Left">
+
+          <!-- ANA -->
+          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Ana}">
+            <v:IsiSeridi Etiket="İşlemci" Deger="{Binding Cpu}" Sinir="{Binding CpuLimit}" Margin="0,0,0,8"/>
+            <v:IsiSeridi Etiket="Ekran kartı" Deger="{Binding Gpu}" Sinir="{Binding GpuLimit}"/>
+            <Border Style="{StaticResource Ayirici}"/>
+
+            <Grid Margin="0,0,0,14">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Sessiz mod" Style="{StaticResource SatirBasligi}"/>
+                <TextBlock Text="{Binding QuietReason}" Style="{StaticResource Aciklama}"/>
+              </StackPanel>
+              <CheckBox Grid.Column="1" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
+                        IsChecked="{Binding QuietOn, Mode=TwoWay}" AutomationProperties.Name="Sessiz mod"/>
+            </Grid>
+            <Border Height="1" Background="{StaticResource Cizgi}"/>
+
+            <Grid Margin="0,14">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Oyun modu" Style="{StaticResource SatirBasligi}"/>
+                <TextBlock Text="Oyun modu, DVR kaydı ve zamanlayıcı ayarları. Hepsi geri alınabilir." Style="{StaticResource Aciklama}"/>
+              </StackPanel>
+              <CheckBox Grid.Column="1" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
+                        IsChecked="{Binding GameOn, Mode=TwoWay}" AutomationProperties.Name="Oyun modu"/>
+            </Grid>
+            <Border Height="1" Background="{StaticResource Cizgi}"/>
+
+            <Grid Margin="0,14">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Geliştirici modu" Style="{StaticResource SatirBasligi}"/>
+                <TextBlock Text="Uzun dosya yolları, geliştirici modu ve dosya uzantıları." Style="{StaticResource Aciklama}"/>
+              </StackPanel>
+              <CheckBox Grid.Column="1" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
+                        IsChecked="{Binding DevOn, Mode=TwoWay}" AutomationProperties.Name="Geliştirici modu"/>
+            </Grid>
+          </StackPanel>
+
+          <!-- FAN -->
+          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Fan}">
+            <TextBlock Text="Fan" Style="{StaticResource SayfaBasligi}"/>
+            <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,20"
+                       Text="Sessiz modda fanlar en düşük seviyeye iner. İşlemci 90°, ekran kartı 80° olursa fanlar hemen kendi ayarına döner; ısı 10° düşüp 30 saniye öyle kalınca sessize geri geçer. Uygulama kapanınca fanlar otomatiğe döner."/>
+            <v:IsiSeridi Etiket="İşlemci" Deger="{Binding Cpu}" Sinir="{Binding CpuLimit}" Margin="0,0,0,8"/>
+            <v:IsiSeridi Etiket="Ekran kartı" Deger="{Binding Gpu}" Sinir="{Binding GpuLimit}"/>
+            <Border Style="{StaticResource Ayirici}"/>
+            <TextBlock Text="Bu bilgisayarda kullanılan yol" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding FanBackend}" Style="{StaticResource Aciklama}"/>
+            <TextBlock Style="{StaticResource Aciklama}" Margin="0,12,0,0"
+                       Text="Fanları tamamen durdurmak yok. Isı sensörü okunamazsa da sessiz mod açılmaz, fanlar otomatikte kalır."/>
+            <Border Style="{StaticResource Ayirici}"/>
+            <TextBlock Text="Prizde ısıyı düşüren güç ayarları" Style="{StaticResource SatirBasligi}" Margin="0,0,0,4"/>
+            <ItemsControl ItemsSource="{Binding Quiet}" Style="{StaticResource Liste}"/>
+          </StackPanel>
+
+          <!-- AYARLAR -->
+          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Ayarlar}">
+            <TextBlock Text="Oyun ayarları" Style="{StaticResource SayfaBasligi}"/>
+            <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,8"
+                       Text="Her ayar açılmadan önce eski hali saklanır. Anahtarı kapatmak o ayarı ilk haline döndürür."/>
+            <ItemsControl ItemsSource="{Binding Game}" Style="{StaticResource Liste}"/>
+          </StackPanel>
+
+          <!-- GELİŞTİRİCİ -->
+          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Geliştirici}">
+            <TextBlock Text="Geliştirici" Style="{StaticResource SayfaBasligi}"/>
+            <ItemsControl ItemsSource="{Binding Dev}" Style="{StaticResource Liste}"/>
+            <Border Style="{StaticResource Ayirici}"/>
+            <WrapPanel>
+              <Button Content="Açık portları göster" Command="{Binding PortsCommand}" Style="{StaticResource DuzDugme}" Margin="0,0,12,0"/>
+              <Button Content="Araç sürümlerini kontrol et" Command="{Binding ToolsCommand}" Style="{StaticResource DuzDugme}"/>
+            </WrapPanel>
+            <ItemsControl ItemsSource="{Binding Tools}" Margin="0,16,0,0" FontFamily="Cascadia Mono, Consolas"/>
+            <ItemsControl ItemsSource="{Binding Ports}" Margin="0,16,0,0" FontFamily="Cascadia Mono, Consolas"/>
+          </StackPanel>
+
+          <!-- ÖLÇÜM -->
+          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Ölçüm}">
+            <TextBlock Text="Önce ve sonra ölçümü" Style="{StaticResource SayfaBasligi}"/>
+            <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,20"
+                       Text="Oyunda aynı sahneyi PresentMon ile iki kez kaydet: ayarlardan önce ve sonra. İki CSV dosyasını seçince ortalama FPS, %1 düşük FPS ve takılma sayısı karşılaştırılır."/>
+            <Button Content="İki CSV dosyası seç" Command="{Binding RunBenchCommand}" Style="{StaticResource AnaDugme}" HorizontalAlignment="Left"/>
+            <TextBlock Text="{Binding BenchResult}" Margin="0,20,0,0" FontSize="{StaticResource FsAra}"/>
+          </StackPanel>
+
+          <!-- YAPAY ZEKÂ -->
+          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Yapay zekâ'}">
+            <TextBlock Text="Yapay zekâ ile tanı" Style="{StaticResource SayfaBasligi}"/>
+            <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,20"
+                       Text="Bilgisayarın kısa bir özeti çıkarılır. Göndermeden önce aşağıda okuyup düzenleyebilirsin. Ad, kullanıcı adı ve seri numarası rapora girmez. Kendi Anthropic hesabınla çalışır."/>
+            <Button Content="Özeti hazırla" Command="{Binding BuildReportCommand}" Style="{StaticResource DuzDugme}" HorizontalAlignment="Left"/>
+            <TextBox Text="{Binding AiReport, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                     MinHeight="140" Margin="0,16,0,12" Padding="10" BorderBrush="{StaticResource Cizgi}"
+                     Background="{StaticResource Panel}" FontFamily="Cascadia Mono, Consolas"
+                     Visibility="{Binding AiReport, Converter={StaticResource BossaGizle}}"
+                     AutomationProperties.Name="Gönderilecek özet"/>
+            <Button Content="Özeti gönder ve öneri al" Command="{Binding AnalyzeCommand}" Style="{StaticResource AnaDugme}" HorizontalAlignment="Left"
+                    Visibility="{Binding AiReport, Converter={StaticResource BossaGizle}}"/>
+            <TextBlock Text="{Binding AiResult}" Margin="0,20,0,0"/>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+
+      <!-- Alt şerit: her sayfada geri alma -->
+      <Border Grid.Row="1" BorderBrush="{StaticResource Cizgi}" BorderThickness="0,1,0,0" Background="{StaticResource Panel}">
+        <Grid Margin="40,12">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Status}" FontSize="{StaticResource FsKucuk}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+            <TextBlock Text="{Binding BackupInfo}" FontSize="{StaticResource FsKucuk}" Foreground="{StaticResource Sis}"/>
+          </StackPanel>
+          <Button Grid.Column="1" Content="Tümünü geri al" Command="{Binding UndoAllCommand}" Style="{StaticResource DuzDugme}"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,67 @@
+// Oyun modu. Her madde geri alınabilir; eski değer önce yedeklenir.
+// Windows Defender, Windows Update, çekirdek yalıtımı ve anti-cheat servislerine dokunulmaz.
+[
+  {
+    "id": "game.gamemode",
+    "title": "Windows Oyun Modu açık",
+    "description": "Windows oyun çalışırken arka plan işlerini ve güncelleme kurulumunu erteler.",
+    "profile": "game",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "AutoGameModeEnabled", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "game.dvr-off",
+    "title": "Arka planda oyun kaydı kapalı",
+    "description": "Game DVR sürekli son dakikaları kaydeder; bu GPU ve disk yükü demek. Elle kayıt (Win+Alt+R) çalışmaya devam eder.",
+    "profile": "game",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_Enabled", "valueKind": "DWord", "value": 0 },
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "valueKind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "game.hags",
+    "title": "Donanım hızlandırmalı GPU zamanlaması",
+    "description": "GPU kendi bellek kuyruğunu yönetir, kare gecikmesi azalabilir. Yeniden başlatma gerekir.",
+    "profile": "game",
+    "requiresRestart": true,
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "name": "HwSchMode", "valueKind": "DWord", "value": 2 }
+    ]
+  },
+  {
+    "id": "game.mmcss",
+    "title": "Oyunlara multimedya önceliği",
+    "description": "Windows'un çoklu ortam zamanlayıcısı ön plandaki oyuna daha fazla işlemci ve GPU önceliği verir.",
+    "profile": "game",
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "valueKind": "DWord", "value": 10 },
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "GPU Priority", "valueKind": "DWord", "value": 8 },
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Priority", "valueKind": "DWord", "value": 6 },
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Scheduling Category", "valueKind": "String", "value": "High" }
+    ]
+  },
+  {
+    "id": "game.mouse-raw",
+    "title": "Fare ivmesi kapalı",
+    "description": "\"İşaretçi hassasiyetini artır\" kapanır; nişan alırken fare hareketi hızdan bağımsız olur. CS2 zaten ham giriş kullanır, masaüstünde fark edilir.",
+    "profile": "game",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseSpeed", "valueKind": "String", "value": "0" },
+      { "type": "registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold1", "valueKind": "String", "value": "0" },
+      { "type": "registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold2", "valueKind": "String", "value": "0" }
+    ]
+  },
+  {
+    "id": "game.sysmain-manual",
+    "title": "SysMain (Superfetch) elle başlasın",
+    "description": "SSD'li sistemlerde oyun sırasında disk ve RAM'i meşgul edebilir. Varsayılan kapalı; isteyen açar.",
+    "profile": "game",
+    "risk": "medium",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "service", "service": "SysMain", "startMode": "Manual" }
+    ]
+  }
+]

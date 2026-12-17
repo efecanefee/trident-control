@@ -1,0 +1,71 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using TridentControl.Core.Backup;
+
+namespace TridentControl.Core.Power;
+
+/// <summary>
+/// powercfg.exe sarmalayıcısı. Sadece "prize takılıyken" (AC) değerlere dokunur; pil ayarları aynen kalır.
+/// Prize takınca fanın bağırmasının en büyük sebebi işlemcinin turbo (boost) moduna geçmesidir;
+/// burada onu yumuşatırız.
+/// </summary>
+public sealed partial class PowerPlanService(BackupStore backup)
+{
+    // powercfg takma adları (dil bağımsız)
+    public const string SubProcessor = "SUB_PROCESSOR";
+    public const string BoostMode = "PERFBOOSTMODE";   // 0 kapalı, 1 açık, 2 agresif, 3 verimli açık, 4 verimli agresif
+    public const string MaxState = "PROCTHROTTLEMAX";  // yüzde
+
+    public int? GetAcValue(string subgroup, string setting)
+    {
+        var output = Run($"/query SCHEME_CURRENT {subgroup} {setting}");
+        return ParseAcIndex(output);
+    }
+
+    public void SetAcValue(string subgroup, string setting, int value)
+    {
+        var current = GetAcValue(subgroup, setting);
+        if (current is not null)
+            backup.RememberOriginal(new BackupEntry($"pwr:{subgroup}/{setting}", "powercfg", true, null,
+                current.Value.ToString(CultureInfo.InvariantCulture), DateTimeOffset.Now));
+        Run($"/setacvalueindex SCHEME_CURRENT {subgroup} {setting} {value}");
+        Run("/setactive SCHEME_CURRENT");
+    }
+
+    public void RestoreFromBackup(BackupEntry e)
+    {
+        if (e.Kind == "scheme") { Run($"/setactive {e.Value}"); return; }
+        var parts = e.Key["pwr:".Length..].Split('/');
+        Run($"/setacvalueindex SCHEME_CURRENT {parts[0]} {parts[1]} {e.Value}");
+        Run("/setactive SCHEME_CURRENT");
+    }
+
+    /// <summary>
+    /// powercfg çıktısı Windows diline göre değişir ("Current AC Power Setting Index" / "Geçerli AC Güç Ayarı Dizini").
+    /// O yüzden metne değil, sona yakın iki onaltılık sayıya bakarız: önce AC, sonra DC gelir.
+    /// </summary>
+    internal static int? ParseAcIndex(string output)
+    {
+        var hex = HexLine().Matches(output).Select(m => m.Groups[1].Value).ToList();
+        if (hex.Count < 2) return null;
+        return int.Parse(hex[^2], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+    }
+
+    [GeneratedRegex(@":\s*0x([0-9a-fA-F]{8})\s*$", RegexOptions.Multiline)]
+    private static partial Regex HexLine();
+
+    private static string Run(string args)
+    {
+        using var p = Process.Start(new ProcessStartInfo("powercfg.exe", args)
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+        })!;
+        var text = p.StandardOutput.ReadToEnd();
+        p.WaitForExit();
+        if (p.ExitCode != 0) throw new InvalidOperationException($"powercfg {args} başarısız ({p.ExitCode})");
+        return text;
+    }
+}
