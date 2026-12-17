@@ -43,6 +43,7 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
                     case "registry": ApplyRegistry(a); break;
                     case "service": ApplyService(a); break;
                     case "powercfg": power.SetAcValue(a.Subgroup!, a.Setting!, a.AcValue!.Value); break;
+                    case "powercfg-dc": power.SetDcValue(a.Subgroup!, a.Setting!, a.DcValue!.Value); break;
                     case "bcd": ApplyBoot(a); break;
                     default: throw new NotSupportedException(a.Type);
                 }
@@ -85,6 +86,7 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
             case "registry": RestoreRegistry(e); break;
             case "service": RestoreService(e); break;
             case "powercfg":
+            case "powercfg-dc":
             case "scheme": power.RestoreFromBackup(e); break;
             case "bcd": BootConfig.Write(e.Key["bcd:".Length..], e.Existed ? e.Value : null); break;
             default: throw new NotSupportedException(e.Kind);
@@ -124,6 +126,8 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
                         return sc.StartType.ToString() == a.StartMode;
                 case "powercfg":
                     return power.GetAcValue(a.Subgroup!, a.Setting!) == a.AcValue;
+                case "powercfg-dc":
+                    return power.GetDcValue(a.Subgroup!, a.Setting!) == a.DcValue;
                 case "bcd":
                     return BootConfig.Read(a.Name!) == a.Value!.Value.GetString();
                 default:
@@ -299,6 +303,7 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
         "registry" => $"reg:{a.Path}\\{a.Name}",
         "service" => $"svc:{a.Service}",
         "powercfg" => $"pwr:{a.Subgroup}/{a.Setting}",
+        "powercfg-dc" => $"pwrdc:{a.Subgroup}/{a.Setting}",
         "bcd" => $"bcd:{a.Name}",
         _ => throw new NotSupportedException(a.Type),
     };

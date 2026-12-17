@@ -22,6 +22,8 @@ public interface IFanBackend
     void SetAuto();
     /// <summary>Firmware 120 sn sonra kendi moduna döner; manuel modu korumak için ~90 sn'de bir çağrılır.</summary>
     void KeepAlive();
+    /// <summary>Fan hızları; okunamıyorsa boş.</summary>
+    IReadOnlyList<int> ReadFanRpm() => [];
 }
 
 /// <summary>HP Victus / Omen fan ve termal profil kontrolü (HP BIOS WMI üzerinden).</summary>

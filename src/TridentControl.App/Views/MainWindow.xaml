@@ -21,9 +21,18 @@
       </StackPanel>
       <TextBlock DockPanel.Dock="Bottom" Text="{Binding FanBackend, StringFormat=Fan: {0}}" Style="{StaticResource Aciklama}"
                  FontSize="{StaticResource FsKucuk}" Margin="22,8,16,18"/>
-      <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding Page, Mode=TwoWay}"
+      <ListBox ItemsSource="{Binding Sections}" SelectedItem="{Binding Section, Mode=TwoWay}"
                ItemContainerStyle="{StaticResource MenuOgesi}" Background="Transparent" BorderThickness="0" Padding="0"
-               ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Sayfalar"/>
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Sayfalar">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Simge}" FontSize="16" Width="28" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Name}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
     </DockPanel>
     <Border Width="1" HorizontalAlignment="Right" Background="{DynamicResource Cizgi}"/>
 
@@ -34,56 +43,22 @@
       </Grid.RowDefinitions>
 
       <ScrollViewer x:Name="Kaydirici" VerticalScrollBarVisibility="Auto" Focusable="False">
-        <Grid Margin="{StaticResource SayfaBosluk}">
+        <DockPanel Margin="{StaticResource SayfaBosluk}">
+        <StackPanel DockPanel.Dock="Top" Visibility="{Binding HasTitle, Converter={StaticResource BossaGizle}}" Margin="0,0,0,24">
+          <TextBlock Text="{Binding Section.Name}" Style="{StaticResource SayfaBasligi}"/>
+          <ListBox ItemsSource="{Binding Tabs}" SelectedItem="{Binding Page, Mode=TwoWay}" ItemContainerStyle="{StaticResource Sekme}"
+                   Background="Transparent" BorderThickness="0" Padding="0" Margin="0,8,0,0" HorizontalAlignment="Left"
+                   Visibility="{Binding Tabs, Converter={StaticResource BossaGizle}}" AutomationProperties.Name="Sekmeler">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          </ListBox>
+        </StackPanel>
+        <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="800"/></Grid.ColumnDefinitions>
 
-          <!-- ANA -->
-          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Ana}">
-            <v:IsiSeridi Etiket="İşlemci" Deger="{Binding Cpu}" Sinir="{Binding CpuLimit}" Margin="0,0,0,8"/>
-            <v:IsiSeridi Etiket="Ekran kartı" Deger="{Binding Gpu}" Sinir="{Binding GpuLimit}"/>
-            <Border Style="{StaticResource Ayirici}"/>
-
-            <DockPanel Margin="0,0,0,14">
-              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
-                        IsChecked="{Binding QuietOn, Mode=TwoWay}" AutomationProperties.Name="Sessiz mod"/>
-              <StackPanel Margin="0,0,24,0">
-                <TextBlock Text="Sessiz mod" Style="{StaticResource SatirBasligi}"/>
-                <TextBlock Text="{Binding QuietReason}" Style="{StaticResource Aciklama}"/>
-              </StackPanel>
-            </DockPanel>
-            <Border Height="1" Background="{DynamicResource Cizgi}"/>
-
-            <DockPanel Margin="0,14,0,0" IsEnabled="{Binding Idle}">
-              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
-                        IsChecked="{Binding GameOn, Mode=TwoWay}" AutomationProperties.Name="Oyun modu"/>
-              <StackPanel Margin="0,0,24,0">
-                <TextBlock Text="Oyun modu" Style="{StaticResource SatirBasligi}"/>
-                <TextBlock Text="{Binding GameSummary}" Style="{StaticResource Aciklama}"/>
-              </StackPanel>
-            </DockPanel>
-            <DockPanel Margin="24,10,0,14" IsEnabled="{Binding Idle}">
-              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
-                        IsChecked="{Binding KeepWorkTools, Mode=TwoWay}" AutomationProperties.Name="İş araçları açık kalsın"/>
-              <StackPanel Margin="0,0,24,0">
-                <TextBlock Text="İş araçları açık kalsın" FontWeight="SemiBold"/>
-                <TextBlock Text="Yazıcı, dosya araması ve ağ paylaşımı oyun modunda da çalışır." Style="{StaticResource Aciklama}"/>
-              </StackPanel>
-            </DockPanel>
-            <Border Height="1" Background="{DynamicResource Cizgi}"/>
-
-            <DockPanel Margin="0,14" IsEnabled="{Binding Idle}">
-              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
-                        IsChecked="{Binding DevOn, Mode=TwoWay}" AutomationProperties.Name="Geliştirici modu"/>
-              <StackPanel Margin="0,0,24,0">
-                <TextBlock Text="Geliştirici modu" Style="{StaticResource SatirBasligi}"/>
-                <TextBlock Text="Uzun dosya yolları, geliştirici modu ve dosya uzantıları." Style="{StaticResource Aciklama}"/>
-              </StackPanel>
-            </DockPanel>
-          </StackPanel>
-
+          <v:AnaSayfa Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Ana}"/>
           <v:SistemSayfasi DataContext="{Binding Pc}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Sistem}"/>
           <v:GpuSayfasi DataContext="{Binding Gpu3D}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter='Ekran kartı'}"/>
-          <v:AyarlarSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Ayarlar}"/>
+          <v:AyarlarSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Oyun ve Windows'}"/>
           <v:AcilisSayfasi DataContext="{Binding Startup}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Açılış}"/>
           <v:ProgramlarSayfasi DataContext="{Binding Programs}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Programlar}"/>
           <v:AraclarSayfasi DataContext="{Binding Tools}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Araçlar}"/>
@@ -92,7 +67,6 @@
 
           <!-- FAN -->
           <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Fan}">
-            <TextBlock Text="Fan" Style="{StaticResource SayfaBasligi}"/>
             <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,20"
                        Text="Sessiz modda fanlar en düşük seviyede sabit döner. İşlemci 90°, ekran kartı 80° olursa fanlar hemen kendi ayarına döner; ısı 10° düşüp 30 saniye öyle kalınca sessize geri geçer. Uygulama kapanınca fanlar otomatiğe döner."/>
             <v:IsiSeridi Etiket="İşlemci" Deger="{Binding Cpu}" Sinir="{Binding CpuLimit}" Margin="0,0,0,8"/>
@@ -100,8 +74,9 @@
             <Border Style="{StaticResource Ayirici}"/>
             <TextBlock Text="Bu bilgisayarda kullanılan yol" FontWeight="SemiBold"/>
             <TextBlock Text="{Binding FanBackend}" Style="{StaticResource Aciklama}"/>
+            <TextBlock Text="{Binding FanSpeed, StringFormat=Fan hızı: {0}}" Style="{StaticResource Aciklama}"/>
             <TextBlock Style="{StaticResource Aciklama}" Margin="0,12,0,0"
-                       Text="Bilgisayar boştayken fanlar zaten duruyor olabilir; sessiz mod asıl farkı yük altında yapar. Isı okunamazsa fanlar otomatikte kalır."/>
+                       Text="Bilgisayar boştayken fanlar zaten duruyor olabilir; sessiz mod asıl farkı yük altında yapar. Bilgisayar sıcaksa, ısı okunamıyorsa ya da fan hızı 0 görünüyorsa sessiz mod açılmaz."/>
             <Border Style="{StaticResource Ayirici}"/>
             <TextBlock Text="Prizde ısıyı düşüren güç ayarları" Style="{StaticResource SatirBasligi}" Margin="0,0,0,4"/>
             <ItemsControl ItemsSource="{Binding Quiet}" Style="{StaticResource Liste}" IsEnabled="{Binding Idle}"/>
@@ -109,7 +84,6 @@
 
           <!-- GELİŞTİRİCİ -->
           <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Geliştirici}">
-            <TextBlock Text="Geliştirici" Style="{StaticResource SayfaBasligi}"/>
             <ItemsControl ItemsSource="{Binding Dev}" Style="{StaticResource Liste}" IsEnabled="{Binding Idle}"/>
             <WrapPanel Margin="0,24,0,0">
               <Button Content="Açık portları göster" Command="{Binding PortsCommand}" Style="{StaticResource DuzDugme}" Margin="0,0,12,0"/>
@@ -121,7 +95,6 @@
 
           <!-- YAPAY ZEKÂ -->
           <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Yapay zekâ'}">
-            <TextBlock Text="Yapay zekâ ile tanı" Style="{StaticResource SayfaBasligi}"/>
             <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,20"
                        Text="Bilgisayarın kısa bir özeti çıkarılır. Göndermeden önce aşağıda okuyup düzenleyebilirsin. Ad, kullanıcı adı ve seri numarası rapora girmez. Kendi Anthropic hesabınla çalışır."/>
             <Button Content="Özeti hazırla" Command="{Binding BuildReportCommand}" Style="{StaticResource DuzDugme}" HorizontalAlignment="Left"/>
@@ -134,6 +107,7 @@
             <TextBlock Text="{Binding AiResult}" Margin="0,20,0,0"/>
           </StackPanel>
         </Grid>
+        </DockPanel>
       </ScrollViewer>
 
       <!-- Alt şerit: her sayfada geri alma -->

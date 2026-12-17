@@ -1,0 +1,13 @@
+// Tasarruf modu: işlemci turbosu hem prizde hem pilde kapanır. Mod kapanınca iki değer de yedekten döner.
+[
+  {
+    "id": "saver.boost-off",
+    "title": "Turbo kapalı (priz ve pil)",
+    "description": "İşlemci taban hızında kalır. Isı ve pil tüketimi düşer, ağır işler yavaşlar.",
+    "profile": "saver",
+    "actions": [
+      { "type": "powercfg", "subgroup": "SUB_PROCESSOR", "setting": "PERFBOOSTMODE", "acValue": 0 },
+      { "type": "powercfg-dc", "subgroup": "SUB_PROCESSOR", "setting": "PERFBOOSTMODE", "dcValue": 0 }
+    ]
+  }
+]

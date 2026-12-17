@@ -2,6 +2,8 @@ using System.Diagnostics;
 
 namespace TridentControl.Core.Sys;
 
+public enum CloseResult { NotRunning, Closed, Refused }
+
 public sealed record BackgroundApp(string ProcessName, string Title, long MemoryMb);
 
 /// <summary>Oyuna başlamadan önce bellek açmak için çok yer tutan programları listeler. Kapatılacakları kullanıcı seçer.</summary>
@@ -39,19 +41,37 @@ public static class BackgroundApps
             .Where(a => a.MemoryMb >= minMb).OrderByDescending(a => a.MemoryMb).Take(14).ToList();
     }
 
-    /// <summary>Önce pencereden kapatmayı ister; pencere 5 saniyede kapanmazsa dokunmaz, çünkü kaydedilmemiş iş olabilir.</summary>
-    public static string Close(string processName)
+    // Oyun sırasında genelde işe yaramayan arka plan programları; seçim ekranında işaretli gelir.
+    private static readonly HashSet<string> UsuallyIdle = new(StringComparer.OrdinalIgnoreCase)
     {
-        if (Never.Contains(processName)) return $"{processName} kapatılmaz.";
+        "EpicGamesLauncher", "EADesktop", "EABackgroundService", "GalaxyClient", "UbisoftConnect", "upc", "Zoom", "Teams", "ms-teams",
+        "OneDrive", "Docker Desktop", "com.docker.backend", "AcroCEF", "Acrobat",
+    };
+
+    public static bool IsUsuallyIdle(string processName) => UsuallyIdle.Contains(processName);
+
+    public static string Close(string processName) => TryClose(processName) switch
+    {
+        CloseResult.Closed => $"{processName} kapatıldı.",
+        CloseResult.Refused => $"{processName} kapanmadı, belki kaydetmeni bekliyor.",
+        _ => $"{processName} çalışmıyor.",
+    };
+
+    /// <summary>Önce pencereden kapatmayı ister; pencere 5 saniyede kapanmazsa dokunmaz, çünkü kaydedilmemiş iş olabilir.</summary>
+    public static CloseResult TryClose(string processName)
+    {
+        if (Never.Contains(processName)) return CloseResult.Refused;
         var procs = Process.GetProcessesByName(processName);
-        var asked = procs.Where(p => { try { return p.MainWindowHandle != 0 && p.CloseMainWindow(); } catch { return false; } }).ToList();
-        foreach (var p in asked) p.WaitForExit(5000);
-        if (asked.Any(p => !p.HasExited)) return $"{processName} kapanmadı, belki kaydetmeni bekliyor.";
-        foreach (var p in procs)
+        if (procs.Length == 0) return CloseResult.NotRunning;
+        try
         {
-            try { if (!p.HasExited && p.MainWindowHandle == 0) p.Kill(); } catch { /* kendiliğinden kapanmış olabilir */ }
-            p.Dispose();
+            var asked = procs.Where(p => { try { return p.MainWindowHandle != 0 && p.CloseMainWindow(); } catch { return false; } }).ToList();
+            foreach (var p in asked) p.WaitForExit(5000);
+            if (asked.Any(p => !p.HasExited)) return CloseResult.Refused;
+            foreach (var p in procs)
+                try { p.Refresh(); if (!p.HasExited && p.MainWindowHandle == 0) p.Kill(); } catch { /* kendiliğinden kapanmış olabilir */ }
+            return CloseResult.Closed;
         }
-        return $"{processName} kapatıldı.";
+        finally { foreach (var p in procs) p.Dispose(); }
     }
 }

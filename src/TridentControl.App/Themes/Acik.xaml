@@ -17,4 +17,10 @@
     <GradientStop Color="#0A5A94" Offset="0.75"/>
     <GradientStop Color="#062B52" Offset="1"/>
   </LinearGradientBrush>
+
+  <!-- Açık mod düğmesinin dolgusu; üstündeki yazı iki temada da beyaz -->
+  <LinearGradientBrush x:Key="ModAcik" StartPoint="0,0" EndPoint="0.35,1">
+    <GradientStop Color="#0F76B2" Offset="0"/>
+    <GradientStop Color="#063A66" Offset="1"/>
+  </LinearGradientBrush>
 </ResourceDictionary>

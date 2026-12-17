@@ -36,6 +36,11 @@ public sealed class QuietModeService : IAsyncDisposable
 
     public void Start()
     {
+        if (State != QuietState.Off) return;
+        var now = _temps.Read();
+        IReadOnlyList<int> rpm = [];
+        try { rpm = _fan.ReadFanRpm(); } catch { /* hız okunamazsa ısı kontrolü yeter */ }
+        if (_policy.WhyNotStart(now.CpuC, now.GpuC, rpm) is { } why) { Changed?.Invoke(QuietState.Off, now, why); return; }
         if (!Apply(_policy.Enable())) return;
         Changed?.Invoke(State, default, "Açık. Fanlar en düşük seviyede, sıcaklık izleniyor.");
         _cts = new CancellationTokenSource();

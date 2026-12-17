@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:TridentControl.App.Views">
   <StackPanel>
-    <TextBlock Text="Ölçüm" Style="{StaticResource SayfaBasligi}"/>
     <TextBlock Text="Bir ayarın işe yarayıp yaramadığını tahmin etme, ölç." Style="{StaticResource Aciklama}" Margin="0,0,0,24"/>
 
     <TextBlock Text="Oyunda FPS" Style="{StaticResource SatirBasligi}"/>

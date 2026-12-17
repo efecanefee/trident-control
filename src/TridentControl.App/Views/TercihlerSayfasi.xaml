@@ -2,7 +2,6 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
-    <TextBlock Text="Tercihler" Style="{StaticResource SayfaBasligi}" Margin="0,0,0,16"/>
 
     <TextBlock Text="Görünüm" Style="{StaticResource SatirBasligi}" Margin="0,0,0,8"/>
     <WrapPanel>

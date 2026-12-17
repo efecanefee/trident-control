@@ -2,7 +2,6 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
-    <TextBlock Text="Programlar" Style="{StaticResource SayfaBasligi}"/>
     <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,16"
                Text="Seçtiklerin winget ile, üreticinin kendi paketinden kurulur. Kurarak o programların lisans koşullarını kabul etmiş olursun. Stres testlerini çalıştırırken sıcaklığı izle."/>
     <Button Content="Seçilenleri kur" Command="{Binding InstallCommand}" Style="{StaticResource AnaDugme}" HorizontalAlignment="Left"/>

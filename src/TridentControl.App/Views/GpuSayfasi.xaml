@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:TridentControl.App.Views">
   <StackPanel>
-    <TextBlock Text="Ekran kartı" Style="{StaticResource SayfaBasligi}"/>
     <TextBlock Text="{Binding Name}" Style="{StaticResource Aciklama}" Margin="0,0,0,20"/>
     <StackPanel Visibility="{Binding IsNvidia, Converter={StaticResource BossaGizle}}">
       <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False" Margin="0,0,-24,0">

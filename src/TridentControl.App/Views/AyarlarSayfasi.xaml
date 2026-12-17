@@ -2,26 +2,38 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel IsEnabled="{Binding Idle}">
-    <TextBlock Text="Ayarlar" Style="{StaticResource SayfaBasligi}"/>
-    <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,24"
-               Text="Her ayar açılmadan önce eski hali saklanır. Anahtarı kapatmak o ayarı ilk haline döndürür."/>
+    <TextBlock Text="Oyun modu nasıl davransın?" Style="{StaticResource SatirBasligi}"/>
+    <DockPanel Margin="0,12">
+      <Button DockPanel.Dock="Right" Content="Değiştir" Command="{Binding ChooseAppsCommand}" Style="{StaticResource DuzDugme}" VerticalAlignment="Center" AutomationProperties.Name="Kapanacak programları değiştir"/>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="Kapanacak programlar" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding AppsToCloseText}" Style="{StaticResource Aciklama}"/>
+      </StackPanel>
+    </DockPanel>
+    <Border Height="1" Background="{DynamicResource Cizgi}"/>
+    <DockPanel Margin="0,12">
+      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
+                IsChecked="{Binding KeepWorkTools, Mode=TwoWay}" AutomationProperties.Name="İş araçları açık kalsın"/>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="İş araçları açık kalsın" FontWeight="SemiBold"/>
+        <TextBlock Text="Yazıcı, dosya araması ve ağ paylaşımı oyun modunda da çalışır." Style="{StaticResource Aciklama}"/>
+      </StackPanel>
+    </DockPanel>
 
-    <TextBlock Text="Oyun" Style="{StaticResource SatirBasligi}"/>
-    <ItemsControl ItemsSource="{Binding Game}" Style="{StaticResource Liste}"/>
-
-    <TextBlock Text="Arka plan servisleri" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
-    <TextBlock Text="Anahtar açıkken servis kapalıdır." Style="{StaticResource Aciklama}"/>
-    <ItemsControl ItemsSource="{Binding Services}" Style="{StaticResource Liste}"/>
-
-    <TextBlock Text="Gizlilik" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
-    <ItemsControl ItemsSource="{Binding Privacy}" Style="{StaticResource Liste}"/>
-
-    <TextBlock Text="Masaüstü" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
-    <TextBlock Text="Çoğu, oturumu kapatıp açınca görünür." Style="{StaticResource Aciklama}"/>
-    <ItemsControl ItemsSource="{Binding Desktop}" Style="{StaticResource Liste}"/>
-
-    <TextBlock Text="Windows Update" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
-    <TextBlock Text="Güncellemeler tamamen kapatılamaz; güvenlik yamaları her durumda gelir." Style="{StaticResource Aciklama}"/>
-    <ItemsControl ItemsSource="{Binding Update}" Style="{StaticResource Liste}"/>
+    <TextBlock Text="Tek tek ayarlar" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+    <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,12"
+               Text="Modlar yetiyorsa buraya bakmana gerek yok. Her ayarın eski hali saklanır, anahtarı kapatınca geri döner."/>
+    <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Expander Style="{StaticResource Grup}" Header="{Binding Title}" Tag="{Binding Summary}" AutomationProperties.Name="{Binding Title}">
+            <StackPanel>
+              <TextBlock Text="{Binding Note}" Style="{StaticResource Aciklama}" Visibility="{Binding Note, Converter={StaticResource BossaGizle}}"/>
+              <ItemsControl ItemsSource="{Binding Items}" Style="{StaticResource Liste}"/>
+            </StackPanel>
+          </Expander>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
   </StackPanel>
 </UserControl>

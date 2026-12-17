@@ -7,7 +7,9 @@ Windows için açık kaynak, geri alınabilir bir oyun ve geliştirici ayar arac
 ## Neler yapar
 
 - **Sessiz mod:** Prize takılıyken bağıran fanları tek anahtarla en düşük seviyeye indirir. İşlemci 90 °C ya da ekran kartı 80 °C olursa fanlar hemen kendi ayarına döner. Isı 10 °C düşüp 30 saniye öyle kalınca yeniden sessize geçer.
-- **Oyun modu:** oyun önceliği, Game DVR, kullanılmayan servisler ve veri toplama için bilinen ayarlar tek anahtarla. "İş araçları açık kalsın" seçiliyken yazıcı, arama ve dosya paylaşımına dokunmaz.
+- **Oyun modu:** seçtiğin arka plan programlarını kapatıp bellek açar, oyun önceliği, Game DVR, kullanılmayan servisler ve veri toplama ayarlarını tek tıkla uygular. Ana ekranda neyin değiştiği hemen görünür.
+- **Tasarruf modu:** işlemci turbosunu prizde ve pilde kapatır; kapatınca eski değer döner.
+- **Soğutma uyarısı:** bilgisayar boştayken çok sıcaksa ya da sıcakken fan hızı 0 okunuyorsa uyarır. Sessiz mod bu durumda açılmaz.
 - **Ayarlar:** oyun, servis, gizlilik, masaüstü ve Windows Update ayarları tek tek açılıp kapanır. MSI modu ve ağ ayarları yalnızca bilgisayarın desteklediği aygıtlara uygulanır.
 - **Sistem:** yenileme hızı, bellek modülleri, disk, sürücü yaşı gibi gerçek darboğazları arar; oyundan önce bellek açar.
 - **Ekran kartı:** NVIDIA kartta canlı sıcaklık, kullanım, saat, bellek ve güç grafikleri; Denetim Masası rehberi.

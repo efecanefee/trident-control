@@ -16,12 +16,13 @@ using TridentControl.Core.Tweaks;
 
 namespace TridentControl.App.ViewModels;
 
-public sealed class MainViewModel : ObservableObject, IAsyncDisposable
+public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 {
     private readonly BackupStore _backup = new(BackupStore.DefaultPath);
     private readonly TweakEngine _engine;
     private readonly TemperatureMonitor _temps = new(new AcpiThermalZoneSource(), new NvidiaSmiSource());
     private readonly QuietModeService _quiet;
+    private readonly IFanBackend _fan;
     private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly SemaphoreSlim _gate = new(1, 1); // ayar değişiklikleri sırayla
     private bool _restorePointTried;
@@ -42,6 +43,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
         var fan = FanBackendFactory.Create(power);
         FanBackend = fan.Description;
+        _fan = fan;
         _quiet = new QuietModeService(fan, _temps, new QuietModeOptions());
         // BeginInvoke: kapanışta arayüz iş parçacığı döngünün bitmesini beklerken kilitlenmesin.
         _quiet.Changed += (_, _, reason) => Application.Current?.Dispatcher.BeginInvoke(() => { QuietReason = reason; RaiseQuiet(); });
@@ -56,12 +58,20 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             (d.Profile switch
             {
                 "game" => Game, "services" => Services, "privacy" => Privacy, "desktop" => Desktop,
-                "update" => Update, "dev" => Dev, _ => Quiet,
+                "update" => Update, "dev" => Dev, "saver" => Saver, _ => Quiet,
             }).Add(item);
         }
 
+        Groups =
+        [
+            new("Oyun", "", Game), new("Arka plan servisleri", "Anahtar açıkken servis kapalıdır.", Services), new("Gizlilik", "", Privacy),
+            new("Masaüstü", "Çoğu, oturumu kapatıp açınca görünür.", Desktop),
+            new("Windows Update", "Güncellemeler tamamen kapatılamaz; güvenlik yamaları her durumda gelir.", Update),
+        ];
+        InitModes();
+
         void Say(string m) => Status = m;
-        Pc = new SystemViewModel(Say);
+        Pc = new SystemViewModel();
         Gpu3D = new GpuViewModel();
         Startup = new StartupViewModel(Say);
         Programs = new ProgramsViewModel(Say);
@@ -91,8 +101,32 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public BenchViewModel Bench { get; }
 
     // --- gezinme ---
-    public IReadOnlyList<string> Pages { get; } =
-        ["Ana", "Sistem", "Fan", "Ekran kartı", "Ayarlar", "Açılış", "Programlar", "Araçlar", "Ölçüm", "Geliştirici", "Yapay zekâ", "Tercihler"];
+    public IReadOnlyList<Section> Sections { get; } =
+    [
+        new("Ana", "\uE80F", ["Ana"]),
+        new("Performans", "\uEC4A", ["Oyun ve Windows", "Fan", "Ekran kartı"]),
+        new("Bakım", "\uE90F", ["Sistem", "Açılış", "Programlar", "Araçlar"]),
+        new("Ölçüm", "\uE9D9", ["Ölçüm"]),
+        new("Ayarlar", "\uE713", ["Tercihler", "Geliştirici", "Yapay zekâ"]),
+    ];
+    private readonly Dictionary<string, string> _lastTab = [];
+    private Section? _section;
+
+    public Section Section
+    {
+        get => _section ??= Sections[0];
+        set
+        {
+            if (value is null || value == Section) return;
+            _section = value;
+            Raise(nameof(Section)); Raise(nameof(Tabs)); Raise(nameof(HasTitle));
+            Page = _lastTab.GetValueOrDefault(value.Name, value.Tabs[0]);
+        }
+    }
+
+    /// <summary>Tek sayfalık bölümde sekme satırı görünmez.</summary>
+    public IReadOnlyList<string> Tabs => Section.Tabs.Count > 1 ? Section.Tabs : [];
+    public bool HasTitle => Section.Name != "Ana";
 
     public string Page
     {
@@ -100,6 +134,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         set
         {
             if (value is null || !Set(ref _page, value)) return;
+            _lastTab[Section.Name] = value;
             switch (value)
             {
                 case "Sistem": Pc.EnsureLoaded(); break;
@@ -129,9 +164,16 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         {
             if (Page is "Ana" or "Fan" or "Yapay zekâ")
             {
-                var r = await Task.Run(_temps.Read);
+                var (r, rpm) = await Task.Run(() =>
+                {
+                    IReadOnlyList<int> fans = [];
+                    try { fans = _fan.ReadFanRpm(); } catch { /* bu okumada hız yok */ }
+                    return (_temps.Read(), fans);
+                });
                 Cpu = r.CpuC;
                 Gpu = r.GpuC;
+                WatchHeat(r, rpm);
+                if (Page == "Ana" && !ModeBusy) await UpdateChangesAsync();
             }
             else if (Page == "Ekran kartı") await Gpu3D.SampleAsync();
             else if (Page == "Sistem") Pc.ReadUsage();
@@ -166,6 +208,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private void RaiseQuiet()
     {
         Raise(nameof(QuietOn));
+        Raise(nameof(IsQuiet));
         RaiseBackup();
         QuietChanged?.Invoke();
     }
@@ -179,6 +222,8 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public ObservableCollection<TweakItem> Update { get; } = [];
     public ObservableCollection<TweakItem> Dev { get; } = [];
     public ObservableCollection<TweakItem> Quiet { get; } = [];
+    public ObservableCollection<TweakItem> Saver { get; } = []; // yalnızca Tasarruf düğmesiyle değişir
+    public IReadOnlyList<TweakGroup> Groups { get; private set; } = [];
 
     public bool Busy { get => _busy; private set { if (Set(ref _busy, value)) Raise(nameof(Idle)); } }
     public bool Idle => !_busy;
@@ -187,38 +232,23 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public bool KeepWorkTools
     {
         get => Settings.KeepWorkTools;
-        set { Settings.KeepWorkTools = value; Settings.Save(); Raise(); Raise(nameof(GameOn)); Raise(nameof(GameSummary)); }
+        set { Settings.KeepWorkTools = value; Settings.Save(); Raise(); }
     }
 
     private List<TweakItem> GameSet => Game.Concat(Services).Concat(Privacy)
         .Where(t => t.IsSupported && t.Definition.EnabledByDefault && (t.Definition.WorkSafe || !KeepWorkTools)).ToList();
-    private List<TweakItem> DevSet => Dev.Where(t => t.IsSupported && t.Definition.EnabledByDefault).ToList();
-
-    public string GameSummary => $"{GameSet.Count} ayar: oyun önceliği, arka plan kaydı, kullanılmayan servisler ve veri toplama. Hepsi geri alınabilir.";
-
-    public bool GameOn
-    {
-        get => GameSet is { Count: > 0 } s && s.All(t => t.IsOn);
-        set => _ = ApplyMany(GameSet, value, value ? "Oyun modu açıldı" : "Oyun modu kapatıldı");
-    }
-
-    public bool DevOn
-    {
-        get => DevSet is { Count: > 0 } s && s.All(t => t.IsOn);
-        set => _ = ApplyMany(DevSet, value, value ? "Geliştirici modu açıldı" : "Geliştirici modu kapatıldı");
-    }
-
     private void Change(TweakItem item, bool on) => _ = ApplyMany([item], on, null);
 
     /// <summary>Servis durdurmak saniyeler sürebildiği için arka planda, ama her zaman tek sırada çalışır.</summary>
-    private async Task ApplyMany(IReadOnlyList<TweakItem> items, bool on, string? doneMessage)
+    private async Task<(int Changed, List<string> Failed)> ApplyMany(IReadOnlyList<TweakItem> items, bool on, string? doneMessage)
     {
+        var (changed, untouched, failed) = (0, 0, new List<string>());
         await _gate.WaitAsync();
         Busy = true;
         try
         {
-            var todo = items.Where(t => t.IsOn != on).ToList();
-            var (changed, untouched, failed) = (0, 0, new List<string>());
+            // Kapatırken kısmen uygulanmış ayarlar da geri alınır.
+            var todo = items.Where(t => !on || !t.IsOn).ToList();
             if (on && doneMessage is not null && !_restorePointTried)
             {
                 _restorePointTried = true;
@@ -241,12 +271,13 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
                 : changed > 0 ? $"{(on ? "Uygulandı" : "Geri alındı")}: {todo[0].Title}" : Status;
         }
         finally { Busy = false; _gate.Release(); RefreshAll(); }
+        return (changed, failed);
     }
 
     private void RefreshAll()
     {
         foreach (var t in All) t.Refresh();
-        Raise(nameof(GameOn)); Raise(nameof(DevOn));
+        foreach (var g in Groups) g.Refresh();
         RaiseBackup();
     }
 
@@ -261,6 +292,10 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private async Task UndoAll()
     {
         if (QuietOn) await SetQuietAsync(false);
+        SaveMode("", []);
+        _before = null;
+        Changes = [];
+        ModeSummary = "Bütün ayarlar ilk haline döndü.";
         await _gate.WaitAsync();
         Busy = true;
         try

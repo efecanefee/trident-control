@@ -1,0 +1,32 @@
+<Window x:Class="TridentControl.App.Views.ProgramSecimi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Oyun modunda kapanacak programlar" Icon="/Assets/trident.ico" Width="520" SizeToContent="Height" MaxHeight="640"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="{DynamicResource Kar}" Foreground="{DynamicResource Murekkep}" FontFamily="{StaticResource Govde}" UseLayoutRounding="True">
+  <DockPanel Margin="28,24">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+      <TextBlock Text="Oyuna girerken neler kapansın?" Style="{StaticResource SayfaBasligi}"/>
+      <TextBlock Text="Seçimin hatırlanır, sonraki sefer sorulmaz. Kaydedilmemiş işi olan pencere zorla kapatılmaz. Listeyi Performans sayfasından değiştirebilirsin."
+                 Style="{StaticResource Aciklama}"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+      <Button Content="Vazgeç" IsCancel="True" Style="{StaticResource DuzDugme}" Margin="0,0,12,0"/>
+      <Button Content="Kaydet" IsDefault="True" Click="Kaydet" Style="{StaticResource AnaDugme}"/>
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ItemsControl x:Name="Liste" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <CheckBox IsChecked="{Binding Selected}" Style="{StaticResource Secim}" AutomationProperties.Name="{Binding Title}">
+              <Grid Width="410">
+                <TextBlock Text="{Binding Title}"/>
+                <TextBlock Text="{Binding Memory}" HorizontalAlignment="Right" Foreground="{DynamicResource Sis}"/>
+              </Grid>
+            </CheckBox>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

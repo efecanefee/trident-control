@@ -33,7 +33,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
-          <Grid Background="Transparent" Height="36">
+          <Grid Background="Transparent" Height="44">
             <Border x:Name="Isaret" Width="3" HorizontalAlignment="Left" Background="{DynamicResource Buz}" Visibility="Hidden"/>
             <Border x:Name="Odak" BorderBrush="{DynamicResource Buz}" BorderThickness="0" Margin="2"/>
             <ContentPresenter Margin="22,0,12,0" VerticalAlignment="Center"/>
@@ -50,6 +50,7 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+    <Setter Property="AutomationProperties.Name" Value="{Binding Name, FallbackValue=''}"/>
     <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
     <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
   </Style>
@@ -267,6 +268,128 @@
               </Track.Thumb>
             </Track>
           </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Bölüm içi sekme -->
+  <Style x:Key="Sekme" TargetType="ListBoxItem">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
+    <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid Background="Transparent" Margin="0,0,24,0">
+            <ContentPresenter Margin="0,8,0,10">
+              <ContentPresenter.Resources><Style TargetType="TextBlock"/></ContentPresenter.Resources>
+            </ContentPresenter>
+            <Border x:Name="Alt" Height="3" CornerRadius="1.5" VerticalAlignment="Bottom" Background="{DynamicResource Buz}" Visibility="Hidden"/>
+            <Border x:Name="Odak" BorderBrush="{DynamicResource Murekkep}" BorderThickness="0" CornerRadius="4" Margin="-6,2"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Murekkep}"/></Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+              <Setter TargetName="Alt" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Odak" Property="BorderThickness" Value="1.5"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Ana ekrandaki büyük mod düğmesi: açılınca okyanus rengi alttan yükselir -->
+  <Style x:Key="ModDugmesi" TargetType="ToggleButton">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Margin" Value="0,0,16,0"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid MinHeight="172">
+            <Border x:Name="Zemin" CornerRadius="16" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="1"/>
+            <Border x:Name="Su" CornerRadius="16" Background="{DynamicResource ModAcik}" RenderTransformOrigin="0.5,1" Opacity="0">
+              <Border.RenderTransform><ScaleTransform ScaleY="0"/></Border.RenderTransform>
+            </Border>
+            <Border x:Name="Odak" CornerRadius="19" Margin="-3" BorderBrush="{DynamicResource Murekkep}" BorderThickness="0"/>
+            <DockPanel Margin="20,20,16,18">
+              <TextBlock DockPanel.Dock="Top" x:Name="Simge" Text="{TemplateBinding Tag}" FontFamily="{StaticResource Simge}" FontSize="32"
+                         HorizontalAlignment="Left" Foreground="{DynamicResource Buz}"/>
+              <ContentPresenter VerticalAlignment="Bottom">
+                <ContentPresenter.Resources><Style TargetType="TextBlock"/></ContentPresenter.Resources>
+              </ContentPresenter>
+            </DockPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Zemin" Property="BorderBrush" Value="{DynamicResource Buz}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Odak" Property="BorderThickness" Value="2"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter Property="Foreground" Value="White"/>
+              <Setter TargetName="Simge" Property="Foreground" Value="White"/>
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Su" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1"/>
+                    <DoubleAnimation Storyboard.TargetName="Su" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.35">
+                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Su" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0" Duration="0:0:0.25"/>
+                    <DoubleAnimation Storyboard.TargetName="Su" Storyboard.TargetProperty="Opacity" To="0" BeginTime="0:0:0.2" Duration="0:0:0.05"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.7"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Açılır ayar grubu: başlık, kaçı açık, ok -->
+  <Style x:Key="Grup" TargetType="Expander">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Expander">
+          <StackPanel>
+            <ToggleButton x:Name="Bas" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Cursor="Hand"
+                          AutomationProperties.Name="{TemplateBinding Header}" FocusVisualStyle="{x:Null}">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType="ToggleButton">
+                  <Border x:Name="Cerceve" Background="Transparent" BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,1,0,0" Padding="0,14">
+                    <ContentPresenter/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Cerceve" Property="BorderBrush" Value="{DynamicResource Buz}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </ToggleButton.Template>
+              <DockPanel>
+                <TextBlock x:Name="Ok" DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="{StaticResource Simge}" FontSize="12" Foreground="{DynamicResource Sis}" VerticalAlignment="Center" Margin="16,0,4,0"/>
+                <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Sis}" VerticalAlignment="Center"/>
+                <TextBlock Text="{TemplateBinding Header}" FontSize="{StaticResource FsAra}" FontWeight="SemiBold"/>
+              </DockPanel>
+            </ToggleButton>
+            <ContentPresenter x:Name="Icerik" Visibility="Collapsed" Margin="0,0,0,20"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsExpanded" Value="True">
+              <Setter TargetName="Icerik" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="Ok" Property="Text" Value="&#xE70E;"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>

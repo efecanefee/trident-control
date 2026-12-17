@@ -47,32 +47,18 @@ public sealed class SystemViewModel : ObservableObject
 {
     private IReadOnlyList<Usage> _usage = [];
     private IReadOnlyList<HealthRow> _checks = [];
-    private IReadOnlyList<AppRow> _apps = [];
     private string _summary = "Bilgisayar kontrol ediliyor…";
     private bool _loaded;
 
-    public SystemViewModel(Action<string> say)
+    public SystemViewModel()
     {
         RefreshCommand = new RelayCommand(LoadAsync);
-        CloseAppsCommand = new RelayCommand(async () =>
-        {
-            var chosen = Apps.Where(a => a.Selected).ToList();
-            if (MessageBox.Show($"Kapatılacak programlar:\n\n{string.Join("\n", chosen.Select(c => c.Title))}\n\nÖnce işini kaydet.", "Programları kapat", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
-            var before = SystemHealth.Memory();
-            var messages = await Task.Run(() => chosen.Select(c => BackgroundApps.Close(c.App.ProcessName)).ToList());
-            await Task.Delay(800);
-            var freed = before.UsedGb - SystemHealth.Memory().UsedGb;
-            say(string.Join(" ", messages) + (freed > 0.05 ? $" {freed:0.0} GB bellek açıldı." : ""));
-            await LoadAsync();
-        }, () => Apps.Any(a => a.Selected));
     }
 
     public IReadOnlyList<Usage> Usage { get => _usage; private set => Set(ref _usage, value); }
     public IReadOnlyList<HealthRow> Checks { get => _checks; private set => Set(ref _checks, value); }
-    public IReadOnlyList<AppRow> Apps { get => _apps; private set => Set(ref _apps, value); }
     public string Summary { get => _summary; private set => Set(ref _summary, value); }
     public RelayCommand RefreshCommand { get; }
-    public RelayCommand CloseAppsCommand { get; }
 
     public void EnsureLoaded() { if (!_loaded) { _loaded = true; _ = LoadAsync(); } }
     public void ReadUsage() => Usage = [SystemHealth.Memory(), .. SystemHealth.Disks()];
@@ -80,9 +66,8 @@ public sealed class SystemViewModel : ObservableObject
     private async Task LoadAsync()
     {
         ReadUsage();
-        var (checks, apps) = await Task.Run(() => (SystemHealth.Run(), BackgroundApps.List()));
+        var checks = await Task.Run(SystemHealth.Run);
         Checks = checks.Select(c => new HealthRow(c)).ToList();
-        Apps = apps.Select(a => new AppRow(a)).ToList();
         var bad = Checks.Count(c => c.IsWarning);
         Summary = bad == 0 ? "Bilgisayarı yavaşlatan bir şey bulunmadı." : $"{bad} konuya bakmak iyi olur.";
     }

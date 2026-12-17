@@ -34,8 +34,27 @@ public sealed partial class PowerPlanService(BackupStore backup)
         Run("/setactive SCHEME_CURRENT");
     }
 
+    public int? GetDcValue(string subgroup, string setting) => ParseDcIndex(Run($"/qh SCHEME_CURRENT {subgroup} {setting}"));
+
+    /// <summary>Pildeyken geçerli değer. Yalnızca tasarruf modu kullanır.</summary>
+    public void SetDcValue(string subgroup, string setting, int value)
+    {
+        var current = GetDcValue(subgroup, setting) ?? throw new InvalidOperationException($"Güç ayarı okunamadı ({setting}), değiştirilmedi.");
+        backup.RememberOriginal(new BackupEntry($"pwrdc:{subgroup}/{setting}", "powercfg-dc", true, null,
+            current.ToString(CultureInfo.InvariantCulture), DateTimeOffset.Now));
+        Run($"/setdcvalueindex SCHEME_CURRENT {subgroup} {setting} {value}");
+        Run("/setactive SCHEME_CURRENT");
+    }
+
     public void RestoreFromBackup(BackupEntry e)
     {
+        if (e.Kind == "powercfg-dc")
+        {
+            var dc = e.Key["pwrdc:".Length..].Split('/');
+            Run($"/setdcvalueindex SCHEME_CURRENT {dc[0]} {dc[1]} {e.Value}");
+            Run("/setactive SCHEME_CURRENT");
+            return;
+        }
         if (e.Kind == "scheme") { Run($"/setactive {e.Value}"); return; }
         var parts = e.Key["pwr:".Length..].Split('/');
         Run($"/setacvalueindex SCHEME_CURRENT {parts[0]} {parts[1]} {e.Value}");
@@ -46,11 +65,14 @@ public sealed partial class PowerPlanService(BackupStore backup)
     /// powercfg çıktısı Windows diline göre değişir ("Current AC Power Setting Index" / "Geçerli AC Güç Ayarı Dizini").
     /// O yüzden metne değil, sona yakın iki onaltılık sayıya bakarız: önce AC, sonra DC gelir.
     /// </summary>
-    internal static int? ParseAcIndex(string output)
+    internal static int? ParseAcIndex(string output) => ParseIndex(output, 2);
+    internal static int? ParseDcIndex(string output) => ParseIndex(output, 1);
+
+    private static int? ParseIndex(string output, int fromEnd)
     {
         var hex = HexLine().Matches(output).Select(m => m.Groups[1].Value).ToList();
         if (hex.Count < 2) return null;
-        return int.Parse(hex[^2], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        return int.Parse(hex[^fromEnd], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
     }
 
     [GeneratedRegex(@":\s*0x([0-9a-fA-F]{8})\s*$", RegexOptions.Multiline)]

@@ -52,7 +52,7 @@ public partial class MainWindow : Window
 
     private async void ToggleQuiet()
     {
-        await _vm.SetQuietAsync(!_vm.QuietOn);
+        await _vm.ToggleQuietAsync();
         if (!IsVisible || !IsActive) _tray?.Notify(_vm.QuietOn ? "Sessiz mod açık" : "Sessiz mod kapalı", _vm.QuietReason);
     }
 
@@ -66,11 +66,11 @@ public partial class MainWindow : Window
         _onAc = ac;
         if (!ac && _vm.QuietOn)
         {
-            await _vm.SetQuietAsync(false);
+            await _vm.ToggleQuietAsync();
             _vm.Say("Prizden çekildi, sessiz mod kapatıldı.");
         }
         else if (ac && !_vm.QuietOn && _vm.SuggestQuietOnAc)
-            _tray?.Notify("Prize takıldı", "Fanlar hızlanabilir. Sessiz modu açmak için buraya tıkla.", () => _ = _vm.SetQuietAsync(true));
+            _tray?.Notify("Prize takıldı", "Fanlar hızlanabilir. Sessiz modu açmak için buraya tıkla.", () => _ = _vm.ToggleQuietAsync());
     });
 
     /// <summary>Windows kapanırken: pencereyi bekletmeden fanları otomatiğe döndür.</summary>

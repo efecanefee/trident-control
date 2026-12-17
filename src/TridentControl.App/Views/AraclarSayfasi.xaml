@@ -23,7 +23,6 @@
     </Style>
   </UserControl.Resources>
   <StackPanel>
-    <TextBlock Text="Araçlar" Style="{StaticResource SayfaBasligi}"/>
     <TextBlock Text="Sonuçlar altta, durum satırında yazar. Temizlik geri alınamaz." Style="{StaticResource Aciklama}" Margin="0,0,0,4"/>
 
     <HeaderedContentControl Header="Geçici dosyalar" Tag="Programların bıraktığı, bir günden eski geçici dosyalar silinir." Style="{StaticResource AracSatiri}">

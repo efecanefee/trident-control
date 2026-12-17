@@ -8,6 +8,8 @@
   <FontFamily x:Key="Govde">Segoe UI Variable Text, Segoe UI</FontFamily>
   <FontFamily x:Key="Baslik">Segoe UI Variable Display, Segoe UI</FontFamily>
 
+  <FontFamily x:Key="Simge">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
   <!-- Ölçek (1.25 oran): 12 / 14 / 17.5 / 22 / 44 -->
   <sys:Double x:Key="FsKucuk">12</sys:Double>
   <sys:Double x:Key="FsGovde">14</sys:Double>

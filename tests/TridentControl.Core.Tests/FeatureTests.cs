@@ -159,6 +159,52 @@ public class CatalogRuleTests
     }
 }
 
+public class HeatTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 12, 18, 0, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void Stopped_fans_are_reported_only_after_thirty_seconds()
+    {
+        var w = new HeatWatch();
+        Assert.Equal(HeatAlert.None, w.Add(88, 86, 50, [0, 0], T0));
+        Assert.Equal(HeatAlert.None, w.Add(88, 86, 50, [0, 0], T0.AddSeconds(29)));
+        Assert.Equal(HeatAlert.FansStopped, w.Add(88, 86, 50, [0, 0], T0.AddSeconds(30)));
+        Assert.Equal(HeatAlert.None, w.Add(88, 86, 50, [1800, 2100], T0.AddSeconds(32)));
+    }
+
+    [Fact]
+    public void Unreadable_fan_speed_is_not_a_stopped_fan()
+    {
+        var w = new HeatWatch();
+        w.Add(88, 86, 60, [], T0);
+        Assert.Equal(HeatAlert.None, w.Add(88, 86, 60, [], T0.AddMinutes(1)));
+    }
+
+    [Fact]
+    public void Hot_while_idle_is_reported()
+    {
+        var w = new HeatWatch();
+        w.Add(88, 86, 5, [], T0);
+        Assert.Equal(HeatAlert.HotWhileIdle, w.Add(88, 86, 5, [], T0.AddMinutes(1)));
+    }
+
+    [Fact]
+    public void Quiet_mode_refuses_to_start_when_unsafe()
+    {
+        var p = new QuietModePolicy(new QuietModeOptions());
+        Assert.NotNull(p.WhyNotStart(88, 60, [2000, 2000]));
+        Assert.NotNull(p.WhyNotStart(null, null, []));
+        Assert.NotNull(p.WhyNotStart(68, 60, [0, 0]));
+        Assert.Null(p.WhyNotStart(60, 55, [0, 0]));
+        Assert.Null(p.WhyNotStart(70, 60, [2000, 2000]));
+    }
+
+    [Fact]
+    public void Battery_value_is_the_last_index() =>
+        Assert.Equal(1, PowerPlanService.ParseDcIndex("  AC: 0x00000002\n  DC: 0x00000001\n"));
+}
+
 public class SystemFeatureTests
 {
     [Fact]

@@ -13,9 +13,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
         // Tepside gizliyken ikinci kez açılırsa yeni kopya değil, açık olan pencere gelsin.
-        _single = new Mutex(true, @"Local\TridentControl", out var first);
-        _show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\TridentControl.Show");
-        if (!first) { _show.Set(); Shutdown(); return; }
+        var first = false;
+        try
+        {
+            _single = new Mutex(true, @"Local\TridentControl", out first);
+            _show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\TridentControl.Show");
+            if (!first) _show.Set();
+        }
+        catch (UnauthorizedAccessException) { first = false; } // yönetici olarak açık bir kopya var
+        if (!first || _show is null) { Shutdown(); return; }
 
         DispatcherUnhandledException += (_, args) =>
         {
