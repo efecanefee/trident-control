@@ -1,38 +1,10 @@
 <!--
-  Tasarım dili: "serin hava". Oyun araçlarının alışılmış siyah+neon görünümü yerine
-  açık, sakin, buzlu bir yüzey. Tek dikkat çeken öğe sıcaklık şeridi: soğukken buz mavisi,
-  ısındıkça kor turuncusu. Geri kalan her şey sessiz.
+  Tasarım dili: "serin hava", okyanus tonlarında. Renkler Acik.xaml ve Koyu.xaml'da; burada yalnızca
+  temadan bağımsız ölçüler durur. Renk fırçaları çalışırken değiştiği için hep DynamicResource ile kullanılır.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-
-  <!-- Renkler -->
-  <Color x:Key="KarColor">#EEF2F4</Color>       <!-- zemin -->
-  <Color x:Key="PanelColor">#F9FBFC</Color>     <!-- yükseltilmiş yüzey -->
-  <Color x:Key="MurekkepColor">#1C2A33</Color>  <!-- ana metin -->
-  <Color x:Key="SisColor">#56676F</Color>       <!-- ikincil metin (zemin üzerinde 5.3:1) -->
-  <Color x:Key="CizgiColor">#D3DCE1</Color>     <!-- ayırıcı -->
-  <Color x:Key="BuzColor">#2B7A8A</Color>       <!-- vurgu / açık durum -->
-  <Color x:Key="KorColor">#B45F1E</Color>       <!-- ısı / uyarı -->
-
-  <SolidColorBrush x:Key="Kar" Color="{StaticResource KarColor}"/>
-  <SolidColorBrush x:Key="Panel" Color="{StaticResource PanelColor}"/>
-  <SolidColorBrush x:Key="Murekkep" Color="{StaticResource MurekkepColor}"/>
-  <SolidColorBrush x:Key="Sis" Color="{StaticResource SisColor}"/>
-  <SolidColorBrush x:Key="Cizgi" Color="{StaticResource CizgiColor}"/>
-  <SolidColorBrush x:Key="Buz" Color="{StaticResource BuzColor}"/>
-  <SolidColorBrush x:Key="Kor" Color="{StaticResource KorColor}"/>
-
-  <!-- Sıcaklık şeridinin dolgusu: 30°C'den 95°C'ye buzdan kora -->
-  <LinearGradientBrush x:Key="IsiSeridi" StartPoint="0,0" EndPoint="1,0">
-    <GradientStop Color="#7FB8C4" Offset="0"/>
-    <GradientStop Color="{StaticResource BuzColor}" Offset="0.45"/>
-    <GradientStop Color="#C9A13B" Offset="0.75"/>
-    <GradientStop Color="{StaticResource KorColor}" Offset="1"/>
-  </LinearGradientBrush>
-
-  <!-- Yazı: tek aile, ağırlık ve boyutla hiyerarşi. Rakamlar tablo hizalı. -->
   <FontFamily x:Key="Govde">Segoe UI Variable Text, Segoe UI</FontFamily>
   <FontFamily x:Key="Baslik">Segoe UI Variable Display, Segoe UI</FontFamily>
 

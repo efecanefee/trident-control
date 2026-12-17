@@ -6,6 +6,7 @@
     "title": "Turbo verimli modda",
     "description": "İşlemci turboyu sadece gerçekten gerektiğinde kullanır. Isı ve fan sesi belirgin düşer, oyunda fark küçüktür.",
     "profile": "quiet",
+    "group": "boost",
     "actions": [
       { "type": "powercfg", "subgroup": "SUB_PROCESSOR", "setting": "PERFBOOSTMODE", "acValue": 3 }
     ]
@@ -15,6 +16,7 @@
     "title": "Turbo tamamen kapalı (en sessiz)",
     "description": "İşlemci taban hızında kalır. Ders, kod, film için ideal; oyunda FPS düşer.",
     "profile": "quiet",
+    "group": "boost",
     "enabledByDefault": false,
     "actions": [
       { "type": "powercfg", "subgroup": "SUB_PROCESSOR", "setting": "PERFBOOSTMODE", "acValue": 0 }

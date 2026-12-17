@@ -1,0 +1,28 @@
+<UserControl x:Class="TridentControl.App.Views.AcilisSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="Açılış" Style="{StaticResource SayfaBasligi}"/>
+    <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,8"
+               Text="Windows ile birlikte başlayan programlar. Kapatmak programı silmez, yalnızca kendiliğinden açılmasını durdurur. Buradaki değişiklikleri yine buradan geri alırsın."/>
+    <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <StackPanel>
+            <DockPanel Margin="0,12">
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
+                        IsChecked="{Binding Enabled, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}"/>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Command}" ToolTip="{Binding Command}" Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}"
+                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Scope}" Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Height="1" Background="{DynamicResource Cizgi}"/>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

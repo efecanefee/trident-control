@@ -12,7 +12,7 @@ public sealed record TweakDefinition
     public required string Id { get; init; }
     public required string Title { get; init; }
     public required string Description { get; init; }
-    /// <summary>game | dev | quiet</summary>
+    /// <summary>game | dev | quiet | privacy | desktop | update</summary>| dev | quiet</summary>
     public required string Profile { get; init; }
     /// <summary>low | medium. "high" risk ayarlar kataloğa alınmaz.</summary>
     public string Risk { get; init; } = "low";
@@ -20,12 +20,16 @@ public sealed record TweakDefinition
     public bool EnabledByDefault { get; init; } = true;
     /// <summary>Sadece dizüstünde mi / masaüstünde mi uygulansın? null = her ikisi.</summary>
     public string? OnlyOn { get; init; }
+    /// <summary>false: yazıcı, arama, dosya paylaşımı gibi iş araçlarını etkiler; "Oyun + İş" modunda atlanır.</summary>
+    public bool WorkSafe { get; init; } = true;
+    /// <summary>Aynı gruptaki ayarlardan yalnızca biri açık olabilir (ör. turbo verimli / turbo kapalı).</summary>
+    public string? Group { get; init; }
     public required IReadOnlyList<TweakAction> Actions { get; init; }
 }
 
 public sealed record TweakAction
 {
-    /// <summary>registry | service | powercfg</summary>
+    /// <summary>registry | service | powercfg | bcd</summary>| service | powercfg</summary>
     public required string Type { get; init; }
 
     // registry
@@ -77,6 +81,8 @@ public static class TweakCatalog
 
         // Bu servislere hiçbir profil dokunamaz (güvenlik, güncelleme, anti-cheat uyumu).
         string[] protectedServices = ["WinDefend", "wuauserv", "UsoSvc", "WaaSMedicSvc", "mpssvc", "BFE", "EventLog", "vgc", "vgk", "EasyAntiCheat", "BEService"];
+        // Servisi kapatmadan da aynı zararı veren yollar: Defender, çekirdek yalıtımı, güvenlik duvarı, güncellemeyi durdurma.
+        string[] protectedPaths = ["Windows Defender", "DeviceGuard", "WindowsFirewall", "SharedAccess", "EnableLUA", "NoAutoUpdate", "DisableWindowsUpdateAccess", "SetDisableUXWUAccess", "FeatureSettingsOverride"];
         foreach (var t in items)
         {
             if (t.Risk is not ("low" or "medium"))
@@ -87,6 +93,16 @@ public static class TweakCatalog
                     throw new InvalidDataException($"{t.Id}: korunan servise dokunulamaz ({a.Service})");
                 if (a.Type == "registry" && (a.Path is null || a.Name is null || a.ValueKind is null || a.Value is null))
                     throw new InvalidDataException($"{t.Id}: registry eyleminde Path/Name/ValueKind/Value eksik");
+                if (a.Type == "registry")
+                {
+                    var full = $"{a.Path}\\{a.Name}";
+                    if (protectedPaths.FirstOrDefault(p => full.Contains(p, StringComparison.OrdinalIgnoreCase)) is { } hit)
+                        throw new InvalidDataException($"{t.Id}: korunan kayıt yolu ({hit})");
+                    if (protectedServices.Any(s => (a.Path + "\\").Contains($"\\Services\\{s}\\", StringComparison.OrdinalIgnoreCase)))
+                        throw new InvalidDataException($"{t.Id}: korunan servisin kaydına dokunulamaz");
+                }
+                if (a.Type == "bcd" && (!BootConfig.Allowed.Contains(a.Name) || a.Value is null))
+                    throw new InvalidDataException($"{t.Id}: izin verilmeyen önyükleme ayarı ({a.Name})");
             }
         }
     }

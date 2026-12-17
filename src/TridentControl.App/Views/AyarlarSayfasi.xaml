@@ -1,0 +1,27 @@
+<UserControl x:Class="TridentControl.App.Views.AyarlarSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel IsEnabled="{Binding Idle}">
+    <TextBlock Text="Ayarlar" Style="{StaticResource SayfaBasligi}"/>
+    <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,24"
+               Text="Her ayar açılmadan önce eski hali saklanır. Anahtarı kapatmak o ayarı ilk haline döndürür."/>
+
+    <TextBlock Text="Oyun" Style="{StaticResource SatirBasligi}"/>
+    <ItemsControl ItemsSource="{Binding Game}" Style="{StaticResource Liste}"/>
+
+    <TextBlock Text="Arka plan servisleri" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+    <TextBlock Text="Anahtar açıkken servis kapalıdır." Style="{StaticResource Aciklama}"/>
+    <ItemsControl ItemsSource="{Binding Services}" Style="{StaticResource Liste}"/>
+
+    <TextBlock Text="Gizlilik" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+    <ItemsControl ItemsSource="{Binding Privacy}" Style="{StaticResource Liste}"/>
+
+    <TextBlock Text="Masaüstü" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+    <TextBlock Text="Çoğu, oturumu kapatıp açınca görünür." Style="{StaticResource Aciklama}"/>
+    <ItemsControl ItemsSource="{Binding Desktop}" Style="{StaticResource Liste}"/>
+
+    <TextBlock Text="Windows Update" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+    <TextBlock Text="Güncellemeler tamamen kapatılamaz; güvenlik yamaları her durumda gelir." Style="{StaticResource Aciklama}"/>
+    <ItemsControl ItemsSource="{Binding Update}" Style="{StaticResource Liste}"/>
+  </StackPanel>
+</UserControl>

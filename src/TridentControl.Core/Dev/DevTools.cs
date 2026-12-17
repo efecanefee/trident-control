@@ -66,13 +66,16 @@ public static partial class DevTools
     {
         try
         {
-            using var p = Process.Start(new ProcessStartInfo(exe, args)
+            var psi = new ProcessStartInfo(exe, args)
             {
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
-            });
+                StandardOutputEncoding = System.Text.Encoding.UTF8,
+            };
+            psi.Environment["WSL_UTF8"] = "1"; // wsl.exe yoksa UTF-16 yazar
+            using var p = Process.Start(psi);
             if (p is null) return null;
             var text = stderr ? p.StandardError.ReadToEnd() : p.StandardOutput.ReadToEnd();
             p.WaitForExit(3000);

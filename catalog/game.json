@@ -13,7 +13,7 @@
   {
     "id": "game.dvr-off",
     "title": "Arka planda oyun kaydı kapalı",
-    "description": "Game DVR sürekli son dakikaları kaydeder; bu GPU ve disk yükü demek. Elle kayıt (Win+Alt+R) çalışmaya devam eder.",
+    "description": "Game DVR sürekli son dakikaları kaydeder; bu GPU ve disk yükü demek. Xbox Game Bar ile kayıt (Win+Alt+R) da kapanır.",
     "profile": "game",
     "actions": [
       { "type": "registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_Enabled", "valueKind": "DWord", "value": 0 },
@@ -54,14 +54,130 @@
     ]
   },
   {
-    "id": "game.sysmain-manual",
-    "title": "SysMain (Superfetch) elle başlasın",
-    "description": "SSD'li sistemlerde oyun sırasında disk ve RAM'i meşgul edebilir. Varsayılan kapalı; isteyen açar.",
+    "id": "game.foreground-priority",
+    "title": "Öndeki programa öncelik",
+    "description": "İşlemci zamanını ön plandaki oyuna daha sık ve kısa dilimlerle verir.",
+    "profile": "game",
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "valueKind": "DWord", "value": 38 }
+    ]
+  },
+  {
+    "id": "game.power-throttling",
+    "title": "Güç kısıtlaması kapalı",
+    "description": "Windows arka plandaki programların işlemci hızını kısmaz. Dizüstünde pil daha hızlı biter.",
+    "profile": "game",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "name": "PowerThrottlingOff", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "game.sticky-keys",
+    "title": "Yapışkan tuş uyarısı kapalı",
+    "description": "Oyunda Shift'e beş kez basınca açılan ve oyunu alta atan pencere çıkmaz. Oturumu kapatıp açınca geçerli olur.",
+    "profile": "game",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys", "name": "Flags", "valueKind": "String", "value": "506" },
+      { "type": "registry", "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys", "name": "Flags", "valueKind": "String", "value": "58" },
+      { "type": "registry", "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "name": "Flags", "valueKind": "String", "value": "122" }
+    ]
+  },
+  {
+    "id": "game.background-apps",
+    "title": "Mağaza uygulamaları arka planda çalışmasın",
+    "description": "Kapalı Microsoft Store uygulamaları arka planda çalışmaz. WhatsApp gibi uygulamalar kapalıyken bildirim göndermez.",
+    "profile": "game",
+    "workSafe": false,
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "name": "LetAppsRunInBackground", "valueKind": "DWord", "value": 2 }
+    ]
+  },
+  {
+    "id": "game.mpo-off",
+    "title": "Çoklu düzlem kaplaması (MPO) kapalı",
+    "description": "İki ekranda titreme ya da kararma yaşıyorsan dene. Sorunun yoksa kapalı tutmanın faydası yok, gecikmeyi artırabilir.",
     "profile": "game",
     "risk": "medium",
     "enabledByDefault": false,
+    "requiresRestart": true,
     "actions": [
-      { "type": "service", "service": "SysMain", "startMode": "Manual" }
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm", "name": "OverlayTestMode", "valueKind": "DWord", "value": 5 }
+    ]
+  },
+  {
+    "id": "game.msi-gpu",
+    "title": "Ekran kartı kesmeleri: MSI modu",
+    "description": "Ekran kartı kesmelerini hat paylaşmadan gönderir ve yüksek öncelik alır. Yalnızca destekleyen kartlarda görünür.",
+    "profile": "game",
+    "risk": "medium",
+    "enabledByDefault": false,
+    "requiresRestart": true,
+    "actions": [
+      { "type": "registry", "path": "{PCI:display}\\MessageSignaledInterruptProperties", "name": "MSISupported", "valueKind": "DWord", "value": 1 },
+      { "type": "registry", "path": "{PCI:display}\\Affinity Policy", "name": "DevicePriority", "valueKind": "DWord", "value": 3 }
+    ]
+  },
+  {
+    "id": "game.msi-net",
+    "title": "Ağ kartı kesmeleri: MSI modu",
+    "description": "Ağ kartı için aynı ayar. Yalnızca destekleyen kartlarda görünür.",
+    "profile": "game",
+    "risk": "medium",
+    "enabledByDefault": false,
+    "requiresRestart": true,
+    "actions": [
+      { "type": "registry", "path": "{PCI:net}\\MessageSignaledInterruptProperties", "name": "MSISupported", "valueKind": "DWord", "value": 1 },
+      { "type": "registry", "path": "{PCI:net}\\Affinity Policy", "name": "DevicePriority", "valueKind": "DWord", "value": 3 }
+    ]
+  },
+  {
+    "id": "game.msi-usb",
+    "title": "USB denetleyicisi kesmeleri: MSI modu",
+    "description": "Fare ve klavyenin bağlı olduğu USB denetleyicileri için aynı ayar.",
+    "profile": "game",
+    "risk": "medium",
+    "enabledByDefault": false,
+    "requiresRestart": true,
+    "actions": [
+      { "type": "registry", "path": "{PCI:usb}\\MessageSignaledInterruptProperties", "name": "MSISupported", "valueKind": "DWord", "value": 1 },
+      { "type": "registry", "path": "{PCI:usb}\\Affinity Policy", "name": "DevicePriority", "valueKind": "DWord", "value": 3 }
+    ]
+  },
+  {
+    "id": "game.tcp-latency",
+    "title": "Ağ kartında düşük gecikme",
+    "description": "Küçük paketler bekletilmeden gider. Yalnızca TCP kullanan oyunları etkiler; CS2 ve Valorant UDP kullanır.",
+    "profile": "game",
+    "enabledByDefault": false,
+    "requiresRestart": true,
+    "actions": [
+      { "type": "registry", "path": "{NIC}", "name": "TcpAckFrequency", "valueKind": "DWord", "value": 1 },
+      { "type": "registry", "path": "{NIC}", "name": "TCPNoDelay", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "game.dynamic-tick",
+    "title": "Dinamik zamanlayıcı kapalı",
+    "description": "Windows zamanlayıcısı boşta da sabit aralıkla çalışır. Pil ömrünü düşürdüğü için dizüstünde sunulmaz; BitLocker açıksa uygulanmaz.",
+    "profile": "game",
+    "risk": "medium",
+    "enabledByDefault": false,
+    "requiresRestart": true,
+    "onlyOn": "desktop",
+    "actions": [
+      { "type": "bcd", "name": "disabledynamictick", "value": "yes" }
+    ]
+  },
+  {
+    "id": "game.fast-startup-off",
+    "title": "Hızlı başlatma kapalı",
+    "description": "Bilgisayarı kapatıp açınca Windows gerçekten sıfırdan başlar. Açılış birkaç saniye uzar, sürücü sorunları azalır.",
+    "profile": "game",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "valueKind": "DWord", "value": 0 }
     ]
   }
 ]

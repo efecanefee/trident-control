@@ -1,0 +1,66 @@
+<UserControl x:Class="TridentControl.App.Views.SistemSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="Sistem" Style="{StaticResource SayfaBasligi}"/>
+    <TextBlock Text="{Binding Summary}" Style="{StaticResource Aciklama}" Margin="0,0,0,16"/>
+    <ItemsControl ItemsSource="{Binding Usage}" ItemTemplate="{StaticResource DolulukSatiri}" Focusable="False"/>
+    <Border Style="{StaticResource Ayirici}" Margin="0,20,0,0"/>
+
+    <ItemsControl ItemsSource="{Binding Checks}" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <StackPanel>
+            <Grid Margin="0,14">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="90"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock FontWeight="SemiBold"><Run Text="{Binding Title, Mode=OneWay}"/><Run Text=": "/><Run Text="{Binding Value, Mode=OneWay}"/></TextBlock>
+                <TextBlock Text="{Binding Advice}" Style="{StaticResource Aciklama}"/>
+              </StackPanel>
+              <Button Grid.Column="1" Content="Aç" Command="{Binding OpenCommand}" Style="{StaticResource DuzDugme}" VerticalAlignment="Center"
+                      Visibility="{Binding HasLink, Converter={StaticResource BossaGizle}}" AutomationProperties.Name="{Binding Title, StringFormat=Aç: {0}}"/>
+              <TextBlock Grid.Column="2" Text="{Binding State}" TextAlignment="Right" VerticalAlignment="Center">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                    <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource Kor}"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </Grid>
+            <Border Height="1" Background="{DynamicResource Cizgi}"/>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <TextBlock Text="Oyundan önce bellek aç" Style="{StaticResource SatirBasligi}" Margin="0,28,0,0"/>
+    <TextBlock Text="En çok bellek kullanan programlar. Kapatmak istediklerini seç; kaydedilmemiş işi olan pencere zorla kapatılmaz."
+               Style="{StaticResource Aciklama}" Margin="0,0,0,10"/>
+    <ItemsControl ItemsSource="{Binding Apps}" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <CheckBox IsChecked="{Binding Selected}" Style="{StaticResource Secim}" AutomationProperties.Name="{Binding Title}">
+            <Grid Width="420">
+              <TextBlock Text="{Binding Title}"/>
+              <TextBlock Text="{Binding Memory}" HorizontalAlignment="Right" Foreground="{DynamicResource Sis}"/>
+            </Grid>
+          </CheckBox>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <WrapPanel Margin="0,16,0,0">
+      <Button Content="Seçilenleri kapat" Command="{Binding CloseAppsCommand}" Style="{StaticResource AnaDugme}" Margin="0,0,12,0"/>
+      <Button Content="Yeniden kontrol et" Command="{Binding RefreshCommand}" Style="{StaticResource DuzDugme}"/>
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

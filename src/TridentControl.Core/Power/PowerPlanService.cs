@@ -19,15 +19,16 @@ public sealed partial class PowerPlanService(BackupStore backup)
 
     public int? GetAcValue(string subgroup, string setting)
     {
-        var output = Run($"/query SCHEME_CURRENT {subgroup} {setting}");
+        var output = Run($"/qh SCHEME_CURRENT {subgroup} {setting}");
         return ParseAcIndex(output);
     }
 
     public void SetAcValue(string subgroup, string setting, int value)
     {
         var current = GetAcValue(subgroup, setting);
-        if (current is not null)
-            backup.RememberOriginal(new BackupEntry($"pwr:{subgroup}/{setting}", "powercfg", true, null,
+        // Gizli ayarları yalnızca /qh gösterir. Eski değer okunamıyorsa değiştirmeyiz: yedeksiz değişiklik yok.
+        if (current is null) throw new InvalidOperationException($"Güç ayarı okunamadı ({setting}), değiştirilmedi.");
+        backup.RememberOriginal(new BackupEntry($"pwr:{subgroup}/{setting}", "powercfg", true, null,
                 current.Value.ToString(CultureInfo.InvariantCulture), DateTimeOffset.Now));
         Run($"/setacvalueindex SCHEME_CURRENT {subgroup} {setting} {value}");
         Run("/setactive SCHEME_CURRENT");

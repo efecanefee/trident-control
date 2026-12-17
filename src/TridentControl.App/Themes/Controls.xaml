@@ -4,7 +4,7 @@
   <Style TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource Govde}"/>
     <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
-    <Setter Property="Foreground" Value="{StaticResource Murekkep}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
 
@@ -16,7 +16,7 @@
   </Style>
 
   <Style x:Key="Aciklama" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-    <Setter Property="Foreground" Value="{StaticResource Sis}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
     <Setter Property="MaxWidth" Value="560"/>
     <Setter Property="HorizontalAlignment" Value="Left"/>
   </Style>
@@ -33,9 +33,9 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
-          <Grid Background="Transparent" Height="40">
-            <Border x:Name="Isaret" Width="3" HorizontalAlignment="Left" Background="{StaticResource Buz}" Visibility="Hidden"/>
-            <Border x:Name="Odak" BorderBrush="{StaticResource Buz}" BorderThickness="0" Margin="2"/>
+          <Grid Background="Transparent" Height="36">
+            <Border x:Name="Isaret" Width="3" HorizontalAlignment="Left" Background="{DynamicResource Buz}" Visibility="Hidden"/>
+            <Border x:Name="Odak" BorderBrush="{DynamicResource Buz}" BorderThickness="0" Margin="2"/>
             <ContentPresenter Margin="22,0,12,0" VerticalAlignment="Center"/>
           </Grid>
           <ControlTemplate.Triggers>
@@ -50,7 +50,7 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
-    <Setter Property="Foreground" Value="{StaticResource Murekkep}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
     <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
   </Style>
 
@@ -63,17 +63,17 @@
         <ControlTemplate TargetType="CheckBox">
           <Grid Width="44" Height="24" Background="Transparent">
             <Border x:Name="Ray" CornerRadius="12" BorderThickness="1.5"
-                    BorderBrush="{StaticResource Sis}" Background="Transparent"/>
-            <Ellipse x:Name="Top" Width="14" Height="14" Fill="{StaticResource Sis}"
+                    BorderBrush="{DynamicResource Sis}" Background="Transparent"/>
+            <Ellipse x:Name="Top" Width="14" Height="14" Fill="{DynamicResource Sis}"
                      HorizontalAlignment="Left" Margin="5,0,0,0"/>
             <Border x:Name="Odak" CornerRadius="14" BorderThickness="0" Margin="-3"
-                    BorderBrush="{StaticResource Murekkep}"/>
+                    BorderBrush="{DynamicResource Murekkep}"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="Ray" Property="Background" Value="{StaticResource Buz}"/>
-              <Setter TargetName="Ray" Property="BorderBrush" Value="{StaticResource Buz}"/>
-              <Setter TargetName="Top" Property="Fill" Value="White"/>
+              <Setter TargetName="Ray" Property="Background" Value="{DynamicResource Buz}"/>
+              <Setter TargetName="Ray" Property="BorderBrush" Value="{DynamicResource Buz}"/>
+              <Setter TargetName="Top" Property="Fill" Value="{DynamicResource BuzUstu}"/>
               <Setter TargetName="Top" Property="HorizontalAlignment" Value="Right"/>
               <Setter TargetName="Top" Property="Margin" Value="0,0,5,0"/>
             </Trigger>
@@ -91,9 +91,9 @@
 
   <!-- Düğmeler: biri dolu (asıl eylem), biri sade -->
   <Style x:Key="DuzDugme" TargetType="Button">
-    <Setter Property="Foreground" Value="{StaticResource Murekkep}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
     <Setter Property="Background" Value="Transparent"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Cizgi}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Cizgi}"/>
     <Setter Property="Padding" Value="16,8"/>
     <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
     <Setter Property="Cursor" Value="Hand"/>
@@ -112,10 +112,10 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Sis}"/>
+              <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Sis}"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Murekkep}"/>
+              <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Murekkep}"/>
               <Setter TargetName="B" Property="BorderThickness" Value="2"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
@@ -128,20 +128,147 @@
   </Style>
 
   <Style x:Key="AnaDugme" TargetType="Button" BasedOn="{StaticResource DuzDugme}">
-    <Setter Property="Foreground" Value="White"/>
-    <Setter Property="Background" Value="{StaticResource Murekkep}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Murekkep}"/>
-  </Style>
-
-  <Style TargetType="Slider">
-    <Setter Property="IsSnapToTickEnabled" Value="True"/>
-    <Setter Property="TickFrequency" Value="1"/>
-    <Setter Property="Foreground" Value="{StaticResource Buz}"/>
+    <Setter Property="Foreground" Value="{DynamicResource BuzUstu}"/>
+    <Setter Property="Background" Value="{DynamicResource Buz}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Buz}"/>
   </Style>
 
   <Style x:Key="Ayirici" TargetType="Border">
     <Setter Property="Height" Value="1"/>
-    <Setter Property="Background" Value="{StaticResource Cizgi}"/>
+    <Setter Property="Background" Value="{DynamicResource Cizgi}"/>
     <Setter Property="Margin" Value="0,20"/>
+  </Style>
+
+  <!-- Onay kutulu liste satırı -->
+  <Style x:Key="Secim" TargetType="CheckBox">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Padding" Value="0,6"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal" Background="Transparent">
+            <Border x:Name="Kutu" Width="18" Height="18" CornerRadius="4" BorderThickness="1.5" Margin="0,0,10,0" VerticalAlignment="Center"
+                    BorderBrush="{DynamicResource Sis}" Background="Transparent">
+              <Path x:Name="Isaret" Data="M3,7.5 L6.3,11 L12,4.5" Stroke="{DynamicResource BuzUstu}" StrokeThickness="2" Visibility="Hidden"/>
+            </Border>
+            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Isaret" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="Kutu" Property="Background" Value="{DynamicResource Buz}"/>
+              <Setter TargetName="Kutu" Property="BorderBrush" Value="{DynamicResource Buz}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Kutu" Property="BorderBrush" Value="{DynamicResource Murekkep}"/>
+              <Setter TargetName="Kutu" Property="BorderThickness" Value="2.5"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Tek seçim (tema) -->
+  <Style x:Key="Secenek" TargetType="RadioButton">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Margin" Value="0,0,8,0"/>
+    <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="B" BorderBrush="{DynamicResource Cizgi}" BorderThickness="1" CornerRadius="6" Padding="16,8" Background="Transparent">
+            <ContentPresenter>
+              <ContentPresenter.Resources><Style TargetType="TextBlock"/></ContentPresenter.Resources>
+            </ContentPresenter>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="B" Property="Background" Value="{DynamicResource Buz}"/>
+              <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Buz}"/>
+              <Setter Property="Foreground" Value="{DynamicResource BuzUstu}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Murekkep}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="TextBox">
+    <Setter Property="Background" Value="{DynamicResource Panel}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Murekkep}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Buz}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Cizgi}"/>
+    <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
+    <Setter Property="Padding" Value="10,6"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
+            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Buz}"/>
+              <Setter TargetName="B" Property="BorderThickness" Value="2"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="8"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="4" Background="{DynamicResource Cizgi}"/>
+            <Border x:Name="PART_Indicator" CornerRadius="4" Background="{DynamicResource Buz}" HorizontalAlignment="Left"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource Panel}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Cizgi}"/>
+    <Setter Property="MaxWidth" Value="480"/>
+  </Style>
+
+  <!-- İnce kaydırma çubuğu: iki temada da zemine karışır -->
+  <Style TargetType="ScrollBar">
+    <Setter Property="Width" Value="12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Grid Background="Transparent">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb MinHeight="32">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Grid Background="Transparent"><Border Width="6" CornerRadius="3" Background="{DynamicResource Sis}" Opacity="0.55"/></Grid>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 </ResourceDictionary>

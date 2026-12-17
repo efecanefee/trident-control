@@ -1,0 +1,115 @@
+// Arka plan servisleri. Oyun modunda kapanır, geri alınınca eski başlangıç türüne ve çalışma durumuna döner.
+// workSafe: false olanlar "Oyun + İş" modunda atlanır.
+[
+  {
+    "id": "svc.unused",
+    "title": "Evde kullanılmayan servisler",
+    "description": "Faks, mağaza demosu, uzaktan kayıt defteri ve çevrimdışı haritalar.",
+    "profile": "services",
+    "actions": [
+      { "type": "service", "service": "Fax", "startMode": "Disabled" },
+      { "type": "service", "service": "RetailDemo", "startMode": "Disabled" },
+      { "type": "service", "service": "RemoteRegistry", "startMode": "Disabled" },
+      { "type": "service", "service": "MapsBroker", "startMode": "Disabled" }
+    ]
+  },
+  {
+    "id": "svc.telemetry",
+    "title": "Veri toplama servisleri",
+    "description": "Bağlı kullanıcı deneyimleri ve telemetri ile WAP yönlendirme servisi.",
+    "profile": "services",
+    "actions": [
+      { "type": "service", "service": "DiagTrack", "startMode": "Disabled" },
+      { "type": "service", "service": "dmwappushservice", "startMode": "Disabled" }
+    ]
+  },
+  {
+    "id": "svc.printer",
+    "title": "Yazıcı ve tarayıcı",
+    "description": "Yazdırma kuyruğu ve tarayıcı servisi. Kapalıyken çıktı alamaz, PDF'e yazdıramazsın.",
+    "profile": "services",
+    "workSafe": false,
+    "actions": [
+      { "type": "service", "service": "Spooler", "startMode": "Disabled" },
+      { "type": "service", "service": "stisvc", "startMode": "Disabled" }
+    ]
+  },
+  {
+    "id": "svc.search",
+    "title": "Arama dizini",
+    "description": "Dosyaları arka planda dizine ekler. Kapalıyken Başlat araması çalışır ama dosya bulması yavaşlar.",
+    "profile": "services",
+    "workSafe": false,
+    "actions": [
+      { "type": "service", "service": "WSearch", "startMode": "Disabled" }
+    ]
+  },
+  {
+    "id": "svc.sharing",
+    "title": "Ağda dosya paylaşımı",
+    "description": "Bu bilgisayardaki klasörlerin ağdan açılmasını sağlar. Elle başlatmaya alınır.",
+    "profile": "services",
+    "workSafe": false,
+    "actions": [
+      { "type": "service", "service": "LanmanServer", "startMode": "Manual" }
+    ]
+  },
+  {
+    "id": "svc.location",
+    "title": "Konum servisi",
+    "description": "Kapalıyken hava durumu ve otomatik saat dilimi konumunu bulamaz.",
+    "profile": "services",
+    "workSafe": false,
+    "actions": [
+      { "type": "service", "service": "lfsvc", "startMode": "Disabled" }
+    ]
+  },
+  {
+    "id": "svc.phone-wallet",
+    "title": "Telefon ve cüzdan",
+    "description": "Telefon, cüzdan ve temassız ödeme servisleri.",
+    "profile": "services",
+    "workSafe": false,
+    "actions": [
+      { "type": "service", "service": "PhoneSvc", "startMode": "Disabled" },
+      { "type": "service", "service": "WalletService", "startMode": "Disabled" },
+      { "type": "service", "service": "SEMgrSvc", "startMode": "Disabled" }
+    ]
+  },
+  {
+    "id": "svc.error-reports",
+    "title": "Hata raporlama ve uyumluluk yardımcısı",
+    "description": "Çöken programların raporunu toplar, eski programlar için uyumluluk önerir.",
+    "profile": "services",
+    "workSafe": false,
+    "actions": [
+      { "type": "service", "service": "WerSvc", "startMode": "Disabled" },
+      { "type": "service", "service": "PcaSvc", "startMode": "Disabled" }
+    ]
+  },
+  {
+    "id": "svc.diagnostics",
+    "title": "Sorun giderme servisleri",
+    "description": "Kapalıyken Windows'un ağ ve donanım sorun gidericileri çalışmaz.",
+    "profile": "services",
+    "risk": "medium",
+    "workSafe": false,
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "service", "service": "DPS", "startMode": "Manual" },
+      { "type": "service", "service": "WdiServiceHost", "startMode": "Disabled" },
+      { "type": "service", "service": "WdiSystemHost", "startMode": "Disabled" }
+    ]
+  },
+  {
+    "id": "svc.sysmain",
+    "title": "SysMain (Superfetch)",
+    "description": "Sık açılan programları önceden belleğe alır. SSD'li bilgisayarda oyun sırasında disk ve belleği meşgul edebilir.",
+    "profile": "services",
+    "risk": "medium",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "service", "service": "SysMain", "startMode": "Disabled" }
+    ]
+  }
+]

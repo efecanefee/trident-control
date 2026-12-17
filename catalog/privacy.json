@@ -1,0 +1,73 @@
+// Gizlilik: Windows'un topladığı veri, reklamlar ve öneriler. Güvenlik özelliklerine dokunulmaz.
+[
+  {
+    "id": "privacy.telemetry",
+    "title": "Tanılama verisi en az düzeyde",
+    "description": "Windows, Microsoft'a yalnızca zorunlu tanılama verisini gönderir.",
+    "profile": "privacy",
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowTelemetry", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "privacy.ad-id",
+    "title": "Reklam kimliği kapalı",
+    "description": "Uygulamalar sana özel reklam göstermek için ortak bir kimlik kullanamaz.",
+    "profile": "privacy",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "valueKind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.activity",
+    "title": "Etkinlik geçmişi kapalı",
+    "description": "Açtığın dosya ve uygulamaların geçmişi toplanmaz.",
+    "profile": "privacy",
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivities", "valueKind": "DWord", "value": 0 },
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "UploadUserActivities", "valueKind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.suggestions",
+    "title": "Öneri ve reklamlar kapalı",
+    "description": "Başlat menüsü, Ayarlar ve kilit ekranındaki öneriler ile sessizce kurulan uygulamalar kapanır.",
+    "profile": "privacy",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "valueKind": "DWord", "value": 0 },
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338389Enabled", "valueKind": "DWord", "value": 0 },
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353694Enabled", "valueKind": "DWord", "value": 0 },
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353696Enabled", "valueKind": "DWord", "value": 0 },
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SystemPaneSuggestionsEnabled", "valueKind": "DWord", "value": 0 },
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SilentInstalledAppsEnabled", "valueKind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "privacy.web-search",
+    "title": "Başlat aramasında web sonucu yok",
+    "description": "Aramalar Bing'e gitmez, yalnızca bilgisayarında arar. Oturumu kapatıp açınca geçerli olur.",
+    "profile": "privacy",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "privacy.copilot",
+    "title": "Windows Copilot kapalı",
+    "description": "Copilot ve görev çubuğundaki düğmesi kapanır.",
+    "profile": "privacy",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "name": "TurnOffWindowsCopilot", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "privacy.recall",
+    "title": "Recall kapalı",
+    "description": "Ekranın düzenli aralıklarla görüntüsünü kaydeden Recall özelliği çalışmaz.",
+    "profile": "privacy",
+    "actions": [
+      { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableAIDataAnalysis", "valueKind": "DWord", "value": 1 }
+    ]
+  }
+]
