@@ -38,7 +38,7 @@ Firmware, elle verilen fan seviyesini 120 saniye sonra kendi moduna döndürür.
 
 ## Denenen cihaz
 
-Victus 16-s0xxx, anakart 8BD4 (17 Aralık 2026): 0x28, 0x2D, 0x2F ve 0x26 okuma komutları çalışıyor, politika sürümü 1. Tablonun en düşük dönen seviyesi 1800 / 2100 rpm. Yazma komutları henüz denenmedi.
+Victus 16-s0xxx, anakart 8BD4 (17 Aralık 2026): 0x28, 0x2D, 0x2F ve 0x26 okuma komutları çalışıyor, politika sürümü 1. Tablonun en düşük dönen seviyesi 1800 / 2100 rpm. 0x2D dönen fanda gerçek hızı veriyor (3200 / 3500 rpm okundu), boşta 0 dönmesi fanların gerçekten durduğunu gösterir; BIOS'ta "Fan Always On" kapalı. Pil için sabit %80 sınırı yok, HP'nin "Adaptive Battery Extender" ayarı açık. Yazma komutları henüz denenmedi.
 
 Bu tablo Linux çekirdeğindeki `hp-wmi` sürücüsünün davranışından ve topluluk araçlarından derlendi. Bu projedeki kod sıfırdan yazıldı; her cihazda önce `tools/hp-wmi-probe.ps1` ile doğrulanmalı.
 
