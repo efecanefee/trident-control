@@ -1,5 +1,6 @@
 using System.Windows;
 using TridentControl.App.Views;
+using TridentControl.Core.Fan;
 using TridentControl.Core.Sensors;
 using TridentControl.Core.Sys;
 
@@ -59,6 +60,7 @@ public sealed partial class MainViewModel
         GameCommand = new RelayCommand(() => ToggleModeAsync("game"));
         SaverCommand = new RelayCommand(() => ToggleModeAsync("saver"));
         QuietCommand = new RelayCommand(ToggleQuietAsync);
+        CoolCommand = new RelayCommand(() => { _ = ToggleCoolAsync(); });
         ChooseAppsCommand = new RelayCommand(async () => await AskAppsAsync());
         // Uygulama kapalıyken bilgisayar yeniden başlamış olabilir: kayıtlı mod ancak ayarları duruyorsa açık sayılır.
         if (Settings.ActiveMode is "game" or "saver" && All.Any(t => Settings.ModeTweaks.Contains(t.Definition.Id) && t.IsOn))
@@ -208,6 +210,63 @@ public sealed partial class MainViewModel
         Settings.Save();
         Raise(nameof(AppsToCloseText));
         return true;
+    }
+
+    // --- serinlet ---
+    private static readonly TimeSpan CoolTime = TimeSpan.FromMinutes(3);
+    private CancellationTokenSource? _coolCts;
+    private Task _coolTask = Task.CompletedTask;
+    private string _coolText = "";
+    private string _coolButton = "Fanlar 3 dakika tam hızda";
+
+    public RelayCommand CoolCommand { get; private set; } = null!;
+    public bool IsCooling => _coolCts is not null;
+    public bool CanCool => _fan.SupportsBoost;
+    public string CoolText { get => _coolText; private set => Set(ref _coolText, value); }
+    public string CoolButton { get => _coolButton; private set => Set(ref _coolButton, value); }
+
+    /// <summary>Düğmeye ikinci basış süreyi beklemeden fanları otomatiğe bırakır.</summary>
+    public async Task ToggleCoolAsync()
+    {
+        if (IsCooling) { await StopCoolingAsync(); return; }
+        if (!CanCool)
+        {
+            CoolText = Environment.IsPrivilegedProcess ? "Bu bilgisayarda fan hızı yükseltilemiyor." : "Serinletmek için TridentControl'ü yönetici olarak aç.";
+            return;
+        }
+        _coolCts = new CancellationTokenSource(); // ikinci basış beklerken gelirse iptal sayılsın
+        Raise(nameof(IsCooling));
+        if (QuietOn) await SetQuietAsync(false);
+        _coolTask = CoolAsync(_coolCts.Token);
+        await _coolTask;
+    }
+
+    private async Task CoolAsync(CancellationToken ct)
+    {
+        var start = Hottest;
+        try
+        {
+            var done = await Task.Run(() => new FanBoost(_fan).RunAsync(CoolTime, left => Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                if (!IsCooling) return;
+                CoolButton = $"{left:m\\:ss} kaldı";
+                CoolText = $"Fanlar tam hızda. {Change(start)}";
+            }), ct));
+            _coolCts = null;
+            CoolText = $"{(done ? "Serinletme bitti" : "Serinletme durduruldu")}, fanlar otomatikte. {Change(start)}";
+        }
+        catch (Exception ex) { _coolCts = null; CoolText = $"Serinletilemedi: {ex.Message}"; }
+        finally { CoolButton = "Fanlar 3 dakika tam hızda"; Raise(nameof(IsCooling)); }
+
+        string Change(double? from) => from is { } a && Hottest is { } b ? $"En sıcak nokta {a:0}°'den {b:0}°'ye geldi." : "";
+    }
+
+    private double? Hottest => Cpu is null ? Gpu : Gpu is null ? Cpu : Math.Max(Cpu.Value, Gpu.Value);
+
+    private async Task StopCoolingAsync()
+    {
+        _coolCts?.Cancel();
+        await _coolTask;
     }
 
     // --- soğutma uyarısı ---

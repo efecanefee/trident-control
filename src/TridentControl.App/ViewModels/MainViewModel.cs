@@ -194,6 +194,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public async Task SetQuietAsync(bool on)
     {
+        if (on) await StopCoolingAsync(); // iki fan komutu birbirini ezmesin
         await _gate.WaitAsync();
         try
         {
@@ -292,6 +293,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private async Task UndoAll()
     {
         if (QuietOn) await SetQuietAsync(false);
+        await StopCoolingAsync();
         SaveMode("", []);
         _before = null;
         Changes = [];
@@ -410,6 +412,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _poll.Stop();
+        _coolCts?.Cancel();
+        try { await _coolTask.WaitAsync(TimeSpan.FromSeconds(3)); } catch (TimeoutException) { }
         await _quiet.DisposeAsync();
     }
 }

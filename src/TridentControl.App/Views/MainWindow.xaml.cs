@@ -29,7 +29,7 @@ public partial class MainWindow : Window
         Tema.PaintTitleBar(this);
         var source = (HwndSource)PresentationSource.FromVisual(this)!;
         _vm.Bench.MouseSource = new FareOlcer(source).CollectAsync;
-        _tray = new Tepsi(ShowFromTray, ToggleQuiet, () => { _exit = true; Close(); });
+        _tray = new Tepsi(ShowFromTray, ToggleQuiet, () => _ = _vm.ToggleCoolAsync(), () => { _exit = true; Close(); });
         _hotkey = new KisayolTusu(source, ToggleQuiet);
         _vm.QuietChanged += () => _tray?.SetState(_vm.QuietOn);
         _vm.PreferencesChanged += ApplyHotkey;

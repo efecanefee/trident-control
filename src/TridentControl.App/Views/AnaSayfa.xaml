@@ -8,11 +8,13 @@
             Visibility="{Binding HeatAlertText, Converter={StaticResource BossaGizle}}">
       <DockPanel>
         <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource Simge}" FontSize="22" Foreground="{DynamicResource Kor}" Margin="0,2,14,0" VerticalAlignment="Top"/>
+        <Button DockPanel.Dock="Right" Content="Serinlet" Command="{Binding CoolCommand}" Style="{StaticResource AnaDugme}" VerticalAlignment="Center" Margin="18,0,0,0"
+                Visibility="{Binding CanCool, Converter={StaticResource BossaGizle}}" AutomationProperties.Name="Uyarı: serinlet"/>
         <TextBlock Text="{Binding HeatAlertText}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Assertive"/>
       </DockPanel>
     </Border>
 
-    <UniformGrid Columns="3" Margin="0,0,-16,0" IsEnabled="{Binding ModeIdle}">
+    <UniformGrid Columns="4" Margin="0,0,-16,0" IsEnabled="{Binding ModeIdle}">
       <UniformGrid.Resources>
         <!-- Açık mod koyu mavi dolar, yazısı beyaz olur -->
         <Style TargetType="TextBlock">
@@ -42,10 +44,18 @@
           <TextBlock Text="Fanlar en düşük seviyede" TextWrapping="Wrap"/>
         </StackPanel>
       </v:ModDugmesi>
+      <v:ModDugmesi Style="{StaticResource ModDugmesi}" Tag="&#xE9CA;" IsChecked="{Binding IsCooling, Mode=OneWay}" Command="{Binding CoolCommand}" AutomationProperties.Name="Serinlet">
+        <StackPanel TextElement.FontSize="{StaticResource FsGovde}">
+          <TextBlock Text="Serinlet" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding CoolButton}" TextWrapping="Wrap"/>
+        </StackPanel>
+      </v:ModDugmesi>
     </UniformGrid>
     <TextBlock Text="{Binding ModeSummary}" Foreground="{DynamicResource Sis}" Margin="0,16,0,0" AutomationProperties.LiveSetting="Polite"/>
 
     <TextBlock Text="{Binding QuietReason, StringFormat=Sessiz mod: {0}}" Foreground="{DynamicResource Sis}" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
+
+    <TextBlock Text="{Binding CoolText}" Foreground="{DynamicResource Sis}" Margin="0,4,0,0" Visibility="{Binding CoolText, Converter={StaticResource BossaGizle}}"/>
 
     <!-- Ne değişti? -->
     <Border Background="{DynamicResource Panel}" CornerRadius="12" Padding="22,16,22,10" Margin="0,20,0,0"
