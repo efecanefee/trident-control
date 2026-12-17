@@ -72,14 +72,15 @@ public sealed partial class MainViewModel
 
     private static string ModeName(string m) => m == "game" ? "Oyun modu" : "Tasarruf modu";
 
-    public async Task ToggleModeAsync(string mode)
+    /// <param name="automatic">Oyun tanınınca açıldı: soru sorulmaz, mağaza uygulamaları kapatılmaz, yeniden başlatma isteyen ayarlar atlanır.</param>
+    public async Task ToggleModeAsync(string mode, bool automatic = false)
     {
         if (ModeBusy) return;
         ModeBusy = true;
         try
         {
             var previous = Mode;
-            if (mode == "game" && previous != "game" && Settings.GameCloseApps is null && !await AskAppsAsync()) return;
+            if (mode == "game" && previous != "game" && Settings.GameCloseApps is null && !automatic && !await AskAppsAsync()) return;
             _before = null; // süren canlı ölçümün sonucu artık yazılmasın
             Changes = [];
             _fixedChanges = [];
@@ -93,7 +94,7 @@ public sealed partial class MainViewModel
             }
             _before = before;
             ModeSummary = $"{ModeName(mode)} açılıyor…";
-            var ok = mode == "game" ? await EnterGameAsync() : await EnterSaverAsync();
+            var ok = mode == "game" ? await EnterGameAsync(automatic) : await EnterSaverAsync();
             if (!ok) { _before = null; return; }
             Mode = mode;
             await Task.Delay(1200); // kapanan programların belleği geri dönsün
@@ -117,19 +118,19 @@ public sealed partial class MainViewModel
         Mode = mode;
     }
 
-    private async Task<bool> EnterGameAsync()
+    private async Task<bool> EnterGameAsync(bool automatic)
     {
         var closed = new List<string>();
         var kept = new List<string>();
-        foreach (var name in Settings.GameCloseApps ?? [])
+        foreach (var name in (Settings.GameCloseApps ?? []).Where(n => !automatic || !BackgroundApps.IsLauncher(n)))
         {
             var r = await Task.Run(() => BackgroundApps.TryClose(name));
             if (r == CloseResult.Closed) closed.Add(name); else if (r == CloseResult.Refused) kept.Add(name);
         }
 
-        var todo = GameSet.Where(t => !t.IsOn).ToList();
+        var todo = GameSet.Where(t => !t.IsOn && !(automatic && t.Definition.RequiresRestart)).ToList();
         var services = todo.Count(t => t.Definition.Profile == "services");
-        var (changed, failed) = await ApplyMany(todo, true, "Oyun modu açıldı");
+        var (changed, failed) = await ApplyMany(todo, true, "Oyun modu açıldı", restorePoint: !automatic);
         var done = todo.Where(t => t.IsOn).ToList();
         if (done.Count == 0 && closed.Count == 0 && todo.Count > 0)
         {
@@ -237,6 +238,7 @@ public sealed partial class MainViewModel
         _coolCts = new CancellationTokenSource(); // ikinci basış beklerken gelirse iptal sayılsın
         Raise(nameof(IsCooling));
         if (QuietOn) await SetQuietAsync(false);
+        await SyncEarlyFanAsync();
         _coolTask = CoolAsync(_coolCts.Token);
         await _coolTask;
     }
@@ -256,7 +258,7 @@ public sealed partial class MainViewModel
             CoolText = $"{(done ? "Serinletme bitti" : "Serinletme durduruldu")}, fanlar otomatikte. {Change(start)}";
         }
         catch (Exception ex) { _coolCts = null; CoolText = $"Serinletilemedi: {ex.Message}"; }
-        finally { CoolButton = "Fanlar 3 dakika tam hızda"; Raise(nameof(IsCooling)); }
+        finally { CoolButton = "Fanlar 3 dakika tam hızda"; Raise(nameof(IsCooling)); _ = SyncEarlyFanAsync(); }
 
         string Change(double? from) => from is { } a && Hottest is { } b ? $"En sıcak nokta {a:0}°'den {b:0}°'ye geldi." : "";
     }

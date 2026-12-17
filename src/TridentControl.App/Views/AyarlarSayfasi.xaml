@@ -20,6 +20,16 @@
       </StackPanel>
     </DockPanel>
 
+    <Border Height="1" Background="{DynamicResource Cizgi}"/>
+    <DockPanel Margin="0,12">
+      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
+                IsChecked="{Binding AutoGame, Mode=TwoWay}" AutomationProperties.Name="Oyunu tanı, modu kendin aç"/>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="Oyunu tanı, modu kendin aç" FontWeight="SemiBold"/>
+        <TextBlock Text="Oyun başlayınca Oyun modu açılır, oyun bitince kapanır. Uygulama açık ya da tepside olmalı. Steam, Epic gibi mağaza uygulamaları oyun sürerken kapatılmaz." Style="{StaticResource Aciklama}"/>
+      </StackPanel>
+    </DockPanel>
+
     <TextBlock Text="Tek tek ayarlar" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
     <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,12"
                Text="Modlar yetiyorsa buraya bakmana gerek yok. Her ayarın eski hali saklanır, anahtarı kapatınca geri döner."/>

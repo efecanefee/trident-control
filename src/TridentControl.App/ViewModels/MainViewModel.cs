@@ -46,7 +46,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _fan = fan;
         _quiet = new QuietModeService(fan, _temps, new QuietModeOptions());
         // BeginInvoke: kapanışta arayüz iş parçacığı döngünün bitmesini beklerken kilitlenmesin.
-        _quiet.Changed += (_, _, reason) => Application.Current?.Dispatcher.BeginInvoke(() => { QuietReason = reason; RaiseQuiet(); });
+        _quiet.Changed += (_, _, reason) => Application.Current?.Dispatcher.BeginInvoke(() => { QuietReason = reason; RaiseQuiet(); if (!QuietOn && !ModeBusy) _ = SyncEarlyFanAsync(); });
 
         IReadOnlyList<TweakDefinition> defs;
         try { defs = TweakCatalog.LoadFolder(Path.Combine(AppContext.BaseDirectory, "catalog")); }
@@ -87,6 +87,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         ImportCommand = new RelayCommand(ImportProfile);
 
         if (!Environment.IsPrivilegedProcess) Status = "Yönetici izni yok: sistem ayarları ve HP fan denetimi çalışmaz.";
+        InitBackground();
         _poll.Tick += (_, _) => Tick();
         _poll.Start();
         Tick();
@@ -104,7 +105,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public IReadOnlyList<Section> Sections { get; } =
     [
         new("Ana", "\uE80F", ["Ana"]),
-        new("Performans", "\uEC4A", ["Oyun ve Windows", "Fan", "Ekran kartı"]),
+        new("Performans", "\uEC4A", ["Oyun ve Windows", "Fan", "Ekran kartı", "Isı geçmişi"]),
         new("Bakım", "\uE90F", ["Sistem", "Açılış", "Programlar", "Araçlar"]),
         new("Ölçüm", "\uE9D9", ["Ölçüm"]),
         new("Ayarlar", "\uE713", ["Tercihler", "Geliştirici", "Yapay zekâ"]),
@@ -137,7 +138,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             _lastTab[Section.Name] = value;
             switch (value)
             {
-                case "Sistem": Pc.EnsureLoaded(); break;
+                case "Sistem": Pc.EnsureLoaded(); Raise(nameof(Capabilities)); break;
+                case "Isı geçmişi": LoadHistory(); break;
                 case "Açılış": Startup.Load(); break;
                 case "Programlar": Programs.EnsureLoaded(); break;
                 case "Araçlar": Tools.EnsureLoaded(); break;
@@ -194,7 +196,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public async Task SetQuietAsync(bool on)
     {
-        if (on) await StopCoolingAsync(); // iki fan komutu birbirini ezmesin
+        // Fan komutları birbirini ezmesin: önce serinletme ve erken fan durur.
+        if (on) { await StopCoolingAsync(); await _early.StopAsync(); }
         await _gate.WaitAsync();
         try
         {
@@ -203,7 +206,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             if (!on) QuietReason = "Kapalı. Fanlar bilgisayarın kendi ayarında.";
         }
         catch (Exception ex) { QuietReason = $"Sessiz mod değiştirilemedi: {ex.Message}"; }
-        finally { _gate.Release(); RaiseQuiet(); }
+        finally { _gate.Release(); RaiseQuiet(); await SyncEarlyFanAsync(); }
     }
 
     private void RaiseQuiet()
@@ -241,7 +244,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void Change(TweakItem item, bool on) => _ = ApplyMany([item], on, null);
 
     /// <summary>Servis durdurmak saniyeler sürebildiği için arka planda, ama her zaman tek sırada çalışır.</summary>
-    private async Task<(int Changed, List<string> Failed)> ApplyMany(IReadOnlyList<TweakItem> items, bool on, string? doneMessage)
+    private async Task<(int Changed, List<string> Failed)> ApplyMany(IReadOnlyList<TweakItem> items, bool on, string? doneMessage, bool restorePoint = true)
     {
         var (changed, untouched, failed) = (0, 0, new List<string>());
         await _gate.WaitAsync();
@@ -250,7 +253,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             // Kapatırken kısmen uygulanmış ayarlar da geri alınır.
             var todo = items.Where(t => !on || !t.IsOn).ToList();
-            if (on && doneMessage is not null && !_restorePointTried)
+            if (on && restorePoint && doneMessage is not null && !_restorePointTried)
             {
                 _restorePointTried = true;
                 Status = "Önce geri yükleme noktası oluşturuluyor.";
@@ -412,8 +415,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _poll.Stop();
+        _background.Stop();
         _coolCts?.Cancel();
         try { await _coolTask.WaitAsync(TimeSpan.FromSeconds(3)); } catch (TimeoutException) { }
+        await _early.DisposeAsync();
         await _quiet.DisposeAsync();
     }
 }

@@ -10,6 +10,9 @@ Windows için açık kaynak, geri alınabilir bir oyun ve geliştirici ayar arac
 - **Oyun modu:** seçtiğin arka plan programlarını kapatıp bellek açar, oyun önceliği, Game DVR, kullanılmayan servisler ve veri toplama ayarlarını tek tıkla uygular. Ana ekranda neyin değiştiği hemen görünür.
 - **Tasarruf modu:** işlemci turbosunu prizde ve pilde kapatır; kapatınca eski değer döner.
 - **Serinlet:** fanları 3 dakika tam hızda döndürür, sonra otomatiğe bırakır (Victus S ve yeni Omen).
+- **Erken fan:** bilgisayar fanı geç açıyorsa 75 °C'de devreye sokar, 85 °C'de en yüksek seviyeye çıkar (aynı HP modelleri).
+- **Oyunu tanıma:** oyun başlayınca Oyun modunu açar, bitince kapatır. Liste Windows'un kendi oyun kaydından gelir.
+- **Isı geçmişi ve hatırlatmalar:** son 24 saatin grafiği; pildeyken harici kart hep açıksa ve pil %80 dolunca bildirim.
 - **Soğutma uyarısı:** bilgisayar boştayken çok sıcaksa ya da sıcakken fan hızı 0 okunuyorsa uyarır. Sessiz mod bu durumda açılmaz.
 - **Ayarlar:** oyun, servis, gizlilik, masaüstü ve Windows Update ayarları tek tek açılıp kapanır. MSI modu ve ağ ayarları yalnızca bilgisayarın desteklediği aygıtlara uygulanır.
 - **Sistem:** yenileme hızı, bellek modülleri, disk, sürücü yaşı gibi gerçek darboğazları arar; oyundan önce bellek açar.
@@ -38,6 +41,10 @@ Windows için açık kaynak, geri alınabilir bir oyun ve geliştirici ayar arac
 | Diğer bilgisayarlar | Güç planında prizdeyken işlemci boost'u kapatılır; fanlar ısı düştükçe yavaşlar |
 
 Yeni bir cihazda önce `tools/hp-wmi-probe.ps1` betiğini yönetici olarak çalıştır. Betik yalnızca okur ve cihazın hangi komutları desteklediğini gösterir. Ayrıntılar: [docs/FAN.md](docs/FAN.md).
+
+### Başka bilgisayarlarda
+
+Modlar, ayarlar, ölçüm, temizlik, oyun tanıma, ısı geçmişi ve hatırlatmalar her Windows 10/11'de çalışır. Serinlet ve erken fan yalnızca tanınan HP Victus S ve yeni Omen modellerinde açılır; diğerlerinde gizlenir ve Bakım > Sistem sayfası neyin desteklendiğini yazar. Sıcaklığı Windows'a bildirmeyen bilgisayarda sessiz mod açılmaz.
 
 ## Derleme
 

@@ -11,6 +11,10 @@ public sealed class AppSettings
     public bool CloseToTray { get; set; }
     public bool Hotkey { get; set; } = true;
     public bool SuggestQuietOnAc { get; set; } = true;
+    public bool EarlyFan { get; set; }
+    public bool AutoGame { get; set; }
+    public bool RemindBattery { get; set; } = true;
+    public bool RemindHybrid { get; set; } = true;
     /// <summary>true: yazıcı, arama gibi iş araçları oyun modunda da çalışır.</summary>
     public bool KeepWorkTools { get; set; } = true;
     /// <summary>Oyun modunda kapanacak süreçler; null ise henüz sorulmadı.</summary>

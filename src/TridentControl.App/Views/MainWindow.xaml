@@ -58,6 +58,7 @@
           <v:AnaSayfa Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Ana}"/>
           <v:SistemSayfasi DataContext="{Binding Pc}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Sistem}"/>
           <v:GpuSayfasi DataContext="{Binding Gpu3D}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter='Ekran kartı'}"/>
+          <v:GecmisSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Isı geçmişi'}"/>
           <v:AyarlarSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Oyun ve Windows'}"/>
           <v:AcilisSayfasi DataContext="{Binding Startup}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Açılış}"/>
           <v:ProgramlarSayfasi DataContext="{Binding Programs}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Programlar}"/>
@@ -77,6 +78,15 @@
             <TextBlock Text="{Binding FanSpeed, StringFormat=Fan hızı: {0}}" Style="{StaticResource Aciklama}"/>
             <TextBlock Style="{StaticResource Aciklama}" Margin="0,12,0,0"
                        Text="Bilgisayar boştayken fanlar zaten duruyor olabilir; sessiz mod asıl farkı yük altında yapar. Bilgisayar sıcaksa, ısı okunamıyorsa ya da fan hızı 0 görünüyorsa sessiz mod açılmaz."/>
+            <Border Style="{StaticResource Ayirici}"/>
+            <DockPanel IsEnabled="{Binding CanCool}">
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
+                        IsChecked="{Binding EarlyFan, Mode=TwoWay}" AutomationProperties.Name="Erken fan"/>
+              <StackPanel Margin="0,0,24,0">
+                <TextBlock Text="Erken fan" Style="{StaticResource SatirBasligi}"/>
+                <TextBlock Text="{Binding EarlyFanText}" Style="{StaticResource Aciklama}"/>
+              </StackPanel>
+            </DockPanel>
             <Border Style="{StaticResource Ayirici}"/>
             <TextBlock Text="Prizde ısıyı düşüren güç ayarları" Style="{StaticResource SatirBasligi}" Margin="0,0,0,4"/>
             <ItemsControl ItemsSource="{Binding Quiet}" Style="{StaticResource Liste}" IsEnabled="{Binding Idle}"/>

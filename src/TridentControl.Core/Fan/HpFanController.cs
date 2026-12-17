@@ -25,6 +25,9 @@ public interface IFanBackend
     /// <summary>Fanları tam hıza alabilir mi?</summary>
     bool SupportsBoost => false;
     void SetBoost() => throw new NotSupportedException("Bu bilgisayarda fan hızı yükseltilemiyor.");
+    /// <summary>Verilen seviyeyi (yüz rpm) ayarlar; yalnızca SupportsBoost olan cihazlarda.</summary>
+    void SetLevel(int cpuHundredsRpm, int gpuHundredsRpm) => throw new NotSupportedException();
+    HpFanTable? ReadFanTable() => null;
     /// <summary>Fan hızları; okunamıyorsa boş.</summary>
     IReadOnlyList<int> ReadFanRpm() => [];
 }
@@ -123,6 +126,12 @@ public sealed class HpFanController(HpWmiBios bios, HpThermalFamily family) : IF
     }
 
     public bool SupportsBoost => SupportsManualLevels;
+
+    public void SetLevel(int cpuHundredsRpm, int gpuHundredsRpm)
+    {
+        _manual = ((byte)Math.Clamp(cpuHundredsRpm, 1, 255), (byte)Math.Clamp(gpuHundredsRpm, 1, 255));
+        KeepAlive();
+    }
 
     public void SetBoost()
     {

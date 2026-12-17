@@ -14,7 +14,7 @@
       </DockPanel>
     </Border>
 
-    <UniformGrid Columns="4" Margin="0,0,-16,0" IsEnabled="{Binding ModeIdle}">
+    <UniformGrid Columns="{Binding ModeColumns}" Margin="0,0,-16,0" IsEnabled="{Binding ModeIdle}">
       <UniformGrid.Resources>
         <!-- Açık mod koyu mavi dolar, yazısı beyaz olur -->
         <Style TargetType="TextBlock">
@@ -41,10 +41,10 @@
       <v:ModDugmesi Style="{StaticResource ModDugmesi}" Tag="&#xE708;" IsChecked="{Binding IsQuiet, Mode=OneWay}" Command="{Binding QuietCommand}" AutomationProperties.Name="Sessiz mod">
         <StackPanel TextElement.FontSize="{StaticResource FsGovde}">
           <TextBlock Text="Sessiz" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold"/>
-          <TextBlock Text="Fanlar en düşük seviyede" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding QuietCardText}" TextWrapping="Wrap"/>
         </StackPanel>
       </v:ModDugmesi>
-      <v:ModDugmesi Style="{StaticResource ModDugmesi}" Tag="&#xE9CA;" IsChecked="{Binding IsCooling, Mode=OneWay}" Command="{Binding CoolCommand}" AutomationProperties.Name="Serinlet">
+      <v:ModDugmesi Style="{StaticResource ModDugmesi}" Tag="&#xE9CA;" Visibility="{Binding ShowCool, Converter={StaticResource BossaGizle}}" IsChecked="{Binding IsCooling, Mode=OneWay}" Command="{Binding CoolCommand}" AutomationProperties.Name="Serinlet">
         <StackPanel TextElement.FontSize="{StaticResource FsGovde}">
           <TextBlock Text="Serinlet" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold"/>
           <TextBlock Text="{Binding CoolButton}" TextWrapping="Wrap"/>

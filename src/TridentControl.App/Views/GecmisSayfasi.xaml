@@ -1,0 +1,35 @@
+<UserControl x:Class="TridentControl.App.Views.GecmisSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:TridentControl.App.Views">
+  <UserControl.Resources>
+    <Style TargetType="v:Grafik">
+      <Setter Property="Height" Value="110"/>
+      <Setter Property="Kapasite" Value="{Binding HistoryCapacity}"/>
+      <Setter Property="Renk" Value="{DynamicResource Buz}"/>
+      <Setter Property="Taban" Value="{DynamicResource Cizgi}"/>
+    </Style>
+    <DataTemplate x:Key="Zaman">
+      <Grid Margin="0,4,0,28">
+        <TextBlock Text="24 saat önce" FontSize="{StaticResource FsKucuk}" Foreground="{DynamicResource Sis}"/>
+        <TextBlock Text="12 saat önce" FontSize="{StaticResource FsKucuk}" Foreground="{DynamicResource Sis}" HorizontalAlignment="Center"/>
+        <TextBlock Text="Şimdi" FontSize="{StaticResource FsKucuk}" Foreground="{DynamicResource Sis}" HorizontalAlignment="Right"/>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Text="{Binding HistoryText}" Style="{StaticResource Aciklama}" Margin="0,0,0,24"/>
+    <TextBlock Text="İşlemci" Style="{StaticResource SatirBasligi}"/>
+    <v:Grafik Degerler="{Binding CpuHistory}" EnCok="100" Birim="°C" AutomationProperties.Name="İşlemci sıcaklığı, son 24 saat"/>
+    <ContentControl ContentTemplate="{StaticResource Zaman}" Content="x" Focusable="False"/>
+    <TextBlock Text="Ekran kartı" Style="{StaticResource SatirBasligi}"/>
+    <v:Grafik Degerler="{Binding GpuHistory}" EnCok="100" Birim="°C" AutomationProperties.Name="Ekran kartı sıcaklığı, son 24 saat"/>
+    <ContentControl ContentTemplate="{StaticResource Zaman}" Content="x" Focusable="False"/>
+    <StackPanel Visibility="{Binding HasRpmHistory, Converter={StaticResource BossaGizle}}">
+      <TextBlock Text="Fan" Style="{StaticResource SatirBasligi}"/>
+      <v:Grafik Degerler="{Binding RpmHistory}" Birim="rpm" AutomationProperties.Name="Fan hızı, son 24 saat"/>
+      <ContentControl ContentTemplate="{StaticResource Zaman}" Content="x" Focusable="False"/>
+    </StackPanel>
+    <TextBlock Text="Sıcaklık grafiklerinin üst kenarı 100°. Farenin ucuyla üstünde gezinirsen değeri görürsün." Style="{StaticResource Aciklama}" FontSize="{StaticResource FsKucuk}"/>
+  </StackPanel>
+</UserControl>
