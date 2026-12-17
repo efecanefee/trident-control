@@ -1,0 +1,26 @@
+<!-- Açık okyanus: sığ suda gün ışığı. Anahtar adları Koyu.xaml ile birebir aynı olmalı. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Kar" Color="#E9F3FA"/>        <!-- zemin -->
+  <SolidColorBrush x:Key="Panel" Color="#F8FCFF"/>      <!-- yükseltilmiş yüzey -->
+  <SolidColorBrush x:Key="Murekkep" Color="#0A2940"/>   <!-- ana metin -->
+  <SolidColorBrush x:Key="Sis" Color="#42627A"/>        <!-- ikincil metin -->
+  <SolidColorBrush x:Key="Cizgi" Color="#C5DBEA"/>      <!-- ayırıcı -->
+  <SolidColorBrush x:Key="Buz" Color="#0A69A3"/>        <!-- vurgu, açık durum -->
+  <SolidColorBrush x:Key="BuzUstu" Color="#FFFFFF"/>    <!-- vurgu üstündeki yazı -->
+  <SolidColorBrush x:Key="Kor" Color="#B23A26"/>        <!-- yalnızca uyarı: mavi olmayan tek renk -->
+
+  <!-- Isı şeridi derinlik gibi okunur: yüzey suyu açık, sınıra yaklaştıkça dip laciverti -->
+  <LinearGradientBrush x:Key="IsiSeridi" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#8CCBEA" Offset="0"/>
+    <GradientStop Color="#2C93CF" Offset="0.45"/>
+    <GradientStop Color="#0A5A94" Offset="0.75"/>
+    <GradientStop Color="#062B52" Offset="1"/>
+  </LinearGradientBrush>
+
+  <!-- Açık mod düğmesinin dolgusu; üstündeki yazı iki temada da beyaz -->
+  <LinearGradientBrush x:Key="ModAcik" StartPoint="0,0" EndPoint="0.35,1">
+    <GradientStop Color="#0F76B2" Offset="0"/>
+    <GradientStop Color="#063A66" Offset="1"/>
+  </LinearGradientBrush>
+</ResourceDictionary>

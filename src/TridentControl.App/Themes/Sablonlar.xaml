@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:TridentControl.App.ViewModels">
+  <vm:PageVisibility x:Key="Sayfa"/>
+  <vm:EmptyToCollapsed x:Key="BossaGizle"/>
+
+  <!-- Ayar satırı: başlık + açıklama solda, anahtar sağda, altında ince çizgi -->
+  <DataTemplate x:Key="AyarSatiri" DataType="{x:Type vm:TweakItem}">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <StackPanel Margin="0,14,24,14">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding Description}" Style="{StaticResource Aciklama}"/>
+        <TextBlock Text="{Binding Note}" Foreground="{DynamicResource Buz}" FontSize="{StaticResource FsKucuk}"
+                   Visibility="{Binding Note, Converter={StaticResource BossaGizle}}"/>
+      </StackPanel>
+      <CheckBox Grid.Column="1" Style="{StaticResource Anahtar}" VerticalAlignment="Center" IsEnabled="{Binding IsSupported}"
+                IsChecked="{Binding IsOn, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}"/>
+      <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1" Background="{DynamicResource Cizgi}"/>
+    </Grid>
+  </DataTemplate>
+
+  <Style x:Key="Liste" TargetType="ItemsControl">
+    <Setter Property="ItemTemplate" Value="{StaticResource AyarSatiri}"/>
+    <Setter Property="Focusable" Value="False"/>
+  </Style>
+
+  <!-- Doluluk: ad, çubuk, değer -->
+  <DataTemplate x:Key="DolulukSatiri">
+    <Grid Margin="0,6">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="110"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="150"/>
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+      <ProgressBar Grid.Column="1" Value="{Binding Percent, Mode=OneWay}" Maximum="100" VerticalAlignment="Center"
+                   AutomationProperties.Name="{Binding Name}"/>
+      <TextBlock Grid.Column="2" Text="{Binding Text}" Foreground="{DynamicResource Sis}" TextAlignment="Right" VerticalAlignment="Center"/>
+    </Grid>
+  </DataTemplate>
+</ResourceDictionary>

@@ -87,12 +87,14 @@ public sealed class BackupStore
 }
 
 /// <param name="Key">Benzersiz anahtar, ör. "reg:HKCU\Control Panel\Mouse\MouseSpeed".</param>
-/// <param name="Kind">registry | service | powercfg | scheme</param>
+/// <param name="Kind">registry | service | powercfg | scheme | bcd</param>
 /// <param name="Existed">Değer önceden var mıydı? Yoksa geri alırken silinir.</param>
+/// <param name="CreatedKey">Kayıt anahtarının kendisini de biz açtıysak en üstteki yeni anahtar; geri alırken boşsa silinir.</param>
 public sealed record BackupEntry(
     string Key,
     string Kind,
     bool Existed,
     string? ValueKind,
     string? Value,
-    DateTimeOffset SavedAt);
+    DateTimeOffset SavedAt,
+    string? CreatedKey = null);

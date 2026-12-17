@@ -31,8 +31,9 @@ public partial class IsiSeridi : UserControl
         double Oran(double t) => Math.Clamp((t - Min) / (Max - Min), 0, 1);
 
         Rakam.Text = Deger is { } d ? $"{d:0}°" : "--";
-        Rakam.Foreground = Deger >= Sinir ? (Brush)FindResource("Kor") : (Brush)FindResource("Murekkep");
-        Dolu.Width = Deger is { } v ? ray * Oran(v) : 0;
+        Rakam.SetResourceReference(TextBlock.ForegroundProperty, Deger >= Sinir ? "Kor" : "Murekkep");
+        var dolu = Deger is { } v ? ray * Oran(v) : 0;
+        Dolu.Clip = new RectangleGeometry(new Rect(0, 0, dolu, Dolu.Height), 5, 5);
 
         var x = ray * Oran(Sinir);
         Canvas.SetLeft(SinirCizgisi, x - 1);

@@ -1,0 +1,53 @@
+// Masaüstü: görsel efektler ve küçük kolaylıklar. Çoğu, oturumu kapatıp açınca görünür.
+[
+  {
+    "id": "desktop.effects",
+    "title": "Pencere animasyonları kapalı",
+    "description": "Pencereler ve görev çubuğu animasyonsuz açılır. Yazı tipi düzeltme ve küçük resimler açık kalır.",
+    "profile": "desktop",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "name": "MinAnimate", "valueKind": "String", "value": "0" },
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAnimations", "valueKind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "desktop.transparency",
+    "title": "Saydamlık kapalı",
+    "description": "Görev çubuğu ve Başlat menüsü düz renk olur, ekran kartına biraz daha az iş düşer.",
+    "profile": "desktop",
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "valueKind": "DWord", "value": 0 }
+    ]
+  },
+  {
+    "id": "desktop.classic-menu",
+    "title": "Klasik sağ tık menüsü",
+    "description": "Windows 11'in kısaltılmış menüsü yerine tam menü açılır.",
+    "profile": "desktop",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32", "name": "", "valueKind": "String", "value": "" }
+    ]
+  },
+  {
+    "id": "desktop.end-task",
+    "title": "Görev çubuğunda \"Görevi sonlandır\"",
+    "description": "Donan oyunu görev çubuğundaki simgesine sağ tıklayıp kapatabilirsin.",
+    "profile": "desktop",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "valueKind": "DWord", "value": 1 }
+    ]
+  },
+  {
+    "id": "desktop.dark",
+    "title": "Windows koyu tema",
+    "description": "Windows ve uygulamalar koyu renk olur.",
+    "profile": "desktop",
+    "enabledByDefault": false,
+    "actions": [
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "AppsUseLightTheme", "valueKind": "DWord", "value": 0 },
+      { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "SystemUsesLightTheme", "valueKind": "DWord", "value": 0 }
+    ]
+  }
+]

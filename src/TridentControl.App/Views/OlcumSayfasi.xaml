@@ -1,0 +1,63 @@
+<UserControl x:Class="TridentControl.App.Views.OlcumSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:TridentControl.App.Views">
+  <StackPanel>
+    <TextBlock Text="Bir ayarın işe yarayıp yaramadığını tahmin etme, ölç." Style="{StaticResource Aciklama}" Margin="0,0,0,24"/>
+
+    <TextBlock Text="Oyunda FPS" Style="{StaticResource SatirBasligi}"/>
+    <TextBlock Style="{StaticResource Aciklama}"
+               Text="Oyun açıkken aynı sahneyi ayarlardan önce ve sonra 60'ar saniye kaydet. Ortalama FPS, en yavaş %1 ve takılma sayısı karşılaştırılır."/>
+    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+      <TextBox Text="{Binding Game, UpdateSourceTrigger=PropertyChanged}" Width="220" VerticalAlignment="Stretch" VerticalContentAlignment="Center" AutomationProperties.Name="Oyunun program adı"/>
+      <Button Content="Açık oyunları bul" Command="{Binding ListGamesCommand}" Style="{StaticResource DuzDugme}" Margin="12,0,0,0"/>
+      <Button Content="60 saniye kaydet" Command="{Binding CaptureCommand}" Style="{StaticResource AnaDugme}" Margin="12,0,0,0"/>
+    </StackPanel>
+    <ListBox ItemsSource="{Binding Games}" SelectedItem="{Binding Game}" ItemContainerStyle="{StaticResource MenuOgesi}" Background="Transparent" BorderThickness="0" Padding="0"
+             HorizontalAlignment="Left" MinWidth="220" Margin="0,8,0,0" Visibility="{Binding Games, Converter={StaticResource BossaGizle}}" AutomationProperties.Name="Açık programlar"/>
+    <Button Content="Kayıtlı iki CSV dosyasını karşılaştır" Command="{Binding CompareCommand}" Style="{StaticResource DuzDugme}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+    <TextBlock Text="{Binding CompareResult}" Margin="0,12,0,0" Visibility="{Binding CompareResult, Converter={StaticResource BossaGizle}}"/>
+    <Border Style="{StaticResource Ayirici}" Margin="0,24"/>
+
+    <TextBlock Text="Windows gecikmesi" Style="{StaticResource SatirBasligi}"/>
+    <TextBlock Style="{StaticResource Aciklama}"
+               Text="Windows'un bir işi söz verdiği andan ne kadar geç başlattığını ölçer. Düşük olması iyidir; tek başına değil, önce ve sonra farkına bak."/>
+    <Grid Margin="0,12,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+      <TextBlock Text="Önce" Foreground="{DynamicResource Sis}"/><TextBlock Grid.Column="1" Text="{Binding LatencyBefore}"/>
+      <TextBlock Grid.Row="1" Text="Sonra" Foreground="{DynamicResource Sis}"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LatencyAfter}"/>
+    </Grid>
+    <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" Margin="0,12,0,0" AutomationProperties.Name="Ölçüm ilerlemesi"/>
+    <WrapPanel Margin="0,12,0,0">
+      <Button Content="Önce ölç" Command="{Binding LatencyBeforeCommand}" Style="{StaticResource DuzDugme}" Margin="0,0,12,0"/>
+      <Button Content="Sonra ölç" Command="{Binding LatencyAfterCommand}" Style="{StaticResource DuzDugme}"/>
+    </WrapPanel>
+    <Border Style="{StaticResource Ayirici}" Margin="0,24"/>
+
+    <TextBlock Text="İnternet" Style="{StaticResource SatirBasligi}"/>
+    <TextBlock Style="{StaticResource Aciklama}" Text="Modeme, internete ve CS2 sunucularına aynı anda 20 ping atar. Uzun çubuk yavaş yanıt, uyarı renkli tam çubuk kayıp pakettir."/>
+    <Button Content="İnterneti test et" Command="{Binding PingCommand}" Style="{StaticResource DuzDugme}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+    <ItemsControl ItemsSource="{Binding Pings}" Focusable="False" Margin="0,8,0,0">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Grid Margin="0,8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}"/>
+            </StackPanel>
+            <v:Grafik Grid.Column="1" Height="34" Cubuk="True" Kapasite="20" Birim="ms" Degerler="{Binding Samples}" AutomationProperties.Name="{Binding Name}"
+                      Renk="{DynamicResource Buz}" KayipRengi="{DynamicResource Kor}" Taban="{DynamicResource Cizgi}"/>
+            <TextBlock Grid.Column="2" Text="{Binding Summary}" Margin="24,0,0,0" VerticalAlignment="Center"/>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Border Style="{StaticResource Ayirici}" Margin="0,24"/>
+
+    <TextBlock Text="Fare hızı" Style="{StaticResource SatirBasligi}"/>
+    <TextBlock Text="{Binding MouseResult}" Style="{StaticResource Aciklama}"/>
+    <Button Content="Fareyi ölç" Command="{Binding MouseCommand}" Style="{StaticResource DuzDugme}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+  </StackPanel>
+</UserControl>

@@ -44,6 +44,17 @@ public sealed class QuietModePolicy(QuietModeOptions options)
         return new(FanCommand.None, "Sessiz");
     }
 
+    /// <summary>Sessiz mod açılmadan önceki güvenlik kontrolü. null: açılabilir; değilse nedeni.</summary>
+    public string? WhyNotStart(double? cpuC, double? gpuC, IReadOnlyList<int> rpm)
+    {
+        if (cpuC is null && gpuC is null) return "Sıcaklık okunamadığı için sessiz mod açılmadı.";
+        if (cpuC >= options.CpuLimitC - options.HysteresisC || gpuC >= options.GpuLimitC - options.HysteresisC)
+            return $"Bilgisayar şu an sıcak (işlemci {Fmt(cpuC)}, ekran kartı {Fmt(gpuC)}). Sessiz mod soğuyunca açılabilir.";
+        if (rpm.Count > 0 && rpm.All(r => r == 0) && Math.Max(cpuC ?? 0, gpuC ?? 0) >= 65)
+            return "Fan hızı 0 okunuyor. Fanların döndüğünden emin olmadan sessiz mod açılmaz.";
+        return null;
+    }
+
     public QuietDecision Enable() => Go(QuietState.Quiet, FanCommand.Quiet, "Sessiz mod açıldı");
 
     public QuietDecision Disable() => Go(QuietState.Off, FanCommand.Auto, "Sessiz mod kapatıldı");
@@ -64,7 +75,7 @@ public sealed record QuietModeOptions
     public double GpuLimitC { get; init; } = 80;
     public double HysteresisC { get; init; } = 10;
     public TimeSpan CoolDown { get; init; } = TimeSpan.FromSeconds(30);
-    /// <summary>Victus S'de manuel seviye (yüz RPM). 0 = BIOS'un kendi en düşük eğrisi.</summary>
+    /// <summary>Victus S'de manuel seviye (yüz RPM). 0 = BIOS fan tablosundaki en düşük seviye.</summary>
     public int CpuFanHundreds { get; init; } = 0;
     public int GpuFanHundreds { get; init; } = 0;
 }

@@ -36,7 +36,13 @@ public sealed class QuietModeService : IAsyncDisposable
 
     public void Start()
     {
-        Apply(_policy.Enable());
+        if (State != QuietState.Off) return;
+        var now = _temps.Read();
+        IReadOnlyList<int> rpm = [];
+        try { rpm = _fan.ReadFanRpm(); } catch { /* hız okunamazsa ısı kontrolü yeter */ }
+        if (_policy.WhyNotStart(now.CpuC, now.GpuC, rpm) is { } why) { Changed?.Invoke(QuietState.Off, now, why); return; }
+        if (!Apply(_policy.Enable())) return;
+        Changed?.Invoke(State, default, "Açık. Fanlar en düşük seviyede, sıcaklık izleniyor.");
         _cts = new CancellationTokenSource();
         _loop = Task.Run(() => LoopAsync(_cts.Token));
     }
@@ -55,17 +61,23 @@ public sealed class QuietModeService : IAsyncDisposable
         {
             var r = _temps.Read();
             var d = _policy.Decide(r.CpuC, r.GpuC, r.At);
-            Apply(d);
+            if (!Apply(d)) return; // hata mesajı zaten bildirildi
             if (_policy.State == QuietState.Quiet && _fan.SupportsManualLevels && r.At - _lastKeepAlive > _keepAlive)
             {
-                _fan.KeepAlive();
-                _lastKeepAlive = r.At;
+                try { _fan.KeepAlive(); _lastKeepAlive = r.At; }
+                catch (Exception ex)
+                {
+                    try { _fan.SetAuto(); } catch { }
+                    _policy.Disable();
+                    Changed?.Invoke(QuietState.Off, r, $"Fan seviyesi korunamadı, otomatiğe dönüldü: {ex.Message}");
+                    return;
+                }
             }
             Changed?.Invoke(_policy.State, r, d.Reason);
         }
     }
 
-    private void Apply(QuietDecision d)
+    private bool Apply(QuietDecision d)
     {
         try
         {
@@ -79,6 +91,7 @@ public sealed class QuietModeService : IAsyncDisposable
                     _fan.SetAuto();
                     break;
             }
+            return true;
         }
         catch (Exception ex)
         {
@@ -86,6 +99,7 @@ public sealed class QuietModeService : IAsyncDisposable
             try { _fan.SetAuto(); } catch { }
             _policy.Disable();
             Changed?.Invoke(QuietState.Off, _temps.Read(), $"Fan komutu başarısız: {ex.Message}");
+            return false;
         }
     }
 

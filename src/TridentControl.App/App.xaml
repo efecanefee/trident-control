@@ -1,12 +1,14 @@
 <Application x:Class="TridentControl.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="Views/MainWindow.xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
+        <!-- İlk sıra hep palet: Tema.cs burayı değiştirir -->
+        <ResourceDictionary Source="Themes/Acik.xaml"/>
         <ResourceDictionary Source="Themes/Tokens.xaml"/>
         <ResourceDictionary Source="Themes/Controls.xaml"/>
+        <ResourceDictionary Source="Themes/Sablonlar.xaml"/>
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>

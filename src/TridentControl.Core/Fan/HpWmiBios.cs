@@ -46,15 +46,15 @@ public sealed class HpWmiBios
             _ => throw new ArgumentOutOfRangeException(nameof(outSize)),
         };
 
-        var payload = new byte[Math.Max(128, input.Length)];
-        Array.Copy(input, payload, input.Length);
+        // Sınıf tanımında hpqBData dizisinin boyu Size alanına bağlı (WmiSizeIs). Eşit değilse WMI "Invalid parameter" döner.
+        var payload = input.Length == 0 ? new byte[4] : input;
 
         using var dataInClass = new ManagementClass(@"root\wmi", "hpqBDataIn", null);
         using var dataIn = dataInClass.CreateInstance();
         dataIn["Sign"] = Signature;
         dataIn["Command"] = command;
         dataIn["CommandType"] = commandType;
-        dataIn["Size"] = (uint)input.Length;
+        dataIn["Size"] = (uint)payload.Length;
         dataIn["hpqBData"] = payload;
 
         using var searcher = new ManagementObjectSearcher(@"root\wmi", "SELECT * FROM hpqBIntM");

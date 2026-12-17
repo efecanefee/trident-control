@@ -1,0 +1,47 @@
+<UserControl x:Class="TridentControl.App.Views.TercihlerSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+
+    <TextBlock Text="Görünüm" Style="{StaticResource SatirBasligi}" Margin="0,0,0,8"/>
+    <WrapPanel>
+      <RadioButton Content="Windows'u izle" GroupName="Tema" IsChecked="{Binding ThemeSystem}" Style="{StaticResource Secenek}"/>
+      <RadioButton Content="Açık" GroupName="Tema" IsChecked="{Binding ThemeLight}" Style="{StaticResource Secenek}"/>
+      <RadioButton Content="Koyu" GroupName="Tema" IsChecked="{Binding ThemeDark}" Style="{StaticResource Secenek}"/>
+    </WrapPanel>
+    <Border Style="{StaticResource Ayirici}" Margin="0,24,0,0"/>
+
+    <DockPanel Margin="0,14">
+      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center" IsChecked="{Binding Hotkey}" AutomationProperties.Name="Kısayol tuşu"/>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="Kısayol tuşu" FontWeight="SemiBold"/>
+        <TextBlock Text="Ctrl + Alt + Q, oyun içindeyken de sessiz modu açıp kapatır." Style="{StaticResource Aciklama}"/>
+      </StackPanel>
+    </DockPanel>
+    <Border Height="1" Background="{DynamicResource Cizgi}"/>
+    <DockPanel Margin="0,14">
+      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center" IsChecked="{Binding SuggestQuietOnAc}" AutomationProperties.Name="Prize takınca sessiz modu öner"/>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="Prize takınca sessiz modu öner" FontWeight="SemiBold"/>
+        <TextBlock Text="Bildirim gelir, tıklarsan sessiz mod açılır. Prizden çekince kendiliğinden kapanır." Style="{StaticResource Aciklama}"/>
+      </StackPanel>
+    </DockPanel>
+    <Border Height="1" Background="{DynamicResource Cizgi}"/>
+    <DockPanel Margin="0,14">
+      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center" IsChecked="{Binding CloseToTray}" AutomationProperties.Name="Kapatınca tepside çalışsın"/>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="Kapatınca tepside çalışsın" FontWeight="SemiBold"/>
+        <TextBlock Text="Pencereyi kapatınca uygulama saatin yanındaki simgede kalır, sessiz mod sürer. Tamamen kapatmak için simgeye sağ tıklayıp Çık'ı seç." Style="{StaticResource Aciklama}"/>
+      </StackPanel>
+    </DockPanel>
+    <Border Height="1" Background="{DynamicResource Cizgi}"/>
+
+    <TextBlock Text="Profil" Style="{StaticResource SatirBasligi}" Margin="0,24,0,0"/>
+    <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,12"
+               Text="Açık ayarlarının listesini dosyaya kaydet, başka bilgisayarda ya da format sonrası geri yükle. Uygulamadan önce hangi ayarların açılacağı sorulur."/>
+    <WrapPanel>
+      <Button Content="Profili kaydet" Command="{Binding ExportCommand}" Style="{StaticResource DuzDugme}" Margin="0,0,12,0"/>
+      <Button Content="Profil yükle" Command="{Binding ImportCommand}" Style="{StaticResource DuzDugme}"/>
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

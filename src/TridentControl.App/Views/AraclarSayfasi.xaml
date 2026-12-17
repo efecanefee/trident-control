@@ -1,0 +1,66 @@
+<UserControl x:Class="TridentControl.App.Views.AraclarSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style x:Key="AracSatiri" TargetType="HeaderedContentControl">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="HeaderedContentControl">
+            <StackPanel>
+              <DockPanel Margin="0,12">
+                <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center"/>
+                <StackPanel Margin="0,0,24,0">
+                  <TextBlock Text="{TemplateBinding Header}" FontWeight="SemiBold"/>
+                  <TextBlock Text="{TemplateBinding Tag}" Style="{StaticResource Aciklama}"/>
+                </StackPanel>
+              </DockPanel>
+              <Border Height="1" Background="{DynamicResource Cizgi}"/>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Text="Sonuçlar altta, durum satırında yazar. Temizlik geri alınamaz." Style="{StaticResource Aciklama}" Margin="0,0,0,4"/>
+
+    <HeaderedContentControl Header="Geçici dosyalar" Tag="Programların bıraktığı, bir günden eski geçici dosyalar silinir." Style="{StaticResource AracSatiri}">
+      <Button Content="Temizle" Command="{Binding TempCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="Geçici dosyaları temizle"/>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="Gölgelendirici önbelleği" Tag="Sürücü güncellemesinden sonra takılma yaşıyorsan temizle. Oyunların ilk açılışı uzar." Style="{StaticResource AracSatiri}">
+      <Button Content="Temizle" Command="{Binding ShaderCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="Gölgelendirici önbelleğini temizle"/>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="DNS önbelleği" Tag="Bir site ya da oyun sunucusu açılmıyorsa dene." Style="{StaticResource AracSatiri}">
+      <Button Content="Temizle" Command="{Binding DnsCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="DNS önbelleğini temizle"/>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="Windows dosyalarını onar" Tag="DISM ve SFC çalışır. 10-20 dakika sürebilir, bu sırada bilgisayarı kapatma." Style="{StaticResource AracSatiri}">
+      <Button Content="Onar" Command="{Binding RepairCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="Windows dosyalarını onar"/>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="Geri yükleme noktası" Tag="Windows'un kendi geri yükleme noktası. Oyun modunu ilk açışında kendiliğinden de istenir." Style="{StaticResource AracSatiri}">
+      <Button Content="Oluştur" Command="{Binding RestoreCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="Geri yükleme noktası oluştur"/>
+    </HeaderedContentControl>
+    <HeaderedContentControl Header="OneDrive" Tag="Kullanmıyorsan kaldır. Dosyaların silinmez." Style="{StaticResource AracSatiri}">
+      <Button Content="Kaldır" Command="{Binding OneDriveCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="OneDrive'ı kaldır"/>
+    </HeaderedContentControl>
+
+    <TextBlock Text="Sürücüler" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+    <TextBlock Text="{Binding DriverSummary}" Style="{StaticResource Aciklama}"/>
+    <ItemsControl ItemsSource="{Binding Problems}" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource Kor}"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text=": "/><Run Text="{Binding Problem, Mode=OneWay}"/></TextBlock>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <ItemsControl ItemsSource="{Binding Pages}" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <HeaderedContentControl Header="{Binding Title}" Tag="{Binding Description}" Style="{StaticResource AracSatiri}">
+            <Button Content="Sayfayı aç" Command="{Binding OpenCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="{Binding Title, StringFormat=Sayfayı aç: {0}}"/>
+          </HeaderedContentControl>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>
