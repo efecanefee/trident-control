@@ -69,7 +69,7 @@
           <!-- FAN -->
           <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Fan}">
             <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,20"
-                       Text="Sessiz modda fanlar en düşük seviyede sabit döner. İşlemci 90°, ekran kartı 80° olursa fanlar hemen kendi ayarına döner; ısı 10° düşüp 30 saniye öyle kalınca sessize geri geçer. Uygulama kapanınca fanlar otomatiğe döner."/>
+                       Text="Sessiz modda işlemci, fiş çekilmiş gibi sınırlanır: turbo kapanır, hız en çok %80 olur. Fanlara komut verilmez; bilgisayar soğuyunca kendisi yavaşlatır ya da durdurur. İşlemci 90°, ekran kartı 80° olursa sınır hemen kalkar; ısı 10° düşüp 30 saniye öyle kalınca yeniden sessize geçer."/>
             <v:IsiSeridi Etiket="İşlemci" Deger="{Binding Cpu}" Sinir="{Binding CpuLimit}" Margin="0,0,0,8"/>
             <v:IsiSeridi Etiket="Ekran kartı" Deger="{Binding Gpu}" Sinir="{Binding GpuLimit}"/>
             <Border Style="{StaticResource Ayirici}"/>
@@ -77,7 +77,7 @@
             <TextBlock Text="{Binding FanBackend}" Style="{StaticResource Aciklama}"/>
             <TextBlock Text="{Binding FanSpeed, StringFormat=Fan hızı: {0}}" Style="{StaticResource Aciklama}"/>
             <TextBlock Style="{StaticResource Aciklama}" Margin="0,12,0,0"
-                       Text="Bilgisayar boştayken fanlar zaten duruyor olabilir; sessiz mod asıl farkı yük altında yapar. Bilgisayar sıcaksa, ısı okunamıyorsa ya da fan hızı 0 görünüyorsa sessiz mod açılmaz."/>
+                       Text="Discrete moddayken ekran kartı hep açık olduğundan fanlar durmayabilir; Hybrid mod daha sessizdir. Bilgisayar sıcaksa, ısı okunamıyorsa ya da fan hızı 0 görünüyorsa sessiz mod açılmaz."/>
             <Border Style="{StaticResource Ayirici}"/>
             <DockPanel IsEnabled="{Binding CanCool}">
               <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"

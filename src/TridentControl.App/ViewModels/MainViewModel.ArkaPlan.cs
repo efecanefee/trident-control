@@ -160,7 +160,7 @@ public sealed partial class MainViewModel
     // --- bu bilgisayarda neler çalışıyor ---
     public int ModeColumns => CanCool || !Environment.IsPrivilegedProcess ? 4 : 3;
     public bool ShowCool => ModeColumns == 4;
-    public string QuietCardText => CanCool || !Environment.IsPrivilegedProcess ? "Fanlar en düşük seviyede" : "İşlemciyi sakinleştirir, fan yavaşlar";
+    public string QuietCardText => "Pildeki gibi, fanlar durabilir";
 
     public IReadOnlyList<Capability> Capabilities
     {
@@ -168,14 +168,13 @@ public sealed partial class MainViewModel
         {
             var why = Environment.IsPrivilegedProcess ? "Bu bilgisayarda yok" : "Yönetici izniyle açınca belli olur";
             var full = _fan.SupportsBoost;
-            var hp = _fan is HpFanController;
-            return
+                return
             [
                 new("Oyun ve Tasarruf modları, ayarlar, temizlik, ölçüm", true, "Her Windows 10/11'de çalışır"),
                 new("Oyunu tanıma, ısı geçmişi, hatırlatmalar", true, "Her Windows 10/11'de çalışır"),
                 new("İşlemci sıcaklığı", Cpu is not null, Cpu is not null ? "Okunuyor" : "Bu bilgisayar sıcaklığı Windows'a bildirmiyor"),
                 new("Ekran kartı grafikleri", Gpu is not null || Gpu3D.IsNvidia, Gpu is not null || Gpu3D.IsNvidia ? "NVIDIA kart bulundu" : "Yalnızca NVIDIA kartlarda"),
-                new("Sessiz mod", true, hp ? "HP fan denetimiyle" : "İşlemci turbosunu kapatarak"),
+                new("Sessiz mod", true, "İşlemciyi sınırlayarak"),
                 new("Serinlet ve erken fan", full, full ? "HP fan denetimiyle" : why),
             ];
         }

@@ -3,27 +3,35 @@ using TridentControl.Core.Power;
 namespace TridentControl.Core.Fan;
 
 /// <summary>
-/// HP BIOS arayüzü olmayan cihazlar için yedek yol: fanlara dokunmaz, ısıyı azaltır.
-/// Prizdeyken işlemci "boost" modunu kapatır; ısı düşünce fanlar da kendiliğinden yavaşlar.
-/// Bu ayar yedeklenir ve SetAuto ile eski haline döner.
+/// Sessiz modun kullandığı yol: prizdeyken işlemciyi pildeki gibi sınırlar (turbo kapalı, en çok %80 hız),
+/// fanlara hiç komut vermez. Isı düşünce bilgisayarın kendisi fanları yavaşlatır ya da durdurur; fiş çekilince
+/// olan da budur. Elle verilen en düşük fan seviyesi ise fanı hiç durdurmaz, bu yüzden kullanılmaz.
+/// Değerler yedeklenir ve SetAuto ile eski haline döner.
 /// </summary>
 public sealed class PowerOnlyFanBackend(PowerPlanService power) : IFanBackend
 {
-    private int? _original;
+    public const int MaxStatePercent = 80;
+    private int? _boost, _max;
 
     public string Description => "Güç planı";
     public bool SupportsManualLevels => false;
 
     public void SetQuiet(int cpuHundredsRpm, int gpuHundredsRpm)
     {
-        _original ??= power.GetAcValue(PowerPlanService.SubProcessor, PowerPlanService.BoostMode);
+        _boost ??= power.GetAcValue(PowerPlanService.SubProcessor, PowerPlanService.BoostMode);
+        _max ??= power.GetAcValue(PowerPlanService.SubProcessor, PowerPlanService.MaxState);
         power.SetAcValue(PowerPlanService.SubProcessor, PowerPlanService.BoostMode, 0);
+        if (_max is null || _max > MaxStatePercent) power.SetAcValue(PowerPlanService.SubProcessor, PowerPlanService.MaxState, MaxStatePercent);
     }
 
     public void SetAuto()
     {
-        if (_original is { } v) power.SetAcValue(PowerPlanService.SubProcessor, PowerPlanService.BoostMode, v);
-        _original = null;
+        // Biri başarısız olsa da öteki geri dönsün.
+        Exception? error = null;
+        try { if (_boost is { } b) power.SetAcValue(PowerPlanService.SubProcessor, PowerPlanService.BoostMode, b); } catch (Exception ex) { error = ex; }
+        try { if (_max is { } m) power.SetAcValue(PowerPlanService.SubProcessor, PowerPlanService.MaxState, m); } catch (Exception ex) { error ??= ex; }
+        _boost = _max = null;
+        if (error is not null) throw error;
     }
 
     public void KeepAlive() { }
