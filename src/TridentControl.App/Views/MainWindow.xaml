@@ -64,7 +64,7 @@
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ScrollViewer x:Name="Kaydirici" VerticalScrollBarVisibility="Auto" Focusable="False">
         <Grid Margin="{StaticResource SayfaBosluk}" MaxWidth="760" HorizontalAlignment="Left">
 
           <!-- ANA -->

@@ -32,7 +32,7 @@ Yeni bir cihazda önce `tools/hp-wmi-probe.ps1` betiğini yönetici olarak çal�
 
 ## Derleme
 
-Gerekenler: Windows 10/11, .NET 8 SDK.
+Gerekenler: Windows 10/11, .NET 10 SDK.
 
 ```powershell
 dotnet build -c Release
@@ -76,4 +76,4 @@ TridentControl is an open, reversible gaming and developer tuning tool for Windo
 
 Never touched: Defender, Windows Update, firewall, event log, anti-cheat services. No kernel driver. Fans are never fully stopped.
 
-Build: `dotnet build -c Release`, `dotnet test`, `dotnet run --project src/TridentControl.App` on Windows with the .NET 8 SDK. License: MIT.
+Build: `dotnet build -c Release`, `dotnet test`, `dotnet run --project src/TridentControl.App` on Windows with the .NET 10 SDK. License: MIT.
