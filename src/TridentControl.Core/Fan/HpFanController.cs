@@ -22,6 +22,12 @@ public interface IFanBackend
     void SetAuto();
     /// <summary>Firmware 120 sn sonra kendi moduna döner; manuel modu korumak için ~90 sn'de bir çağrılır.</summary>
     void KeepAlive();
+    /// <summary>Fanları tam hıza alabilir mi?</summary>
+    bool SupportsBoost => false;
+    void SetBoost() => throw new NotSupportedException("Bu bilgisayarda fan hızı yükseltilemiyor.");
+    /// <summary>Verilen seviyeyi (yüz rpm) ayarlar; yalnızca SupportsBoost olan cihazlarda.</summary>
+    void SetLevel(int cpuHundredsRpm, int gpuHundredsRpm) => throw new NotSupportedException();
+    HpFanTable? ReadFanTable() => null;
     /// <summary>Fan hızları; okunamıyorsa boş.</summary>
     IReadOnlyList<int> ReadFanRpm() => [];
 }
@@ -119,11 +125,28 @@ public sealed class HpFanController(HpWmiBios bios, HpThermalFamily family) : IF
         KeepAlive();
     }
 
+    public bool SupportsBoost => SupportsManualLevels;
+
+    public void SetLevel(int cpuHundredsRpm, int gpuHundredsRpm)
+    {
+        _manual = ((byte)Math.Clamp(cpuHundredsRpm, 1, 255), (byte)Math.Clamp(gpuHundredsRpm, 1, 255));
+        KeepAlive();
+    }
+
+    public void SetBoost()
+    {
+        _manual = null;
+        KeepAlive();
+        SetMaxFan(true);
+    }
+
     public void SetAuto()
     {
         if (SupportsManualLevels)
         {
             _manual = null;
+            // Tam hız ayrı bir bayraktır, açıkça kapatılmazsa fanlar bağırmayı sürdürür.
+            bios.Execute(HpWmiBios.CommandGaming, FanMaxSet, BitConverter.GetBytes(0), 0);
             bios.Execute(HpWmiBios.CommandGaming, VictusSFanSpeedSet, [0, 0], 0); // 0 = otomatik
         }
         SetThermalProfile(DefaultProfile);

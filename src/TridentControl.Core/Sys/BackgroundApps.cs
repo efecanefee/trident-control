@@ -28,7 +28,7 @@ public static class BackgroundApps
                 try
                 {
                     if (p.SessionId != session || Never.Contains(p.ProcessName)) continue;
-                    var path = p.MainModule?.FileName;
+                    var path = ProcessPath.Of(p.Id);
                     if (path is null || path.StartsWith(windows, StringComparison.OrdinalIgnoreCase)) continue;
                     var title = FileVersionInfo.GetVersionInfo(path).FileDescription?.Trim();
                     all.Add((p.ProcessName, string.IsNullOrEmpty(title) || title.Length > 40 ? p.ProcessName : title, p.WorkingSet64));
@@ -47,6 +47,12 @@ public static class BackgroundApps
         "EpicGamesLauncher", "EADesktop", "EABackgroundService", "GalaxyClient", "UbisoftConnect", "upc", "Zoom", "Teams", "ms-teams",
         "OneDrive", "Docker Desktop", "com.docker.backend", "AcroCEF", "Acrobat",
     };
+
+    private static readonly HashSet<string> Launchers = new(StringComparer.OrdinalIgnoreCase)
+    { "EpicGamesLauncher", "EADesktop", "EABackgroundService", "GalaxyClient", "UbisoftConnect", "upc", "steam", "RiotClientServices" };
+
+    /// <summary>Oyun çalışırken kapatılırsa oyunu da kapatabilecek mağaza uygulaması.</summary>
+    public static bool IsLauncher(string processName) => Launchers.Contains(processName);
 
     public static bool IsUsuallyIdle(string processName) => UsuallyIdle.Contains(processName);
 

@@ -11,11 +11,12 @@ public sealed class Tepsi : IDisposable
     private readonly Forms.ToolStripMenuItem _quiet;
     private Action? _balloonAction;
 
-    public Tepsi(Action show, Action toggleQuiet, Action exit)
+    public Tepsi(Action show, Action toggleQuiet, Action cool, Action exit)
     {
         _quiet = new Forms.ToolStripMenuItem("Sessiz mod", null, (_, _) => toggleQuiet());
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add(_quiet);
+        menu.Items.Add("Serinlet (3 dakika)", null, (_, _) => cool());
         menu.Items.Add("TridentControl'ü aç", null, (_, _) => show());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Çık", null, (_, _) => exit());

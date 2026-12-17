@@ -54,26 +54,53 @@ public sealed class NvidiaSmiSource : ITemperatureSource
 {
     public string Name => "NVIDIA (nvidia-smi)";
 
+    private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(20);
+    private (DateTime At, double? Temp, bool Idle) _last;
+
+    /// <summary>
+    /// Kart uykudaysa null döner ve uyandırmaz. Boştaysa 20 saniyede bir sorulur; sık soru kartın uyumasını engeller.
+    /// </summary>
     public double? Read()
+    {
+        if (Sys.Hardware.NvidiaAsleep()) { _last = default; return null; }
+        if (_last.Idle && DateTime.UtcNow - _last.At < IdleInterval) return _last.Temp;
+        var (t, load) = Query();
+        _last = (DateTime.UtcNow, t, t < 70 && load == 0); // sıcakken her seferinde sor
+        return t;
+    }
+
+    private static (double? Temp, double? Load) Query()
     {
         try
         {
-            using var p = Process.Start(new ProcessStartInfo("nvidia-smi", "--query-gpu=temperature.gpu --format=csv,noheader,nounits")
+            using var p = Process.Start(new ProcessStartInfo("nvidia-smi", "--query-gpu=temperature.gpu,utilization.gpu --format=csv,noheader,nounits")
             {
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
             });
-            if (p is null) return null;
-            var line = p.StandardOutput.ReadLine();
+            if (p is null) return default;
+            var cells = (p.StandardOutput.ReadLine() ?? "").Split(',');
             p.WaitForExit(2000);
-            return double.TryParse(line, NumberStyles.Float, CultureInfo.InvariantCulture, out var t) ? t : null;
+            double? N(int i) => i < cells.Length && double.TryParse(cells[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : null;
+            return (N(0), N(1));
         }
-        catch { return null; }
+        catch { return default; }
     }
 }
 
 public sealed class TemperatureMonitor(ITemperatureSource cpu, ITemperatureSource gpu)
 {
-    public TemperatureReading Read() => new(cpu.Read(), gpu.Read(), DateTimeOffset.Now);
+    private readonly object _gate = new();
+    private TemperatureReading _last;
+
+    /// <summary>Arayüz, sessiz mod ve erken fan aynı anda sorabilir; 1,5 saniyeden yeni ölçüm paylaşılır.</summary>
+    public TemperatureReading Read()
+    {
+        lock (_gate)
+        {
+            if (DateTimeOffset.Now - _last.At < TimeSpan.FromSeconds(1.5)) return _last;
+            return _last = new(cpu.Read(), gpu.Read(), DateTimeOffset.Now);
+        }
+    }
 }

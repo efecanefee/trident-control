@@ -35,6 +35,22 @@
       </StackPanel>
     </DockPanel>
     <Border Height="1" Background="{DynamicResource Cizgi}"/>
+    <DockPanel Margin="0,14">
+      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center" IsChecked="{Binding RemindHybrid}" AutomationProperties.Name="Pildeyken Hybrid modu hatırlat"/>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="Pildeyken Hybrid modu hatırlat" FontWeight="SemiBold"/>
+        <TextBlock Text="Harici ekran kartı sürekli açıksa bildirim gelir. Modu üreticinin uygulamasından sen değiştirirsin." Style="{StaticResource Aciklama}"/>
+      </StackPanel>
+    </DockPanel>
+    <Border Height="1" Background="{DynamicResource Cizgi}"/>
+    <DockPanel Margin="0,14">
+      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center" IsChecked="{Binding RemindBattery}" AutomationProperties.Name="Pil %80 dolunca hatırlat"/>
+      <StackPanel Margin="0,0,24,0">
+        <TextBlock Text="Pil %80 dolunca hatırlat" FontWeight="SemiBold"/>
+        <TextBlock Text="Şarjı uygulama durdurmaz, prizden çekmen için bildirim gönderir." Style="{StaticResource Aciklama}"/>
+      </StackPanel>
+    </DockPanel>
+    <Border Height="1" Background="{DynamicResource Cizgi}"/>
 
     <TextBlock Text="Profil" Style="{StaticResource SatirBasligi}" Margin="0,24,0,0"/>
     <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,12"

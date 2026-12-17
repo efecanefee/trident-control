@@ -6,9 +6,13 @@ Windows için açık kaynak, geri alınabilir bir oyun ve geliştirici ayar arac
 
 ## Neler yapar
 
-- **Sessiz mod:** Prize takılıyken bağıran fanları tek anahtarla en düşük seviyeye indirir. İşlemci 90 °C ya da ekran kartı 80 °C olursa fanlar hemen kendi ayarına döner. Isı 10 °C düşüp 30 saniye öyle kalınca yeniden sessize geçer.
+- **Sessiz mod:** prize takılıyken işlemciyi pildeki gibi sınırlar (turbo kapalı, en çok %80 hız). Fanlara komut vermez; bilgisayar soğuyunca fanları kendisi yavaşlatır ya da durdurur. İşlemci 90 °C ya da ekran kartı 80 °C olursa sınır hemen kalkar, ısı 10 °C düşüp 30 saniye öyle kalınca yeniden sessize geçer.
 - **Oyun modu:** seçtiğin arka plan programlarını kapatıp bellek açar, oyun önceliği, Game DVR, kullanılmayan servisler ve veri toplama ayarlarını tek tıkla uygular. Ana ekranda neyin değiştiği hemen görünür.
 - **Tasarruf modu:** işlemci turbosunu prizde ve pilde kapatır; kapatınca eski değer döner.
+- **Serinlet:** fanları 3 dakika tam hızda döndürür, sonra otomatiğe bırakır (Victus S ve yeni Omen).
+- **Erken fan:** bilgisayar fanı geç açıyorsa 75 °C'de devreye sokar, 85 °C'de en yüksek seviyeye çıkar (aynı HP modelleri).
+- **Oyunu tanıma:** oyun başlayınca Oyun modunu açar, bitince kapatır. Liste Windows'un kendi oyun kaydından gelir.
+- **Isı geçmişi ve hatırlatmalar:** son 24 saatin grafiği; pildeyken harici kart hep açıksa ve pil %80 dolunca bildirim.
 - **Soğutma uyarısı:** bilgisayar boştayken çok sıcaksa ya da sıcakken fan hızı 0 okunuyorsa uyarır. Sessiz mod bu durumda açılmaz.
 - **Ayarlar:** oyun, servis, gizlilik, masaüstü ve Windows Update ayarları tek tek açılıp kapanır. MSI modu ve ağ ayarları yalnızca bilgisayarın desteklediği aygıtlara uygulanır.
 - **Sistem:** yenileme hızı, bellek modülleri, disk, sürücü yaşı gibi gerçek darboğazları arar; oyundan önce bellek açar.
@@ -25,18 +29,21 @@ Windows için açık kaynak, geri alınabilir bir oyun ve geliştirici ayar arac
 2. Bir ayar değişmeden önce ilk hali `%ProgramData%\TridentControl\backup.json` dosyasına yazılır. Her anahtar ve "Tümünü geri al" bu yedekten döner.
 3. Windows Defender, Windows Update, güvenlik duvarı, olay günlüğü ve hile koruma servisleri (Vanguard, EasyAntiCheat, BattlEye) katalogda yasaktır; doğrulama bunları reddeder. Aynı sonucu veren kayıt yolları da (çekirdek yalıtımı, güncellemeyi kapatma, güvenlik duvarı) reddedilir. Windows Update yalnızca ertelenebilir, kapatılamaz.
 4. Çekirdek sürücüsü kurulmaz. Isı ACPI ve `nvidia-smi` üzerinden okunur, fanlar HP'nin kendi BIOS WMI arayüzüyle yönetilir.
-5. Fanlar asla tamamen durdurulmaz. Isı okunamazsa sessiz mod açılmaz; uygulama kapanınca fanlar otomatiğe döner, uygulama çökerse HP firmware'i en geç 120 saniyede kendi moduna geçer.
+5. Uygulama fanı hiçbir zaman kendisi durdurmaz; durdurma kararı bilgisayarın kendi fan ayarındadır. Isı okunamazsa sessiz mod açılmaz; uygulama kapanınca fanlar otomatiğe döner, uygulama çökerse HP firmware'i en geç 120 saniyede kendi moduna geçer.
 6. Geri alınamayan tek işler temizlik, program kurma ve OneDrive'ı kaldırmadır; "Tümünü geri al" bunları kapsamaz.
 
 ## Sessiz mod nasıl çalışır
 
 | Cihaz | Yol |
 |---|---|
-| HP Victus (klasik) | BIOS termal profili "Quiet" (0x03) |
-| HP Victus S / Omen (yeni) | Varsayılan termal profil + BIOS fan tablosundaki en düşük seviye, 90 sn'de bir tazelenir |
-| Diğer bilgisayarlar | Güç planında prizdeyken işlemci boost'u kapatılır; fanlar ısı düştükçe yavaşlar |
+| Bütün bilgisayarlar | Prizdeyken işlemci turbosu kapanır, en yüksek hız %80'e iner; fan bilgisayarın kendi ayarında kalır |
+| HP Victus S / Omen (yeni) | Ek olarak Serinlet ve erken fan, BIOS fan komutlarıyla |
 
 Yeni bir cihazda önce `tools/hp-wmi-probe.ps1` betiğini yönetici olarak çalıştır. Betik yalnızca okur ve cihazın hangi komutları desteklediğini gösterir. Ayrıntılar: [docs/FAN.md](docs/FAN.md).
+
+### Başka bilgisayarlarda
+
+Modlar, ayarlar, ölçüm, temizlik, oyun tanıma, ısı geçmişi ve hatırlatmalar her Windows 10/11'de çalışır. Serinlet ve erken fan yalnızca tanınan HP Victus S ve yeni Omen modellerinde açılır; diğerlerinde gizlenir ve Bakım > Sistem sayfası neyin desteklendiğini yazar. Sıcaklığı Windows'a bildirmeyen bilgisayarda sessiz mod açılmaz.
 
 ## Derleme
 

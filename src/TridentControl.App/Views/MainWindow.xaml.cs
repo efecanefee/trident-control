@@ -29,7 +29,9 @@ public partial class MainWindow : Window
         Tema.PaintTitleBar(this);
         var source = (HwndSource)PresentationSource.FromVisual(this)!;
         _vm.Bench.MouseSource = new FareOlcer(source).CollectAsync;
-        _tray = new Tepsi(ShowFromTray, ToggleQuiet, () => { _exit = true; Close(); });
+        _tray = new Tepsi(ShowFromTray, ToggleQuiet, () => _ = _vm.ToggleCoolAsync(), () => { _exit = true; Close(); });
+        _vm.Notify += (title, text, click) => _tray?.Notify(title, text, click);
+        _ = _vm.CheckHybridAsync();
         _hotkey = new KisayolTusu(source, ToggleQuiet);
         _vm.QuietChanged += () => _tray?.SetState(_vm.QuietOn);
         _vm.PreferencesChanged += ApplyHotkey;
@@ -64,6 +66,7 @@ public partial class MainWindow : Window
         var ac = IsOnAc();
         if (e.Mode != PowerModes.StatusChange || ac == _onAc) return;
         _onAc = ac;
+        if (!ac) await _vm.CheckHybridAsync();
         if (!ac && _vm.QuietOn)
         {
             await _vm.ToggleQuietAsync();

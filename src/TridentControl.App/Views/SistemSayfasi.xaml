@@ -42,6 +42,27 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
+    <TextBlock Text="Bu bilgisayarda neler çalışıyor?" Style="{StaticResource SatirBasligi}" Margin="0,28,0,6"/>
+    <ItemsControl ItemsSource="{Binding DataContext.Capabilities, RelativeSource={RelativeSource AncestorType=Window}}" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Grid Margin="0,6">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="270"/></Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Name}" Margin="0,0,16,0"/>
+            <TextBlock Grid.Column="1" Text="{Binding Text}" TextAlignment="Right">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                  <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Works}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Buz}"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
     <WrapPanel Margin="0,20,0,0">
       <Button Content="Yeniden kontrol et" Command="{Binding RefreshCommand}" Style="{StaticResource DuzDugme}"/>
     </WrapPanel>
