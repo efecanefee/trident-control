@@ -1,4 +1,4 @@
-        if (cpuC >= options.CpuLimitC || gpuC >= options.GpuLimitC)namespace TridentControl.Core.Fan;
+namespace TridentControl.Core.Fan;
 
 /// <summary>
 /// "Sessiz mod" karar mantığı. Saf (yan etkisiz) bir sınıf: sıcaklığı alır, ne yapılacağını söyler.
