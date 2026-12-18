@@ -73,7 +73,7 @@
         <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.moon}" IsChecked="{Binding CoolQuiet}" AutomationProperties.Name="Sessiz">
           <StackPanel>
             <TextBlock Text="Sessiz" Style="{StaticResource Baslik}"/>
-            <TextBlock Text="İşlemciyi pildeki gibi sınırlar; fanlar soğuyunca durur. Bilgisayar sıcakken açılmaz." Style="{StaticResource Alt}"/>
+            <TextBlock Text="Fanlardan en düşük hızı ister, işlemciyi pildeki gibi sınırlar. İşlemci 90°, ekran kartı 80° olursa fanlar hemen devreye girer." Style="{StaticResource Alt}"/>
           </StackPanel>
         </RadioButton>
         <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.snowflake}" IsChecked="{Binding CoolBoost}" IsEnabled="{Binding CanCool}" AutomationProperties.Name="Serinlet">

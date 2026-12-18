@@ -45,8 +45,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var fan = FanBackendFactory.Create(power);
         FanBackend = fan.Description;
         _fan = fan;
-        // Sessiz mod fanlara dokunmaz, işlemciyi sınırlar: fanı ancak bilgisayar durdurabilir.
-        _quiet = new QuietModeService(new PowerOnlyFanBackend(power), _temps, new QuietModeOptions());
+        // Sessiz mod işlemciyi sınırlar; fan denetimi varsa fanlardan en düşük hızı da ister.
+        _quiet = new QuietModeService(new QuietBackend(new PowerOnlyFanBackend(power), fan), _temps, new QuietModeOptions());
         // BeginInvoke: kapanışta arayüz iş parçacığı döngünün bitmesini beklerken kilitlenmesin.
         _quiet.Changed += (_, _, reason) => Application.Current?.Dispatcher.BeginInvoke(() => { QuietReason = reason; RaiseQuiet(); if (!QuietOn && !ModeBusy) _ = SyncEarlyFanAsync(); });
 

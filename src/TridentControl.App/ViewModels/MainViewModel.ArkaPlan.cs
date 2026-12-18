@@ -161,7 +161,7 @@ public sealed partial class MainViewModel
     // --- bu bilgisayarda neler çalışıyor ---
     public int ModeColumns => CanCool || !Environment.IsPrivilegedProcess ? 4 : 3;
     public bool ShowCool => ModeColumns == 4;
-    public string QuietCardText => "Pildeki gibi, fanlar durabilir";
+    public string QuietCardText => CanCool ? "Fanlar en düşük hızda" : "Pildeki gibi, fanlar durabilir";
 
     public IReadOnlyList<Capability> Capabilities
     {

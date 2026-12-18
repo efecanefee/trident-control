@@ -59,7 +59,7 @@
         <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.moon}" Boyut="28" Foreground="{DynamicResource AcikMavi}" Margin="0,2,16,0" VerticalAlignment="Top"/>
         <StackPanel Margin="0,0,24,0">
           <TextBlock Text="Sessiz" Style="{StaticResource SatirBasligi}"/>
-          <TextBlock Style="{StaticResource Aciklama}" Text="Prizdeyken işlemci pildeki gibi sınırlanır; bilgisayar soğuyunca fanları kendisi durdurur. İşlemci 90°, ekran kartı 80° olursa sınır hemen kalkar. Bilgisayar zaten sıcaksa açılmaz."/>
+          <TextBlock Style="{StaticResource Aciklama}" Text="Basınca fanlardan en düşük hızı ister ve işlemciyi pildeki gibi sınırlar. İşlemci 90°, ekran kartı 80° olursa fanlar hemen devreye girer, sınır kalkar."/>
         </StackPanel>
       </DockPanel>
     </Border>
