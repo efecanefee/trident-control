@@ -28,9 +28,12 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, args) =>
         {
-            MessageBox.Show(args.Exception.Message, "Beklenmeyen hata", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ErrorLog.Write("arayüz", args.Exception);
+            MessageBox.Show($"{args.Exception.Message}\n\nAyrıntılar hata günlüğüne yazıldı: {ErrorLog.FilePath}", "Beklenmeyen hata", MessageBoxButton.OK, MessageBoxImage.Warning);
             args.Handled = true;
         };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => { if (args.ExceptionObject is Exception ex) ErrorLog.Write("çökme", ex); };
+        TaskScheduler.UnobservedTaskException += (_, args) => { ErrorLog.Write("arka plan", args.Exception); args.SetObserved(); };
 
         Tema.Apply(AppSettings.Load().Theme);
         Tema.Follow();
