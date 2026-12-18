@@ -19,6 +19,8 @@ public sealed class QuietModePolicy(QuietModeOptions options)
     {
         if (State == QuietState.Off) return new(FanCommand.None, "Sessiz mod kapalı");
 
+        if (cpuC is null && gpuC is null && !options.NeedTemperature)
+            return new(FanCommand.None, "Sessiz (ısı okunamıyor, yalnızca işlemci sınırlı)");
         if (cpuC is null && gpuC is null)
             return Go(QuietState.Protecting, FanCommand.Auto, "Sıcaklık okunamadı, fanlar otomatiğe bırakıldı");
 
@@ -47,7 +49,7 @@ public sealed class QuietModePolicy(QuietModeOptions options)
     /// <summary>Sessiz mod açılmadan önceki güvenlik kontrolü. null: açılabilir; değilse nedeni.</summary>
     public string? WhyNotStart(double? cpuC, double? gpuC, IReadOnlyList<int> rpm)
     {
-        if (cpuC is null && gpuC is null) return "Sıcaklık okunamadığı için sessiz mod açılmadı.";
+        if (cpuC is null && gpuC is null && options.NeedTemperature) return "Sıcaklık okunamadığı için sessiz mod açılmadı.";
         if (cpuC >= options.CpuLimitC || gpuC >= options.GpuLimitC)
             return $"Bilgisayar şu an sınırda (işlemci {Fmt(cpuC)}, ekran kartı {Fmt(gpuC)}). Sessiz mod açılmadı; işlemci {options.CpuLimitC:0}°, ekran kartı {options.GpuLimitC:0}° altına inince açılabilir.";
         return null;
@@ -73,6 +75,9 @@ public sealed record QuietModeOptions
     public double GpuLimitC { get; init; } = 80;
     public double HysteresisC { get; init; } = 10;
     public TimeSpan CoolDown { get; init; } = TimeSpan.FromSeconds(30);
+    /// <summary>Fanlara komut veriliyorsa ısı okunmadan sessiz mod açılmaz. Yalnızca işlemci sınırlanıyorsa
+    /// (fan denetimi olmayan bilgisayarlar) ısı gerekmez: sınır bilgisayarı yalnızca serinletir.</summary>
+    public bool NeedTemperature { get; init; } = true;
     /// <summary>Victus S'de manuel seviye (yüz RPM). 0 = BIOS fan tablosundaki en düşük seviye.</summary>
     public int CpuFanHundreds { get; init; } = 0;
     public int GpuFanHundreds { get; init; } = 0;

@@ -187,5 +187,14 @@
     "actions": [
       { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "valueKind": "DWord", "value": 0 }
     ]
+  },
+  {
+    "id": "game.power-mode",
+    "title": "Windows güç modu: En iyi performans",
+    "description": "Açıkken Windows işlemciyi daha hızlı tepki verecek şekilde çalıştırır; pek çok bilgisayarda üretici fan profili de performansa geçer. Kapatınca önceki güç moduna döner. Her markada çalışır, yalnızca güç planı Dengeli olmalı.",
+    "profile": "game",
+    "actions": [
+      { "type": "powermode", "value": "ded574b5-45a0-4f42-8737-46345c09c238" }
+    ]
   }
 ]

@@ -8,7 +8,9 @@ public sealed class AppSettings
 {
     /// <summary>system | light | dark</summary>
     public string Theme { get; set; } = "dark";
-    public bool CloseToTray { get; set; }
+    public bool CloseToTray { get; set; } = true;
+    /// <summary>İlk açılış ayarları ve tanıtım bitti mi?</summary>
+    public bool FirstRunDone { get; set; }
     public bool Hotkey { get; set; } = true;
     public bool SuggestQuietOnAc { get; set; } = true;
     public bool EarlyFan { get; set; }

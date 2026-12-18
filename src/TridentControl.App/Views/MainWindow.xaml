@@ -193,5 +193,36 @@
         </DockPanel>
       </Border>
     </Grid>
+
+    <!-- İlk açılış tanıtımı -->
+    <Grid Grid.ColumnSpan="2" Background="#B3030812" Visibility="{Binding TourVisible, Converter={StaticResource BossaGizle}}">
+      <Border Style="{StaticResource Kart}" Width="480" Padding="28,24" HorizontalAlignment="Center" VerticalAlignment="Center" Effect="{DynamicResource Isilti}">
+        <StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding TourCount}" Foreground="{DynamicResource Sis}" VerticalAlignment="Center"/>
+            <Image Source="/Assets/trident.png" Width="36" Height="36" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
+          </DockPanel>
+          <TextBlock Text="{Binding TourTitle}" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold" Margin="0,16,0,8" AutomationProperties.LiveSetting="Polite"/>
+          <TextBlock Text="{Binding TourText}" Style="{StaticResource Aciklama}" MaxWidth="9999" TextWrapping="Wrap"/>
+          <DockPanel Margin="0,24,0,0">
+            <Button DockPanel.Dock="Right" Command="{Binding TourNextCommand}" Style="{StaticResource AnaDugme}" MinWidth="96">
+              <Button.Content>
+                <TextBlock>
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Text" Value="İleri"/>
+                      <Style.Triggers><DataTrigger Binding="{Binding TourLast}" Value="True"><Setter Property="Text" Value="Başla"/></DataTrigger></Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </Button.Content>
+            </Button>
+            <Button DockPanel.Dock="Right" Content="Geri" Command="{Binding TourBackCommand}" Style="{StaticResource DuzDugme}" Margin="0,0,10,0"
+                    Visibility="{Binding TourFirst, Converter={StaticResource DogruysaGizle}}"/>
+            <Button Content="Tanıtımı geç" Command="{Binding TourSkipCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
   </Grid>
 </Window>
