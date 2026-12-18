@@ -20,10 +20,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 {
     private readonly BackupStore _backup = new(BackupStore.DefaultPath);
     private readonly TweakEngine _engine;
-    private readonly TemperatureMonitor _temps = new(new AcpiThermalZoneSource(), new NvidiaSmiSource());
+    private readonly TemperatureMonitor _temps;
     private readonly QuietModeService _quiet;
     private readonly IFanBackend _fan;
-    private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly SemaphoreSlim _gate = new(1, 1); // ayar değişiklikleri sırayla
     private bool _restorePointTried;
 
@@ -37,6 +36,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public MainViewModel()
     {
+        _nvidia = new NvidiaSmiSource();
+        _temps = new TemperatureMonitor(new AcpiThermalZoneSource(), _nvidia);
         var power = new PowerPlanService(_backup);
         _engine = new TweakEngine(_backup, power);
         _engine.Log += m => Status = m;
@@ -89,9 +90,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         if (!Environment.IsPrivilegedProcess) Status = "Yönetici izni yok: sistem ayarları ve HP fan denetimi çalışmaz.";
         InitBackground();
-        _poll.Tick += (_, _) => Tick();
-        _poll.Start();
-        Tick();
+        InitLive();
     }
 
     public AppSettings Settings { get; } = AppSettings.Load();
@@ -105,11 +104,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     // --- gezinme ---
     public IReadOnlyList<Section> Sections { get; } =
     [
-        new("Ana", "\uE80F", ["Ana"]),
-        new("Performans", "\uEC4A", ["Oyun ve Windows", "Fan", "Ekran kartı", "Isı geçmişi"]),
-        new("Bakım", "\uE90F", ["Sistem", "Açılış", "Programlar", "Araçlar"]),
-        new("Ölçüm", "\uE9D9", ["Ölçüm"]),
-        new("Ayarlar", "\uE713", ["Tercihler", "Geliştirici", "Yapay zekâ"]),
+        new("Genel Bakış", "i.layout-dashboard", ["Genel Bakış"], "Sistem performansı ve donanım durumu"),
+        new("Performans", "i.gauge", ["Profiller", "Windows ayarları", "Ekran kartı", "Açılış", "Programlar"], "Profiller ve Windows ayarları"),
+        new("Soğutma", "i.fan", ["Soğutma"], "Fanlar ve sıcaklıklar"),
+        new("İzleme", "i.activity", ["Canlı", "Son 24 saat", "Testler", "Sistem kontrolü"], "Canlı ve geçmiş ölçümler"),
+        new("Ayarlar", "i.settings", ["Genel", "Araçlar", "Geliştirici", "Yapay zekâ", "Hakkında"], "Uygulama tercihleri ve araçlar"),
     ];
     private readonly Dictionary<string, string> _lastTab = [];
     private Section? _section;
@@ -121,14 +120,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         {
             if (value is null || value == Section) return;
             _section = value;
-            Raise(nameof(Section)); Raise(nameof(Tabs)); Raise(nameof(HasTitle));
+            Raise(nameof(Section)); Raise(nameof(Tabs));
             Page = _lastTab.GetValueOrDefault(value.Name, value.Tabs[0]);
         }
     }
 
     /// <summary>Tek sayfalık bölümde sekme satırı görünmez.</summary>
     public IReadOnlyList<string> Tabs => Section.Tabs.Count > 1 ? Section.Tabs : [];
-    public bool HasTitle => Section.Name != "Ana";
 
     public string Page
     {
@@ -139,13 +137,14 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             _lastTab[Section.Name] = value;
             switch (value)
             {
-                case "Sistem": Pc.EnsureLoaded(); Raise(nameof(Capabilities)); break;
-                case "Isı geçmişi": LoadHistory(); break;
+                case "Sistem kontrolü": Pc.EnsureLoaded(); Raise(nameof(Capabilities)); break;
+                case "Son 24 saat": LoadHistory(); break;
+                case "Soğutma": if (CanCool && _manual.Levels.Count == 0) _ = Task.Run(_manual.LoadLevels).ContinueWith(_ => Application.Current?.Dispatcher.BeginInvoke(() => { Raise(nameof(HasManual)); Raise(nameof(ManualMax)); Raise(nameof(ManualText)); })); break;
                 case "Açılış": Startup.Load(); break;
                 case "Programlar": Programs.EnsureLoaded(); break;
                 case "Araçlar": Tools.EnsureLoaded(); break;
             }
-            Tick();
+            RefreshCharts();
         }
     }
 
@@ -155,34 +154,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public double CpuLimit => _quiet.Options.CpuLimitC;
     public double GpuLimit => _quiet.Options.GpuLimitC;
 
-    /// <summary>Pencere gizliyken okuma yapılmaz; sessiz mod kendi döngüsünde ısıyı izlemeyi sürdürür.</summary>
+    /// <summary>Pencere gizliyken grafikler yeniden çizilmez; ölçüm sürer.</summary>
     public bool Visible { get; set; } = true;
-    private bool _reading;
-
-    private async void Tick()
-    {
-        if (!Visible || _reading) return;
-        _reading = true;
-        try
-        {
-            if (Page is "Ana" or "Fan" or "Yapay zekâ")
-            {
-                var (r, rpm) = await Task.Run(() =>
-                {
-                    IReadOnlyList<int> fans = [];
-                    try { fans = _fan.ReadFanRpm(); } catch { /* bu okumada hız yok */ }
-                    return (_temps.Read(), fans);
-                });
-                Cpu = r.CpuC;
-                Gpu = r.GpuC;
-                WatchHeat(r, rpm);
-                if (Page == "Ana" && !ModeBusy) await UpdateChangesAsync();
-            }
-            else if (Page == "Ekran kartı") await Gpu3D.SampleAsync();
-            else if (Page == "Sistem") Pc.ReadUsage();
-        }
-        finally { _reading = false; }
-    }
 
     // --- sessiz mod ---
     public string FanBackend { get; }
@@ -198,7 +171,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public async Task SetQuietAsync(bool on)
     {
         // Fan komutları birbirini ezmesin: önce serinletme ve erken fan durur.
-        if (on) { await StopCoolingAsync(); await _early.StopAsync(); }
+        if (on) { await StopCoolingAsync(); await _early.StopAsync(); await _manual.StopAsync(); }
         await _gate.WaitAsync();
         try
         {
@@ -213,6 +186,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void RaiseQuiet()
     {
         Raise(nameof(QuietOn));
+        RaiseCooling();
         Raise(nameof(IsQuiet));
         RaiseBackup();
         QuietChanged?.Invoke();
@@ -415,7 +389,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        _poll.Stop();
+        _liveCts.Cancel();
+        await _manual.DisposeAsync();
         _background.Stop();
         _coolCts?.Cancel();
         try { await _coolTask.WaitAsync(TimeSpan.FromSeconds(3)); } catch (TimeoutException) { }

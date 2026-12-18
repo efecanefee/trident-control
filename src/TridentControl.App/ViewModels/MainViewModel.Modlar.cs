@@ -13,7 +13,7 @@ public sealed record ChangeRow(string Label, string? Before, string After, bool 
 }
 
 /// <summary>Sol menüdeki bölüm ve üstteki sekmeleri.</summary>
-public sealed record Section(string Name, string Icon, IReadOnlyList<string> Tabs);
+public sealed record Section(string Name, string Icon, IReadOnlyList<string> Tabs, string Subtitle);
 
 /// <summary>Ayar sayfasında açılıp kapanan grup.</summary>
 public sealed class TweakGroup(string title, string note, IReadOnlyList<TweakItem> items) : ObservableObject
@@ -90,13 +90,16 @@ public sealed partial class MainViewModel
             {
                 _before = null;
                 ModeSummary = $"{ModeName(mode)} kapandı, değiştirdiği ayarlar eski haline döndü.";
+                ShowToast(ModeSummary);
                 return;
             }
             _before = before;
             ModeSummary = $"{ModeName(mode)} açılıyor…";
             var ok = mode == "game" ? await EnterGameAsync(automatic) : await EnterSaverAsync();
-            if (!ok) { _before = null; return; }
+            if (!ok) { _before = null; ShowToast(ModeSummary, true); return; }
             Mode = mode;
+            if (!automatic) ShowToast(ModeSummary);
+            Raise(nameof(ProfileText));
             await Task.Delay(1200); // kapanan programların belleği geri dönsün
             await UpdateChangesAsync();
         }
@@ -171,7 +174,8 @@ public sealed partial class MainViewModel
     {
         if (ModeBusy) return;
         ModeBusy = true;
-        try { await SetQuietAsync(!QuietOn); }
+        var want = !QuietOn;
+        try { await SetQuietAsync(want); ShowToast(want && QuietOn ? "Sessiz mod açık." : !want ? "Sessiz mod kapandı." : QuietReason, want && !QuietOn); }
         finally { ModeBusy = false; Raise(nameof(IsQuiet)); }
     }
 
@@ -237,6 +241,8 @@ public sealed partial class MainViewModel
         }
         _coolCts = new CancellationTokenSource(); // ikinci basış beklerken gelirse iptal sayılsın
         Raise(nameof(IsCooling));
+        RaiseCooling();
+        if (_manual.Running) await _manual.StopAsync();
         if (QuietOn) await SetQuietAsync(false);
         await SyncEarlyFanAsync();
         _coolTask = CoolAsync(_coolCts.Token);
@@ -258,7 +264,7 @@ public sealed partial class MainViewModel
             CoolText = $"{(done ? "Serinletme bitti" : "Serinletme durduruldu")}, fanlar otomatikte. {Change(start)}";
         }
         catch (Exception ex) { _coolCts = null; CoolText = $"Serinletilemedi: {ex.Message}"; }
-        finally { CoolButton = "Fanlar 3 dakika tam hızda"; Raise(nameof(IsCooling)); _ = SyncEarlyFanAsync(); }
+        finally { CoolButton = "Fanlar 3 dakika tam hızda"; Raise(nameof(IsCooling)); RaiseCooling(); _ = SyncEarlyFanAsync(); }
 
         string Change(double? from) => from is { } a && Hottest is { } b ? $"En sıcak nokta {a:0}°'den {b:0}°'ye geldi." : "";
     }

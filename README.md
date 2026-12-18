@@ -6,11 +6,13 @@ Windows için açık kaynak, geri alınabilir bir oyun ve geliştirici ayar arac
 
 ## Neler yapar
 
+- **Arayüz:** koyu lacivert ve elektrik mavisi tema (açık tema da var), beş bölüm: Genel Bakış, Performans, Soğutma, İzleme, Ayarlar. İşlemci ve ekran kartının sıcaklığı, kullanımı ve frekansı canlı; 1 dakikadan 1 saate grafikler.
 - **Sessiz mod:** prize takılıyken işlemciyi pildeki gibi sınırlar (turbo kapalı, en çok %80 hız). Fanlara komut vermez; bilgisayar soğuyunca fanları kendisi yavaşlatır ya da durdurur. İşlemci 90 °C ya da ekran kartı 80 °C olursa sınır hemen kalkar, ısı 10 °C düşüp 30 saniye öyle kalınca yeniden sessize geçer.
 - **Oyun modu:** seçtiğin arka plan programlarını kapatıp bellek açar, oyun önceliği, Game DVR, kullanılmayan servisler ve veri toplama ayarlarını tek tıkla uygular. Ana ekranda neyin değiştiği hemen görünür.
 - **Tasarruf modu:** işlemci turbosunu prizde ve pilde kapatır; kapatınca eski değer döner.
 - **Serinlet:** fanları 3 dakika tam hızda döndürür, sonra otomatiğe bırakır (Victus S ve yeni Omen).
 - **Erken fan:** bilgisayar fanı geç açıyorsa 75 °C'de devreye sokar, 85 °C'de en yüksek seviyeye çıkar (aynı HP modelleri).
+- **Elle fan:** BIOS fan tablosundan seviye seçilir; 85 °C'de kendiliğinden otomatiğe döner (aynı HP modelleri).
 - **Oyunu tanıma:** oyun başlayınca Oyun modunu açar, bitince kapatır. Liste Windows'un kendi oyun kaydından gelir.
 - **Isı geçmişi ve hatırlatmalar:** son 24 saatin grafiği; pildeyken harici kart hep açıksa ve pil %80 dolunca bildirim.
 - **Soğutma uyarısı:** bilgisayar boştayken çok sıcaksa ya da sıcakken fan hızı 0 okunuyorsa uyarır. Sessiz mod bu durumda açılmaz.
@@ -20,7 +22,7 @@ Windows için açık kaynak, geri alınabilir bir oyun ve geliştirici ayar arac
 - **Ölçüm:** PresentMon ile FPS kaydı ve önce/sonra karşılaştırması, Windows gecikmesi, CS2 sunucularına ping, fare hızı.
 - **Açılış, programlar, araçlar:** açılışta başlayanları yönetir, 40'tan fazla programı winget ile kurar, geçici dosyaları temizler, sistemi onarır, sorunlu sürücüleri bulur.
 - **Geliştirici modu:** uzun dosya yolları, geliştirici modu, dosya uzantılarını gösterme; açık portlar ve araç sürümleri.
-- **Tepsi ve kısayol:** Ctrl + Alt + Q oyun içindeyken de sessiz modu açar; prize takınca önerir. Açık ve koyu tema, profil dışa ve içe aktarma.
+- **Tepsi ve kısayol:** Ctrl + Alt + Q oyun içindeyken de sessiz modu açar; prize takınca önerir. Açık ve koyu tema, profil dışa ve içe aktarma. Windows ile tepside başlayabilir.
 - **Yapay zekâ ile tanı (isteğe bağlı):** bilgisayarın anonim bir özetini gösterir, sen onaylarsan kendi Anthropic hesabınla gönderip öneri alır.
 
 ## Güvenlik ilkeleri

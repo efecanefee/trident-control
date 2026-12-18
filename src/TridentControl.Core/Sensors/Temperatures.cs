@@ -55,37 +55,23 @@ public sealed class NvidiaSmiSource : ITemperatureSource
     public string Name => "NVIDIA (nvidia-smi)";
 
     private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(20);
-    private (DateTime At, double? Temp, bool Idle) _last;
+    private (DateTime At, GpuSample? Sample, bool Idle) _last;
+
+    /// <summary>Son ölçümün tamamı (kullanım, saat hızı, güç). Kart uykudaysa ya da yoksa null.</summary>
+    public GpuSample? Last => _last.Sample;
+    public bool Asleep { get; private set; }
 
     /// <summary>
     /// Kart uykudaysa null döner ve uyandırmaz. Boştaysa 20 saniyede bir sorulur; sık soru kartın uyumasını engeller.
     /// </summary>
     public double? Read()
     {
-        if (Sys.Hardware.NvidiaAsleep()) { _last = default; return null; }
-        if (_last.Idle && DateTime.UtcNow - _last.At < IdleInterval) return _last.Temp;
-        var (t, load) = Query();
-        _last = (DateTime.UtcNow, t, t < 70 && load == 0); // sıcakken her seferinde sor
-        return t;
-    }
-
-    private static (double? Temp, double? Load) Query()
-    {
-        try
-        {
-            using var p = Process.Start(new ProcessStartInfo("nvidia-smi", "--query-gpu=temperature.gpu,utilization.gpu --format=csv,noheader,nounits")
-            {
-                CreateNoWindow = true,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-            });
-            if (p is null) return default;
-            var cells = (p.StandardOutput.ReadLine() ?? "").Split(',');
-            p.WaitForExit(2000);
-            double? N(int i) => i < cells.Length && double.TryParse(cells[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : null;
-            return (N(0), N(1));
-        }
-        catch { return default; }
+        Asleep = Sys.Hardware.NvidiaAsleep();
+        if (Asleep) { _last = default; return null; }
+        if (_last.Idle && DateTime.UtcNow - _last.At < IdleInterval) return _last.Sample?.TempC;
+        var s = GpuSample.Read();
+        _last = (DateTime.UtcNow, s, s is { TempC: < 70, UsagePercent: 0 }); // sıcakken ya da yükteyken her seferinde sor
+        return s?.TempC;
     }
 }
 

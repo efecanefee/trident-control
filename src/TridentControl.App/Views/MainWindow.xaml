@@ -2,100 +2,117 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:TridentControl.App.Views"
-        Title="TridentControl" Width="1060" Height="720" MinWidth="800" MinHeight="560"
-        Icon="/Assets/trident.ico"
+        Title="TridentControl" Width="1200" Height="780" MinWidth="960" MinHeight="600"
+        Icon="/Assets/trident.ico" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Kar}" Foreground="{DynamicResource Murekkep}" FontFamily="{StaticResource Govde}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="196"/>
+      <ColumnDefinition Width="232"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
-    <!-- Sol menü -->
-    <DockPanel Background="{DynamicResource Panel}">
-      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,20,0,14">
-        <Image Source="/Assets/trident.png" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
-        <TextBlock Text="TridentControl" FontFamily="{StaticResource Baslik}" FontSize="16" FontWeight="SemiBold"
-                   Margin="8,0,0,0" VerticalAlignment="Center"/>
-      </StackPanel>
-      <TextBlock DockPanel.Dock="Bottom" Text="{Binding FanBackend, StringFormat=Fan: {0}}" Style="{StaticResource Aciklama}"
-                 FontSize="{StaticResource FsKucuk}" Margin="22,8,16,18"/>
-      <ListBox ItemsSource="{Binding Sections}" SelectedItem="{Binding Section, Mode=TwoWay}"
-               ItemContainerStyle="{StaticResource MenuOgesi}" Background="Transparent" BorderThickness="0" Padding="0"
-               ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Sayfalar">
-        <ListBox.ItemTemplate>
-          <DataTemplate>
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Simge}" FontSize="16" Width="28" VerticalAlignment="Center"/>
-              <TextBlock Text="{Binding Name}"/>
-            </StackPanel>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
-    </DockPanel>
-    <Border Width="1" HorizontalAlignment="Right" Background="{DynamicResource Cizgi}"/>
+    <!-- ── Sol menü ── -->
+    <Border Background="{DynamicResource KenarMenu}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,22,16,24">
+          <Image Source="/Assets/trident.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Text="TridentControl" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsAra}" FontWeight="SemiBold"
+                     Margin="10,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="22,12,16,20">
+          <TextBlock Text="{Binding DeviceName}" Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}" TextWrapping="NoWrap"
+                     TextTrimming="CharacterEllipsis" ToolTip="{Binding DeviceName}"/>
+          <TextBlock Text="{Binding Version}" Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}" Margin="0,2,0,0"/>
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Sections}" SelectedItem="{Binding Section, Mode=TwoWay}"
+                 ItemContainerStyle="{StaticResource MenuOgesi}" Background="Transparent" BorderThickness="0" Padding="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Sayfalar">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal">
+                <v:Ikon Sekil="{Binding Icon, Converter={StaticResource Kaynak}}" Boyut="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
 
+    <!-- ── İçerik ── -->
     <Grid Grid.Column="1">
       <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
         <RowDefinition/>
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <ScrollViewer x:Name="Kaydirici" VerticalScrollBarVisibility="Auto" Focusable="False">
-        <DockPanel Margin="{StaticResource SayfaBosluk}">
-        <StackPanel DockPanel.Dock="Top" Visibility="{Binding HasTitle, Converter={StaticResource BossaGizle}}" Margin="0,0,0,24">
-          <TextBlock Text="{Binding Section.Name}" Style="{StaticResource SayfaBasligi}"/>
-          <ListBox ItemsSource="{Binding Tabs}" SelectedItem="{Binding Page, Mode=TwoWay}" ItemContainerStyle="{StaticResource Sekme}"
-                   Background="Transparent" BorderThickness="0" Padding="0" Margin="0,8,0,0" HorizontalAlignment="Left"
-                   Visibility="{Binding Tabs, Converter={StaticResource BossaGizle}}" AutomationProperties.Name="Sekmeler">
-            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
-          </ListBox>
-        </StackPanel>
-        <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="800"/></Grid.ColumnDefinitions>
+      <!-- Başlık ve sekmeler -->
+      <StackPanel Margin="32,26,32,0">
+        <DockPanel>
+          <!-- Sistem durumu: yalnızca Genel Bakış'ta -->
+          <Border DockPanel.Dock="Right" Style="{StaticResource Kart}" Padding="14,8" VerticalAlignment="Center"
+                  Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Genel Bakış'}">
+            <StackPanel Orientation="Horizontal">
+              <v:Ikon Boyut="20" VerticalAlignment="Center" Margin="0,0,10,0">
+                <v:Ikon.Style>
+                  <Style TargetType="v:Ikon">
+                    <Setter Property="Sekil" Value="{StaticResource i.shield-check}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Buz}"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding HealthWarning}" Value="True">
+                        <Setter Property="Sekil" Value="{StaticResource i.triangle-alert}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource Kor}"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </v:Ikon.Style>
+              </v:Ikon>
+              <StackPanel>
+                <TextBlock Text="{Binding HealthTitle}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}">
+                  <Run Text="{Binding PowerText, Mode=OneWay}"/><Run Text=", "/><Run Text="{Binding ProfileText, Mode=OneWay}"/>
+                </TextBlock>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <StackPanel>
+            <TextBlock Text="{Binding Section.Name}" Style="{StaticResource SayfaBasligi}"/>
+            <TextBlock Text="{Binding Section.Subtitle}" Style="{StaticResource Aciklama}" Margin="0,2,0,0"/>
+          </StackPanel>
+        </DockPanel>
+        <ListBox ItemsSource="{Binding Tabs}" SelectedItem="{Binding Page, Mode=TwoWay}" ItemContainerStyle="{StaticResource Sekme}"
+                 Background="Transparent" BorderThickness="0" Padding="0" Margin="0,18,0,0" HorizontalAlignment="Left"
+                 Visibility="{Binding Tabs, Converter={StaticResource BossaGizle}}" AutomationProperties.Name="Sekmeler">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        </ListBox>
+        <Border Height="1" Background="{DynamicResource Cizgi}" Visibility="{Binding Tabs, Converter={StaticResource BossaGizle}}"/>
+      </StackPanel>
 
-          <v:AnaSayfa Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Ana}"/>
-          <v:SistemSayfasi DataContext="{Binding Pc}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Sistem}"/>
+      <ScrollViewer x:Name="Kaydirici" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <Grid Margin="32,22,32,28" MaxWidth="1180" HorizontalAlignment="Stretch">
+          <v:GenelBakis Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Genel Bakış'}"/>
+          <v:ProfillerSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Profiller}"/>
+          <v:AyarlarSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Windows ayarları'}"/>
           <v:GpuSayfasi DataContext="{Binding Gpu3D}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter='Ekran kartı'}"/>
-          <v:GecmisSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Isı geçmişi'}"/>
-          <v:AyarlarSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Oyun ve Windows'}"/>
           <v:AcilisSayfasi DataContext="{Binding Startup}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Açılış}"/>
           <v:ProgramlarSayfasi DataContext="{Binding Programs}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Programlar}"/>
+          <v:SogutmaSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Soğutma}"/>
+          <v:CanliSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Canlı}"/>
+          <v:GecmisSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Son 24 saat'}"/>
+          <v:OlcumSayfasi DataContext="{Binding Bench}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Testler}"/>
+          <v:SistemSayfasi DataContext="{Binding Pc}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter='Sistem kontrolü'}"/>
+          <v:GenelAyarlar Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Genel}"/>
           <v:AraclarSayfasi DataContext="{Binding Tools}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Araçlar}"/>
-          <v:OlcumSayfasi DataContext="{Binding Bench}" Visibility="{Binding DataContext.Page, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Sayfa}, ConverterParameter=Ölçüm}"/>
-          <v:TercihlerSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Tercihler}"/>
-
-          <!-- FAN -->
-          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Fan}">
-            <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,20"
-                       Text="Sessiz modda işlemci, fiş çekilmiş gibi sınırlanır: turbo kapanır, hız en çok %80 olur. Fanlara komut verilmez; bilgisayar soğuyunca kendisi yavaşlatır ya da durdurur. İşlemci 90°, ekran kartı 80° olursa sınır hemen kalkar; ısı 10° düşüp 30 saniye öyle kalınca yeniden sessize geçer."/>
-            <v:IsiSeridi Etiket="İşlemci" Deger="{Binding Cpu}" Sinir="{Binding CpuLimit}" Margin="0,0,0,8"/>
-            <v:IsiSeridi Etiket="Ekran kartı" Deger="{Binding Gpu}" Sinir="{Binding GpuLimit}"/>
-            <Border Style="{StaticResource Ayirici}"/>
-            <TextBlock Text="Bu bilgisayarda kullanılan yol" FontWeight="SemiBold"/>
-            <TextBlock Text="{Binding FanBackend}" Style="{StaticResource Aciklama}"/>
-            <TextBlock Text="{Binding FanSpeed, StringFormat=Fan hızı: {0}}" Style="{StaticResource Aciklama}"/>
-            <TextBlock Style="{StaticResource Aciklama}" Margin="0,12,0,0"
-                       Text="Discrete moddayken ekran kartı hep açık olduğundan fanlar durmayabilir; Hybrid mod daha sessizdir. Bilgisayar sıcaksa, ısı okunamıyorsa ya da fan hızı 0 görünüyorsa sessiz mod açılmaz."/>
-            <Border Style="{StaticResource Ayirici}"/>
-            <DockPanel IsEnabled="{Binding CanCool}">
-              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
-                        IsChecked="{Binding EarlyFan, Mode=TwoWay}" AutomationProperties.Name="Erken fan"/>
-              <StackPanel Margin="0,0,24,0">
-                <TextBlock Text="Erken fan" Style="{StaticResource SatirBasligi}"/>
-                <TextBlock Text="{Binding EarlyFanText}" Style="{StaticResource Aciklama}"/>
-              </StackPanel>
-            </DockPanel>
-            <Border Style="{StaticResource Ayirici}"/>
-            <TextBlock Text="Prizde ısıyı düşüren güç ayarları" Style="{StaticResource SatirBasligi}" Margin="0,0,0,4"/>
-            <ItemsControl ItemsSource="{Binding Quiet}" Style="{StaticResource Liste}" IsEnabled="{Binding Idle}"/>
-          </StackPanel>
+          <v:HakkindaSayfasi Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Hakkında}"/>
 
           <!-- GELİŞTİRİCİ -->
-          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Geliştirici}">
-            <ItemsControl ItemsSource="{Binding Dev}" Style="{StaticResource Liste}" IsEnabled="{Binding Idle}"/>
-            <WrapPanel Margin="0,24,0,0">
+          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter=Geliştirici}" MaxWidth="820" HorizontalAlignment="Left">
+            <Border Style="{StaticResource Kart}" Padding="20,4,20,4">
+              <ItemsControl ItemsSource="{Binding Dev}" Style="{StaticResource Liste}" IsEnabled="{Binding Idle}"/>
+            </Border>
+            <WrapPanel Margin="0,20,0,0">
               <Button Content="Açık portları göster" Command="{Binding PortsCommand}" Style="{StaticResource DuzDugme}" Margin="0,0,12,0"/>
               <Button Content="Araç sürümlerini kontrol et" Command="{Binding ToolchainCommand}" Style="{StaticResource DuzDugme}"/>
             </WrapPanel>
@@ -104,30 +121,67 @@
           </StackPanel>
 
           <!-- YAPAY ZEKÂ -->
-          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Yapay zekâ'}">
-            <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,20"
+          <StackPanel Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Yapay zekâ'}" MaxWidth="820" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,16"
                        Text="Bilgisayarın kısa bir özeti çıkarılır. Göndermeden önce aşağıda okuyup düzenleyebilirsin. Ad, kullanıcı adı ve seri numarası rapora girmez. Kendi Anthropic hesabınla çalışır."/>
             <Button Content="Özeti hazırla" Command="{Binding BuildReportCommand}" Style="{StaticResource DuzDugme}" HorizontalAlignment="Left"/>
             <TextBox Text="{Binding AiReport, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
                      MinHeight="140" Margin="0,16,0,12" FontFamily="Cascadia Mono, Consolas"
-                     Visibility="{Binding AiReport, Converter={StaticResource BossaGizle}}"
-                     AutomationProperties.Name="Gönderilecek özet"/>
+                     Visibility="{Binding AiReport, Converter={StaticResource BossaGizle}}" AutomationProperties.Name="Gönderilecek özet"/>
             <Button Content="Özeti gönder ve öneri al" Command="{Binding AnalyzeCommand}" Style="{StaticResource AnaDugme}" HorizontalAlignment="Left"
                     Visibility="{Binding AiReport, Converter={StaticResource BossaGizle}}"/>
             <TextBlock Text="{Binding AiResult}" Margin="0,20,0,0"/>
           </StackPanel>
         </Grid>
-        </DockPanel>
       </ScrollViewer>
 
+      <!-- Bildirimler -->
+      <ItemsControl Grid.Row="1" ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,20"
+                    Focusable="False" IsHitTestVisible="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border x:Name="Kutu" Background="{DynamicResource Yuzey}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="1" CornerRadius="10"
+                    Padding="14,10" Margin="0,8,0,0" MaxWidth="420" Opacity="0">
+              <Border.RenderTransform><TranslateTransform x:Name="Kay" Y="8"/></Border.RenderTransform>
+              <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35" Color="Black"/></Border.Effect>
+              <DockPanel>
+                <v:Ikon x:Name="Simge" Sekil="{StaticResource i.info}" Boyut="18" Foreground="{DynamicResource Buz}" Margin="0,1,10,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding Text}" AutomationProperties.LiveSetting="Polite"/>
+              </DockPanel>
+            </Border>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding Warning}" Value="True">
+                <Setter TargetName="Kutu" Property="BorderBrush" Value="{DynamicResource Kor}"/>
+                <Setter TargetName="Simge" Property="Sekil" Value="{StaticResource i.triangle-alert}"/>
+                <Setter TargetName="Simge" Property="Foreground" Value="{DynamicResource Kor}"/>
+              </DataTrigger>
+              <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Kutu" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Orta}"/>
+                    <DoubleAnimation Storyboard.TargetName="Kay" Storyboard.TargetProperty="Y" To="0" Duration="{StaticResource Orta}">
+                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </BeginStoryboard>
+              </EventTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
       <!-- Alt şerit: her sayfada geri alma -->
-      <Border Grid.Row="1" BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,1,0,0" Background="{DynamicResource Panel}">
-        <DockPanel Margin="40,12">
-          <Button DockPanel.Dock="Right" Content="Tümünü geri al" Command="{Binding UndoAllCommand}" Style="{StaticResource DuzDugme}" Margin="24,0,0,0"/>
+      <Border Grid.Row="2" BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,1,0,0">
+        <DockPanel Margin="32,10,32,12">
+          <Button DockPanel.Dock="Right" Command="{Binding UndoAllCommand}" Style="{StaticResource DuzDugme}" Margin="24,0,0,0" AutomationProperties.Name="Tümünü geri al">
+            <StackPanel Orientation="Horizontal">
+              <v:Ikon Sekil="{StaticResource i.rotate-ccw}" Boyut="15" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <TextBlock Text="Tümünü geri al" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
           <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" FontSize="{StaticResource FsKucuk}" MaxHeight="34" TextTrimming="CharacterEllipsis"
-                       AutomationProperties.LiveSetting="Polite"/>
-            <TextBlock Text="{Binding BackupInfo}" FontSize="{StaticResource FsKucuk}" Foreground="{DynamicResource Sis}"/>
+            <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" FontSize="{StaticResource FsKucuk}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding BackupInfo}" FontSize="{StaticResource FsKucuk}" Foreground="{DynamicResource Sis}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
           </StackPanel>
         </DockPanel>
       </Border>

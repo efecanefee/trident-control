@@ -1,0 +1,48 @@
+<UserControl x:Class="TridentControl.App.Views.HakkindaSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:TridentControl.App.Views">
+  <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+    <Border Style="{StaticResource Kart}">
+      <DockPanel>
+        <Image DockPanel.Dock="Left" Source="/Assets/trident.png" Width="56" Height="56" Margin="0,0,18,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="TridentControl" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Version}" Foreground="{DynamicResource Sis}"/>
+          <TextBlock Text="Açık kaynak, MIT lisansı. © 2026 Efecan Efe" Foreground="{DynamicResource Sis}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <TextBlock Text="Gizlilik" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}">
+      <TextBlock Style="{StaticResource Aciklama}" MaxWidth="9999"
+                 Text="TridentControl hiçbir veri toplamaz ve kendiliğinden internete bilgi göndermez. Ölçümler ve yedekler yalnızca bu bilgisayarda, ProgramData\TridentControl klasöründe durur. Yapay zekâ tanısı yalnızca sen özeti okuyup gönderince çalışır."/>
+    </Border>
+
+    <TextBlock Text="Lisanslar" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}">
+      <StackPanel>
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="ISC" Foreground="{DynamicResource Sis}"/>
+          <TextBlock Text="Lucide ikonları, © Lucide Icons and Contributors"/>
+        </DockPanel>
+        <Border Height="1" Background="{DynamicResource Cizgi}" Margin="0,12"/>
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="MIT" Foreground="{DynamicResource Sis}"/>
+          <TextBlock Text=".NET ve WPF, © .NET Foundation"/>
+        </DockPanel>
+        <Border Height="1" Background="{DynamicResource Cizgi}" Margin="0,12"/>
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="MIT" Foreground="{DynamicResource Sis}"/>
+          <TextBlock Text="Anthropic C# SDK"/>
+        </DockPanel>
+        <Border Height="1" Background="{DynamicResource Cizgi}" Margin="0,12"/>
+        <TextBlock Style="{StaticResource Aciklama}" MaxWidth="9999"
+                   Text="HP fan komutları, Linux çekirdeğindeki hp-wmi sürücüsünün herkese açık belgelerine bakılarak sıfırdan yazıldı; o sürücüden kod alınmadı."/>
+      </StackPanel>
+    </Border>
+
+    <Button Content="Kaynak kodu GitHub'da aç" Command="{Binding OpenRepoCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,20,0,0"/>
+  </StackPanel>
+</UserControl>

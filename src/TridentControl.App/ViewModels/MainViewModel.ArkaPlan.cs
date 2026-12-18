@@ -55,7 +55,7 @@ public sealed partial class MainViewModel
                 return new HeatPoint(now, r.CpuC, r.GpuC, rpm);
             });
             _history.Add(p);
-            if (Page == "Isı geçmişi") LoadHistory();
+            if (Page == "Son 24 saat") LoadHistory();
 
             var power = Forms.SystemInformation.PowerStatus;
             int? percent = power.BatteryChargeStatus.HasFlag(Forms.BatteryChargeStatus.NoSystemBattery) || power.BatteryLifePercent > 1 ? null : (int)Math.Round(power.BatteryLifePercent * 100);
@@ -107,9 +107,7 @@ public sealed partial class MainViewModel
         get => Settings.EarlyFan && CanCool;
         set
         {
-            Settings.EarlyFan = value;
-            Settings.Save();
-            _ = SyncEarlyFanAsync();
+            _ = SetCoolingAsync(value ? "early" : "auto");
             if (!value) EarlyFanText = "Kapalı. Fanlar bilgisayarın kendi ayarında.";
             Raise();
         }
@@ -118,18 +116,20 @@ public sealed partial class MainViewModel
     /// <summary>Sessiz mod ya da Serinlet çalışırken bekler; ikisi de bitince kaldığı yerden sürer.</summary>
     private async Task SyncEarlyFanAsync()
     {
-        var want = Settings.EarlyFan && !QuietOn && !IsCooling;
+        var want = Settings.EarlyFan && !QuietOn && !IsCooling && !_manual.Running;
         if (want) _early.Start(); else await _early.StopAsync();
     }
 
     // --- ısı geçmişi ---
-    private const int HistorySlots = 288; // 5 dakikalık dilimler
+    private const int HistorySlots = 144; // 10 dakikalık dilimler // 5 dakikalık dilimler
     private IReadOnlyList<double?> _cpuHistory = [], _gpuHistory = [], _rpmHistory = [];
     private string _historyText = "";
     public int HistoryCapacity => HistorySlots;
     public IReadOnlyList<double?> CpuHistory { get => _cpuHistory; private set => Set(ref _cpuHistory, value); }
     public IReadOnlyList<double?> GpuHistory { get => _gpuHistory; private set => Set(ref _gpuHistory, value); }
     public IReadOnlyList<double?> RpmHistory { get => _rpmHistory; private set { Set(ref _rpmHistory, value); Raise(nameof(HasRpmHistory)); } }
+    public IReadOnlyList<Views.GrafikSeri> HistoryTemps => [new("İşlemci", CpuHistory, "Seri1"), new("Ekran kartı", GpuHistory, "Seri2")];
+    public IReadOnlyList<Views.GrafikSeri> HistoryRpm => [new("Fan", RpmHistory, "Seri1")];
     public bool HasRpmHistory => _rpmHistory.Any(v => v is not null);
     public string HistoryText { get => _historyText; private set => Set(ref _historyText, value); }
 
@@ -140,6 +140,7 @@ public sealed partial class MainViewModel
         CpuHistory = HeatHistory.Buckets(points, p => p.CpuC, now, HistorySlots);
         GpuHistory = HeatHistory.Buckets(points, p => p.GpuC, now, HistorySlots);
         RpmHistory = HeatHistory.Buckets(points, p => p.Rpm, now, HistorySlots);
+        Raise(nameof(HistoryTemps)); Raise(nameof(HistoryRpm));
         var hot = points.Where(p => p.CpuC is not null || p.GpuC is not null).OrderByDescending(p => Math.Max(p.CpuC ?? 0, p.GpuC ?? 0)).FirstOrDefault();
         HistoryText = hot == default ? "Henüz kayıt yok. Uygulama açık ya da tepsideyken dakikada bir ölçülür."
             : $"En sıcak an {hot.At.ToLocalTime():d MMMM HH:mm}: {Math.Max(hot.CpuC ?? 0, hot.GpuC ?? 0):0}°. Uygulama kapalıyken ölçülmez, o aralar boş kalır.";
@@ -173,7 +174,7 @@ public sealed partial class MainViewModel
                 new("Oyun ve Tasarruf modları, ayarlar, temizlik, ölçüm", true, "Her Windows 10/11'de çalışır"),
                 new("Oyunu tanıma, ısı geçmişi, hatırlatmalar", true, "Her Windows 10/11'de çalışır"),
                 new("İşlemci sıcaklığı", Cpu is not null, Cpu is not null ? "Okunuyor" : "Bu bilgisayar sıcaklığı Windows'a bildirmiyor"),
-                new("Ekran kartı grafikleri", Gpu is not null || Gpu3D.IsNvidia, Gpu is not null || Gpu3D.IsNvidia ? "NVIDIA kart bulundu" : "Yalnızca NVIDIA kartlarda"),
+                new("Ekran kartı grafikleri", Gpu is not null || GpuName != "Ekran kartı", Gpu is not null || GpuName != "Ekran kartı" ? "NVIDIA kart bulundu" : "Yalnızca NVIDIA kartlarda"),
                 new("Sessiz mod", true, "İşlemciyi sınırlayarak"),
                 new("Serinlet ve erken fan", full, full ? "HP fan denetimiyle" : why),
             ];

@@ -5,8 +5,9 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <!-- İlk sıra hep palet: Tema.cs burayı değiştirir -->
-        <ResourceDictionary Source="Themes/Acik.xaml"/>
+        <ResourceDictionary Source="Themes/Koyu.xaml"/>
         <ResourceDictionary Source="Themes/Tokens.xaml"/>
+        <ResourceDictionary Source="Themes/Ikonlar.xaml"/>
         <ResourceDictionary Source="Themes/Controls.xaml"/>
         <ResourceDictionary Source="Themes/Sablonlar.xaml"/>
       </ResourceDictionary.MergedDictionaries>

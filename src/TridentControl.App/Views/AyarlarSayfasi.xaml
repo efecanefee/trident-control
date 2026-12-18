@@ -1,38 +1,9 @@
 <UserControl x:Class="TridentControl.App.Views.AyarlarSayfasi"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <StackPanel IsEnabled="{Binding Idle}">
-    <TextBlock Text="Oyun modu nasıl davransın?" Style="{StaticResource SatirBasligi}"/>
-    <DockPanel Margin="0,12">
-      <Button DockPanel.Dock="Right" Content="Değiştir" Command="{Binding ChooseAppsCommand}" Style="{StaticResource DuzDugme}" VerticalAlignment="Center" AutomationProperties.Name="Kapanacak programları değiştir"/>
-      <StackPanel Margin="0,0,24,0">
-        <TextBlock Text="Kapanacak programlar" FontWeight="SemiBold"/>
-        <TextBlock Text="{Binding AppsToCloseText}" Style="{StaticResource Aciklama}"/>
-      </StackPanel>
-    </DockPanel>
-    <Border Height="1" Background="{DynamicResource Cizgi}"/>
-    <DockPanel Margin="0,12">
-      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
-                IsChecked="{Binding KeepWorkTools, Mode=TwoWay}" AutomationProperties.Name="İş araçları açık kalsın"/>
-      <StackPanel Margin="0,0,24,0">
-        <TextBlock Text="İş araçları açık kalsın" FontWeight="SemiBold"/>
-        <TextBlock Text="Yazıcı, dosya araması ve ağ paylaşımı oyun modunda da çalışır." Style="{StaticResource Aciklama}"/>
-      </StackPanel>
-    </DockPanel>
-
-    <Border Height="1" Background="{DynamicResource Cizgi}"/>
-    <DockPanel Margin="0,12">
-      <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" VerticalAlignment="Center"
-                IsChecked="{Binding AutoGame, Mode=TwoWay}" AutomationProperties.Name="Oyunu tanı, modu kendin aç"/>
-      <StackPanel Margin="0,0,24,0">
-        <TextBlock Text="Oyunu tanı, modu kendin aç" FontWeight="SemiBold"/>
-        <TextBlock Text="Oyun başlayınca Oyun modu açılır, oyun bitince kapanır. Uygulama açık ya da tepside olmalı. Steam, Epic gibi mağaza uygulamaları oyun sürerken kapatılmaz." Style="{StaticResource Aciklama}"/>
-      </StackPanel>
-    </DockPanel>
-
-    <TextBlock Text="Tek tek ayarlar" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+  <StackPanel IsEnabled="{Binding Idle}" MaxWidth="880" HorizontalAlignment="Left">
     <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,12"
-               Text="Modlar yetiyorsa buraya bakmana gerek yok. Her ayarın eski hali saklanır, anahtarı kapatınca geri döner."/>
+               Text="Profiller yetiyorsa buraya bakmana gerek yok. Her ayarın eski hali saklanır, anahtarı kapatınca geri döner."/>
     <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
       <ItemsControl.ItemTemplate>
         <DataTemplate>

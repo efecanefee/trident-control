@@ -1,0 +1,49 @@
+<UserControl x:Class="TridentControl.App.Views.GenelAyarlar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:TridentControl.App.Views">
+  <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+    <TextBlock Text="Görünüm" Style="{StaticResource SatirBasligi}" Margin="0,0,0,10"/>
+    <Border Style="{StaticResource Kart}">
+      <WrapPanel>
+        <RadioButton Content="Koyu" GroupName="Tema" IsChecked="{Binding ThemeDark}" Style="{StaticResource Secenek}"/>
+        <RadioButton Content="Açık" GroupName="Tema" IsChecked="{Binding ThemeLight}" Style="{StaticResource Secenek}"/>
+        <RadioButton Content="Windows'u izle" GroupName="Tema" IsChecked="{Binding ThemeSystem}" Style="{StaticResource Secenek}"/>
+      </WrapPanel>
+    </Border>
+
+    <TextBlock Text="Başlangıç" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}" Padding="20,4,20,4">
+      <StackPanel>
+        <v:AnahtarSatiri Baslik="Windows ile başlat" Acik="{Binding AutoStartOn}"
+                         Aciklama="Oturum açınca TridentControl kendiliğinden başlar; her seferinde yönetici izni sorulmaz."/>
+        <v:AnahtarSatiri Baslik="Tepside başlat" Acik="{Binding StartHidden}"
+                         Aciklama="Windows ile başlayınca pencere açılmaz, saatin yanındaki simgede bekler."/>
+        <v:AnahtarSatiri Baslik="Kapatınca tepside çalışsın" Cizgi="False" Acik="{Binding CloseToTray}"
+                         Aciklama="Pencereyi kapatınca uygulama simgede kalır, profiller sürer. Tamamen kapatmak için simgeye sağ tıklayıp Çık'ı seç."/>
+      </StackPanel>
+    </Border>
+
+    <TextBlock Text="Bildirimler ve kısayol" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}" Padding="20,4,20,4">
+      <StackPanel>
+        <v:AnahtarSatiri Baslik="Kısayol tuşu" Acik="{Binding Hotkey}" Aciklama="Ctrl + Alt + Q, oyun içindeyken de sessiz profili açıp kapatır."/>
+        <v:AnahtarSatiri Baslik="Prize takınca sessiz profili öner" Acik="{Binding SuggestQuietOnAc}" Aciklama="Bildirime tıklarsan açılır. Prizden çekince kendiliğinden kapanır."/>
+        <v:AnahtarSatiri Baslik="Pildeyken Hybrid modu hatırlat" Acik="{Binding RemindHybrid}" Aciklama="Harici ekran kartı sürekli açıksa bildirim gelir."/>
+        <v:AnahtarSatiri Baslik="Pil %80 dolunca hatırlat" Cizgi="False" Acik="{Binding RemindBattery}" Aciklama="Şarjı uygulama durdurmaz, prizden çekmen için bildirim gönderir."/>
+      </StackPanel>
+    </Border>
+
+    <TextBlock Text="Profil dosyası" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}">
+      <StackPanel>
+        <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,12"
+                   Text="Açık ayarlarının listesini dosyaya kaydet, başka bilgisayarda ya da format sonrası geri yükle. Uygulamadan önce hangi ayarların açılacağı sorulur."/>
+        <WrapPanel>
+          <Button Content="Profili kaydet" Command="{Binding ExportCommand}" Style="{StaticResource DuzDugme}" Margin="0,0,12,0"/>
+          <Button Content="Profil yükle" Command="{Binding ImportCommand}" Style="{StaticResource DuzDugme}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
