@@ -75,6 +75,7 @@ public sealed partial class MainViewModel
     /// <param name="automatic">Oyun tanınınca açıldı: soru sorulmaz, mağaza uygulamaları kapatılmaz, yeniden başlatma isteyen ayarlar atlanır.</param>
     public async Task ToggleModeAsync(string mode, bool automatic = false)
     {
+        if (Blocked()) return;
         if (ModeBusy) return;
         ModeBusy = true;
         try
@@ -233,6 +234,7 @@ public sealed partial class MainViewModel
     /// <summary>Düğmeye ikinci basış süreyi beklemeden fanları otomatiğe bırakır.</summary>
     public async Task ToggleCoolAsync()
     {
+        if (Blocked()) return;
         if (IsCooling) { await StopCoolingAsync(); return; }
         if (!CanCool)
         {

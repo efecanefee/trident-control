@@ -5,6 +5,7 @@
     <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,16"
                Text="Seçtiklerin winget ile, üreticinin kendi paketinden kurulur. Kurarak o programların lisans koşullarını kabul etmiş olursun. Stres testlerini çalıştırırken sıcaklığı izle."/>
     <Button Content="Seçilenleri kur" Command="{Binding InstallCommand}" Style="{StaticResource AnaDugme}" HorizontalAlignment="Left"/>
+    <Border Style="{StaticResource Kart}" Margin="0,16,0,0" Padding="20,0,20,16">
     <ItemsControl ItemsSource="{Binding View}" Focusable="False">
       <ItemsControl.GroupStyle>
         <GroupStyle>
@@ -26,5 +27,6 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    </Border>
   </StackPanel>
 </UserControl>

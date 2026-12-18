@@ -35,6 +35,10 @@ public sealed record Toast(string Text, bool Warning);
 /// </summary>
 public sealed partial class MainViewModel
 {
+    /// <summary>Geliştirme önizlemesi: ekran açılır ama sisteme hiçbir değişiklik yapılmaz.</summary>
+    public static bool Preview { get; } = Environment.GetEnvironmentVariable("TRIDENTCONTROL_ONIZLEME") == "1";
+    private bool Blocked() { if (Preview) ShowToast("Önizleme kopyası: değişiklik yapılmaz.", true); return Preview; }
+
     // kanallar
     private const int CpuT = 0, GpuT = 1, CpuLoad = 2, GpuLoad = 3, Ram = 4, Rpm = 5, CpuMhz = 6, GpuMhz = 7;
     /// <summary>Ölçüm 2 sn'de bir; dilim 3 sn'den kısa olursa grafikte boşluk kalır.</summary>
@@ -294,6 +298,7 @@ public sealed partial class MainViewModel
     /// <summary>Fan yöntemleri birbirini ezmesin: yenisi açılmadan öncekiler kapanır.</summary>
     public async Task SetCoolingAsync(string mode)
     {
+        if (Blocked()) return;
         if (mode == CoolingMode) { RaiseCooling(); return; }
         if (mode != "boost" && IsCooling) await StopCoolingAsync();
         if (mode != "manual" && _manual.Running) await _manual.StopAsync();

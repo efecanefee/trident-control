@@ -23,6 +23,10 @@ public sealed partial class PowerPlanService(BackupStore backup)
         return ParseAcIndex(output);
     }
 
+    /// <summary>TridentControl'ın bu ayar için sakladığı ilk değer; hiç değiştirmediyse null.</summary>
+    public int? OriginalAc(string subgroup, string setting) =>
+        backup.Get($"pwr:{subgroup}/{setting}")?.Value is { } v && int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : null;
+
     public void SetAcValue(string subgroup, string setting, int value)
     {
         var current = GetAcValue(subgroup, setting);

@@ -23,8 +23,10 @@
     </Style>
   </UserControl.Resources>
   <StackPanel>
-    <TextBlock Text="Sonuçlar altta, durum satırında yazar. Temizlik geri alınamaz." Style="{StaticResource Aciklama}" Margin="0,0,0,4"/>
+    <TextBlock Text="Sonuçlar altta, durum satırında yazar. Temizlik geri alınamaz." Style="{StaticResource Aciklama}" Margin="0,0,0,16"/>
 
+    <Border Style="{StaticResource Kart}" Padding="20,0,20,0">
+    <StackPanel>
     <HeaderedContentControl Header="Geçici dosyalar" Tag="Programların bıraktığı, bir günden eski geçici dosyalar silinir." Style="{StaticResource AracSatiri}">
       <Button Content="Temizle" Command="{Binding TempCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="Geçici dosyaları temizle"/>
     </HeaderedContentControl>
@@ -43,8 +45,12 @@
     <HeaderedContentControl Header="OneDrive" Tag="Kullanmıyorsan kaldır. Dosyaların silinmez." Style="{StaticResource AracSatiri}">
       <Button Content="Kaldır" Command="{Binding OneDriveCommand}" Style="{StaticResource DuzDugme}" AutomationProperties.Name="OneDrive'ı kaldır"/>
     </HeaderedContentControl>
+    </StackPanel>
+    </Border>
 
-    <TextBlock Text="Sürücüler" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+    <TextBlock Text="Sürücüler" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}">
+    <StackPanel>
     <TextBlock Text="{Binding DriverSummary}" Style="{StaticResource Aciklama}"/>
     <ItemsControl ItemsSource="{Binding Problems}" Focusable="False">
       <ItemsControl.ItemTemplate>
@@ -62,5 +68,7 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    </StackPanel>
+    </Border>
   </StackPanel>
 </UserControl>

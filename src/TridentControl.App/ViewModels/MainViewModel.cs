@@ -170,6 +170,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public async Task SetQuietAsync(bool on)
     {
+        if (Blocked()) return;
         // Fan komutları birbirini ezmesin: önce serinletme ve erken fan durur.
         if (on) { await StopCoolingAsync(); await _early.StopAsync(); await _manual.StopAsync(); }
         await _gate.WaitAsync();
@@ -221,6 +222,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// <summary>Servis durdurmak saniyeler sürebildiği için arka planda, ama her zaman tek sırada çalışır.</summary>
     private async Task<(int Changed, List<string> Failed)> ApplyMany(IReadOnlyList<TweakItem> items, bool on, string? doneMessage, bool restorePoint = true)
     {
+        if (Blocked()) return (0, []);
         var (changed, untouched, failed) = (0, 0, new List<string>());
         await _gate.WaitAsync();
         Busy = true;
@@ -270,6 +272,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private async Task UndoAll()
     {
+        if (Blocked()) return;
         if (QuietOn) await SetQuietAsync(false);
         await StopCoolingAsync();
         SaveMode("", []);

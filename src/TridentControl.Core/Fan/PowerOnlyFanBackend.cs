@@ -18,8 +18,9 @@ public sealed class PowerOnlyFanBackend(PowerPlanService power) : IFanBackend
 
     public void SetQuiet(int cpuHundredsRpm, int gpuHundredsRpm)
     {
-        _boost ??= power.GetAcValue(PowerPlanService.SubProcessor, PowerPlanService.BoostMode);
-        _max ??= power.GetAcValue(PowerPlanService.SubProcessor, PowerPlanService.MaxState);
+        // Yedekteki ilk değer önceliklidir: başka bir kopya sınırı zaten uyguladıysa onu "eski değer" sanmayalım.
+        _boost ??= power.OriginalAc(PowerPlanService.SubProcessor, PowerPlanService.BoostMode) ?? power.GetAcValue(PowerPlanService.SubProcessor, PowerPlanService.BoostMode);
+        _max ??= power.OriginalAc(PowerPlanService.SubProcessor, PowerPlanService.MaxState) ?? power.GetAcValue(PowerPlanService.SubProcessor, PowerPlanService.MaxState);
         power.SetAcValue(PowerPlanService.SubProcessor, PowerPlanService.BoostMode, 0);
         if (_max is null || _max > MaxStatePercent) power.SetAcValue(PowerPlanService.SubProcessor, PowerPlanService.MaxState, MaxStatePercent);
     }

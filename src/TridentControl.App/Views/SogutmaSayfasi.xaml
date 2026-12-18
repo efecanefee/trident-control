@@ -17,22 +17,37 @@
     <!-- Anlık değerler -->
     <UniformGrid Columns="{Binding TileColumns}" Margin="0,0,-12,-12">
       <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
-        <StackPanel>
-          <TextBlock Text="İşlemci" Style="{StaticResource KartBasligi}"/>
-          <TextBlock Text="{Binding Cpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}" Margin="0,8,0,0"/>
-          <TextBlock Text="{Binding CpuStatus}" Style="{StaticResource Alt}"/>
-        </StackPanel>
+        <DockPanel>
+          <Grid Width="60" Height="60" Margin="0,0,16,0">
+            <v:Halka Deger="{Binding Cpu}" Renk="{DynamicResource Buz}" Iz="{DynamicResource Yuzey}" Kalinlik="5" Effect="{DynamicResource Isilti}"/>
+            <v:Ikon Sekil="{StaticResource i.cpu}" Boyut="22" Foreground="{DynamicResource AcikMavi}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="İşlemci" Style="{StaticResource KartBasligi}"/>
+            <TextBlock Text="{Binding Cpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°C'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}"/>
+            <TextBlock Text="{Binding CpuStatus}" Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
+        <DockPanel>
+          <Grid Width="60" Height="60" Margin="0,0,16,0">
+            <v:Halka Deger="{Binding Gpu}" Renk="{DynamicResource Buz}" Iz="{DynamicResource Yuzey}" Kalinlik="5" Effect="{DynamicResource Isilti}"/>
+            <v:Ikon Sekil="{StaticResource i.monitor}" Boyut="22" Foreground="{DynamicResource AcikMavi}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Ekran kartı" Style="{StaticResource KartBasligi}"/>
+            <TextBlock Text="{Binding Gpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°C'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}"/>
+            <TextBlock Text="{Binding GpuStatus}" Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </DockPanel>
       </Border>
       <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
         <StackPanel>
-          <TextBlock Text="Ekran kartı" Style="{StaticResource KartBasligi}"/>
-          <TextBlock Text="{Binding Gpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}" Margin="0,8,0,0"/>
-          <TextBlock Text="{Binding GpuStatus}" Style="{StaticResource Alt}"/>
-        </StackPanel>
-      </Border>
-      <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
-        <StackPanel>
-          <TextBlock Text="Fanlar" Style="{StaticResource KartBasligi}"/>
+          <StackPanel Orientation="Horizontal">
+            <v:Ikon Sekil="{StaticResource i.fan}" Boyut="18" Foreground="{DynamicResource AcikMavi}" Margin="0,0,8,0"/>
+            <TextBlock Text="Fanlar" Style="{StaticResource KartBasligi}" VerticalAlignment="Center"/>
+          </StackPanel>
           <TextBlock Text="{Binding CoolingText}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
           <TextBlock Text="{Binding FanText}" Style="{StaticResource Alt}"/>
         </StackPanel>
