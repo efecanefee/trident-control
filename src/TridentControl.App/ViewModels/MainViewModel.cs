@@ -26,7 +26,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly SemaphoreSlim _gate = new(1, 1); // ayar değişiklikleri sırayla
     private bool _restorePointTried;
 
-    private string _page = "Ana";
+    private string _page = "Genel Bakış";
     private double? _cpu, _gpu;
     private string _status = "Hazır.";
     private string _quietReason = "Kapalı. Fanlar bilgisayarın kendi ayarında.";

@@ -4,7 +4,7 @@
         xmlns:v="clr-namespace:TridentControl.App.Views"
         Title="TridentControl" Width="1200" Height="780" MinWidth="640" MinHeight="520"
         Icon="/Assets/trident.ico" WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource Kar}" Foreground="{DynamicResource Murekkep}" FontFamily="{StaticResource Govde}"
+        Background="{DynamicResource ZeminDerin}" Foreground="{DynamicResource Murekkep}" FontFamily="{StaticResource Govde}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Grid>
     <Grid.ColumnDefinitions>
@@ -15,10 +15,14 @@
     <!-- ── Sol menü ── -->
     <Border Background="{DynamicResource KenarMenu}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,0,1,0">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,8,24">
-          <Image Source="/Assets/trident.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <StackPanel DockPanel.Dock="Top" Margin="0,26,0,26" HorizontalAlignment="Center">
+          <Image Source="/Assets/trident.png" Width="52" Height="52" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center">
+            <Image.Style>
+              <Style TargetType="Image"><Style.Triggers><DataTrigger Binding="{Binding Compact}" Value="True"><Setter Property="Width" Value="34"/><Setter Property="Height" Value="34"/></DataTrigger></Style.Triggers></Style>
+            </Image.Style>
+          </Image>
           <TextBlock Text="TridentControl" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsAra}" FontWeight="SemiBold"
-                     Margin="10,0,0,0" VerticalAlignment="Center" Visibility="{Binding Compact, Converter={StaticResource DogruysaGizle}}"/>
+                     Margin="0,10,0,0" HorizontalAlignment="Center" Visibility="{Binding Compact, Converter={StaticResource DogruysaGizle}}"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom" Margin="22,12,16,20" Visibility="{Binding Compact, Converter={StaticResource DogruysaGizle}}">
           <TextBlock Text="{Binding DeviceName}" Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}" TextWrapping="NoWrap"
@@ -55,20 +59,14 @@
           <Border DockPanel.Dock="Right" Style="{StaticResource Kart}" Padding="14,8" VerticalAlignment="Center"
                   Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Genel Bakış'}">
             <StackPanel Orientation="Horizontal">
-              <v:Ikon Boyut="20" VerticalAlignment="Center" Margin="0,0,10,0">
-                <v:Ikon.Style>
-                  <Style TargetType="v:Ikon">
-                    <Setter Property="Sekil" Value="{StaticResource i.shield-check}"/>
-                    <Setter Property="Foreground" Value="{DynamicResource Buz}"/>
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding HealthWarning}" Value="True">
-                        <Setter Property="Sekil" Value="{StaticResource i.triangle-alert}"/>
-                        <Setter Property="Foreground" Value="{DynamicResource Kor}"/>
-                      </DataTrigger>
-                    </Style.Triggers>
+              <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,10,0">
+                <Ellipse.Style>
+                  <Style TargetType="Ellipse">
+                    <Setter Property="Fill" Value="{DynamicResource Iyi}"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding HealthWarning}" Value="True"><Setter Property="Fill" Value="{DynamicResource Kor}"/></DataTrigger></Style.Triggers>
                   </Style>
-                </v:Ikon.Style>
-              </v:Ikon>
+                </Ellipse.Style>
+              </Ellipse>
               <StackPanel>
                 <TextBlock Text="{Binding HealthTitle}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
                 <TextBlock Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}">

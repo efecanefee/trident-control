@@ -73,19 +73,9 @@ public sealed class SeriGrafik : FrameworkElement
         {
             var n = s.Degerler.Count;
             if (n < 2) continue;
-            var g = new StreamGeometry();
-            using (var c = g.Open())
-            {
-                var acik = false;
-                for (var i = 0; i < n; i++)
-                {
-                    if (s.Degerler[i] is not { } v) { acik = false; continue; }
-                    var p = new Point(w * i / (n - 1), Y(v));
-                    if (acik) c.LineTo(p, true, true); else c.BeginFigure(p, false, false);
-                    acik = true;
-                }
-            }
-            g.Freeze();
+            var noktalar = s.Degerler.Select((x, i) => x is { } v ? new Point(w * i / (n - 1), Y(v)) : (Point?)null).ToList();
+            Alan.Doldur(dc, noktalar, Ust + h, Firca(s.RenkAnahtari), seriler.Count > 1 ? 0.16 : 0.28);
+            var g = Alan.Cizgi(noktalar);
             dc.DrawGeometry(null, new Pen(Firca(s.RenkAnahtari), 2) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, g);
         }
 

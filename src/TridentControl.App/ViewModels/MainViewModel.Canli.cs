@@ -74,6 +74,8 @@ public sealed partial class MainViewModel
     public string CpuStatus => TempStatus(Cpu);
     public string GpuStatus => GpuAwake ? TempStatus(Gpu) : GpuState;
     public bool CpuHot => Cpu >= 85;
+    public bool CpuWarm => Cpu >= 75;
+    public bool GpuWarm => Gpu >= 75;
     public bool GpuHot => Gpu >= 85;
     private static string TempStatus(double? t) => t switch { null => "Okunamıyor", >= 90 => "Çok sıcak", >= 75 => "Sıcak", _ => "Normal" };
 
@@ -103,7 +105,10 @@ public sealed partial class MainViewModel
     public string OverviewKind { get => _overviewKind; set { if (value is not null && Set(ref _overviewKind, value)) { Raise(nameof(OverviewUnit)); RefreshCharts(); } } }
     public string OverviewUnit => OverviewKind == "Sıcaklık" ? "°" : "%";
 
-    public IReadOnlyList<GrafikSeri> Overview { get => _overview; private set => Set(ref _overview, value); }
+    public IReadOnlyList<GrafikSeri> Overview { get => _overview; private set { Set(ref _overview, value); Raise(nameof(OverviewCpuNow)); Raise(nameof(OverviewGpuNow)); } }
+    public string OverviewCpuNow => Now(OverviewKind == "Sıcaklık" ? Cpu : CpuLoadNow);
+    public string OverviewGpuNow => GpuAwake ? Now(OverviewKind == "Sıcaklık" ? Gpu : GpuLoadNow) : "uykuda";
+    private string Now(double? v) => v is { } d ? $"{d:0}{(OverviewKind == "Sıcaklık" ? "°C" : " %")}" : "—";
     public IReadOnlyList<double?> CpuSpark { get => _cpuSpark; private set => Set(ref _cpuSpark, value); }
     public IReadOnlyList<double?> GpuSpark { get => _gpuSpark; private set => Set(ref _gpuSpark, value); }
 
@@ -203,9 +208,9 @@ public sealed partial class MainViewModel
         _rpm = rpm;
         FanText = rpm.Count == 0 ? (Environment.IsPrivilegedProcess ? "Fan hızı bu bilgisayarda okunamıyor" : "Fan hızı yönetici izniyle okunur")
             : rpm.All(x => x == 0) ? "Fanlar duruyor" : string.Join(", ", rpm.Select((v, i) => $"{(i == 0 ? "işlemci" : "ekran kartı")} {v} rpm"));
-        Updated = $"{now:HH:mm:ss} itibarıyla";
+        Updated = $"{now:dd.MM.yyyy HH:mm:ss}";
         WatchHeat(r, rpm);
-        foreach (var n in new[] { nameof(CpuStatus), nameof(GpuStatus), nameof(CpuHot), nameof(GpuHot), nameof(HealthTitle), nameof(HealthWarning), nameof(PowerText), nameof(ProfileText), nameof(CoolingText) })
+        foreach (var n in new[] { nameof(CpuStatus), nameof(GpuStatus), nameof(CpuHot), nameof(GpuHot), nameof(CpuWarm), nameof(GpuWarm), nameof(HealthTitle), nameof(HealthWarning), nameof(PowerText), nameof(ProfileText), nameof(CoolingText) })
             Raise(n);
         if (Visible) RefreshCharts();
         if (Page == "Genel Bakış" && !ModeBusy) _ = UpdateChangesAsync();
@@ -252,7 +257,7 @@ public sealed partial class MainViewModel
         set
         {
             if (!Set(ref _manualLevel, value)) return;
-            Raise(nameof(ManualText));
+            Raise(nameof(ManualText)); Raise(nameof(ManualPercent));
             if (_manual.Running && value >= 0 && value < _manual.Levels.Count) _manual.Start(value);
         }
     }
@@ -276,9 +281,13 @@ public sealed partial class MainViewModel
     public bool CoolBoost { get => CoolingMode == "boost"; set { if (value) _ = SetCoolingAsync("boost"); } }
     public bool CoolManual { get => CoolingMode == "manual"; set { if (value) _ = SetCoolingAsync("manual"); } }
 
+    /// <summary>Genel Bakış'taki anahtar: kapatınca elle seviyeye (yoksa erken fana) geçer.</summary>
+    public bool FanAuto { get => CoolingMode == "auto"; set => _ = SetCoolingAsync(value ? "auto" : HasManual ? "manual" : "early"); }
+    public string ManualPercent => _manual.Levels.Count == 0 ? "" : $"%{(ManualLevel + 1) * 100 / _manual.Levels.Count}";
+
     private void RaiseCooling()
     {
-        foreach (var n in new[] { nameof(CoolingMode), nameof(CoolingText), nameof(CoolAuto), nameof(CoolEarly), nameof(CoolQuiet), nameof(CoolBoost), nameof(CoolManual), nameof(ProfileText), nameof(EarlyFan), nameof(IsQuiet) })
+        foreach (var n in new[] { nameof(CoolingMode), nameof(CoolingText), nameof(CoolAuto), nameof(CoolEarly), nameof(CoolQuiet), nameof(CoolBoost), nameof(CoolManual), nameof(FanAuto), nameof(ManualPercent), nameof(ProfileText), nameof(EarlyFan), nameof(IsQuiet) })
             Raise(n);
     }
 

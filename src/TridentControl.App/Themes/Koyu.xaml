@@ -19,4 +19,20 @@
   <!-- Grafik serileri: aynı aileden, açıklıkları belirgin farklı iki mavi -->
   <SolidColorBrush x:Key="Seri1" Color="#64CEFF"/>
   <SolidColorBrush x:Key="Seri2" Color="#087CC1"/>
+  <!-- Derinlik: zemin sağ üstten hafifçe aydınlanır, kartlar yukarıdan aşağı koyulaşır -->
+  <RadialGradientBrush x:Key="ZeminDerin" Center="0.85,0" GradientOrigin="0.85,0" RadiusX="0.9" RadiusY="0.9">
+    <GradientStop Color="#0B2440" Offset="0"/>
+    <GradientStop Color="#050B14" Offset="1"/>
+  </RadialGradientBrush>
+  <LinearGradientBrush x:Key="KartDerin" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#132A41" Offset="0"/>
+    <GradientStop Color="#0D1C2E" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="SeciliDerin" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#16406A" Offset="0"/>
+    <GradientStop Color="#0E2741" Offset="1"/>
+  </LinearGradientBrush>
+  <!-- Yalnızca seçili profil ve sıcaklık halkasında -->
+  <DropShadowEffect x:Key="Isilti" Color="#13B8F5" BlurRadius="22" ShadowDepth="0" Opacity="0.45"/>
+  <SolidColorBrush x:Key="Iyi" Color="#3DDC97"/>
 </ResourceDictionary>
