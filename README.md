@@ -30,6 +30,13 @@ Windows için açık kaynak, geri alınabilir bir oyun ve sistem ayar aracı. Te
 
 Kaldırmak için **Ayarlar > Hakkında > Uygulamayı kaldır**: her ayarı eski haline getirir, Windows ile başlamayı kapatır ve bıraktığı dosyaları siler. Sonra exe'yi silmen yeterli.
 
+### Sorun olursa
+
+- Altta her sayfada duran **Tümünü geri al**, TridentControl'ün değiştirdiği her şeyi ilk haline döndürür. Oyun profili ilk açılışta Windows'un kendi geri yükleme noktasını da oluşturur.
+- Uygulama sessiz moddayken çökerse ya da elektrik kesilirse, bir sonraki açılışta işlemci sınırı ve güç modu kendiliğinden eski haline döner. HP fanları zaten en geç 120 saniyede kendi moduna geçer.
+- Sorunu [GitHub Issues](https://github.com/efecanefee/trident-control/issues)'ta bildir ve **Ayarlar > Hakkında > Hata günlüğünü göster** ile açılan `hata.log` dosyasını ekle. Dosyada adın, kullanıcı adın ya da seri numaran yazmaz.
+- Bazı antivirüsler imzasız ve servis ayarı değiştiren programlara temkinli yaklaşır. Exe'yi yalnızca bu sayfanın Releases bölümünden indir; kaynak kodun tamamı burada.
+
 ## Neler yapar
 
 - **Genel Bakış:** işlemci ve ekran kartının sıcaklığı, kullanımı ve frekansı canlı; 1 dakikadan 1 saate grafikler; tek tık profiller ve fan kartı.

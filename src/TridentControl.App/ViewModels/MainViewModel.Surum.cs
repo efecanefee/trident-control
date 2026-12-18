@@ -24,6 +24,7 @@ public sealed partial class MainViewModel
     private void InitFirstRun()
     {
         if (Preview) { if (Environment.GetEnvironmentVariable("TRIDENTCONTROL_TANITIM") == "1") TourStep = 1; return; }
+        if (Environment.IsPrivilegedProcess) RecoverQuiet();
         var exe = Environment.ProcessPath ?? "";
         var fromExe = exe.EndsWith("TridentControl.exe", StringComparison.OrdinalIgnoreCase);
         if (!Settings.FirstRunDone)
@@ -42,6 +43,37 @@ public sealed partial class MainViewModel
             _ = Task.Run(() => { try { if (AutoStart.IsEnabled()) AutoStart.Enable(exe); } catch { } });
         }
     }
+
+    /// <summary>
+    /// Sessiz mod açıkken uygulama düzgün kapanmadıysa (çökme, elektrik kesintisi) işlemci sınırı ve güç modu kalmış olabilir.
+    /// Yedekteki ilk değerlere döndürür; Tasarruf modu açıksa onun kapattığı turboya dokunmaz.
+    /// </summary>
+    private void RecoverQuiet()
+    {
+        if (!Settings.QuietWasOn && Settings.PowerModeBefore is null) return;
+        try
+        {
+            var power = new TridentControl.Core.Power.PowerPlanService(_backup);
+            const string sub = TridentControl.Core.Power.PowerPlanService.SubProcessor;
+            if (Settings.ActiveMode != "saver" && power.OriginalAc(sub, TridentControl.Core.Power.PowerPlanService.BoostMode) is { } b)
+                power.SetAcValue(sub, TridentControl.Core.Power.PowerPlanService.BoostMode, b);
+            if (power.OriginalAc(sub, TridentControl.Core.Power.PowerPlanService.MaxState) is { } m)
+                power.SetAcValue(sub, TridentControl.Core.Power.PowerPlanService.MaxState, m);
+            if (Guid.TryParse(Settings.PowerModeBefore, out var mode)) TridentControl.Core.Power.PowerMode.TrySet(mode);
+            try { _fan.SetAuto(); } catch { }
+            Status = "Uygulama geçen sefer sessiz moddayken kapanmış; işlemci sınırı ve güç modu eski haline döndü.";
+        }
+        catch (Exception ex) { ErrorLog.Write("sessiz kurtarma", ex); }
+        Settings.QuietWasOn = false;
+        Settings.PowerModeBefore = null;
+        Settings.Save();
+    }
+
+    public RelayCommand OpenLogCommand => new(() =>
+    {
+        Directory.CreateDirectory(AppSettings.Folder);
+        Process.Start(new ProcessStartInfo("explorer.exe", File.Exists(ErrorLog.FilePath) ? $"/select,\"{ErrorLog.FilePath}\"" : $"\"{AppSettings.Folder}\"") { UseShellExecute = true });
+    });
 
     // --- tanıtım ---
     public int TourStep

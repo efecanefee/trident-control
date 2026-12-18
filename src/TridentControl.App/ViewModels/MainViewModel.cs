@@ -46,7 +46,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         FanBackend = fan.Description;
         _fan = fan;
         // Sessiz mod işlemciyi sınırlar; fan denetimi varsa fanlardan en düşük hızı da ister.
-        _quiet = new QuietModeService(new QuietBackend(new PowerOnlyFanBackend(power), fan, () => Settings.QuietFansStop), _temps, new QuietModeOptions { NeedTemperature = fan.SupportsManualLevels });
+        _quiet = new QuietModeService(new QuietBackend(new PowerOnlyFanBackend(power), fan, () => Settings.QuietFansStop, m => { Settings.PowerModeBefore = m?.ToString(); Settings.Save(); }), _temps, new QuietModeOptions { NeedTemperature = fan.SupportsManualLevels });
         // BeginInvoke: kapanışta arayüz iş parçacığı döngünün bitmesini beklerken kilitlenmesin.
         _quiet.Changed += (_, _, reason) => Application.Current?.Dispatcher.BeginInvoke(() => { QuietReason = reason; RaiseQuiet(); if (!QuietOn && !ModeBusy) _ = SyncEarlyFanAsync(); });
 
@@ -188,6 +188,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private void RaiseQuiet()
     {
         Raise(nameof(QuietOn));
+        if (!Preview && Settings.QuietWasOn != QuietOn) { Settings.QuietWasOn = QuietOn; Settings.Save(); }
         RaiseCooling();
         Raise(nameof(IsQuiet));
         RaiseBackup();
@@ -400,5 +401,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         try { await _coolTask.WaitAsync(TimeSpan.FromSeconds(3)); } catch (TimeoutException) { }
         await _early.DisposeAsync();
         await _quiet.DisposeAsync();
+        if (!Preview && Settings.QuietWasOn) { Settings.QuietWasOn = false; Settings.Save(); }
     }
 }

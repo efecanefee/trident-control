@@ -56,6 +56,16 @@
       </StackPanel>
     </Border>
 
+    <!-- Sorun bildirme -->
+    <TextBlock Text="Sorun mu var?" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Hata günlüğünü göster" Command="{Binding OpenLogCommand}" Style="{StaticResource DuzDugme}" VerticalAlignment="Center"/>
+        <TextBlock Style="{StaticResource Aciklama}" MaxWidth="9999" Margin="0,0,16,0" VerticalAlignment="Center"
+                   Text="Bir şey ters giderse önce altta &quot;Tümünü geri al&quot;a bas. Sorunu GitHub'da bildirirken hata.log dosyasını ekle; içinde adın ya da kullanıcı adın yazmaz."/>
+      </DockPanel>
+    </Border>
+
     <Button Content="Kaynak kodu GitHub'da aç" Command="{Binding OpenRepoCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,20,0,0"/>
 
     <!-- Kaldırma -->

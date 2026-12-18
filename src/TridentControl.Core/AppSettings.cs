@@ -11,6 +11,10 @@ public sealed class AppSettings
     public bool CloseToTray { get; set; } = true;
     /// <summary>İlk açılış ayarları ve tanıtım bitti mi?</summary>
     public bool FirstRunDone { get; set; }
+    /// <summary>Sessiz mod açıkken uygulama kapanmadan sona erdiyse (çökme, güç kesintisi) bir sonraki açılışta sınırlar geri alınır.</summary>
+    public bool QuietWasOn { get; set; }
+    /// <summary>Sessiz moddan önceki Windows güç modu; kurtarmada geri yüklenir.</summary>
+    public string? PowerModeBefore { get; set; }
     public bool Hotkey { get; set; } = true;
     public bool SuggestQuietOnAc { get; set; } = true;
     public bool EarlyFan { get; set; }
