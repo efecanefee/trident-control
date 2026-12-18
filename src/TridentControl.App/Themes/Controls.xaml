@@ -3,6 +3,17 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:v="clr-namespace:TridentControl.App.Views">
 
+  <!-- Klavyeyle gezerken görünen odak çizgisi; fareyle tıklayınca çıkmaz -->
+  <Style x:Key="OdakCizgisi">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-3" CornerRadius="8" BorderThickness="1.5" BorderBrush="{DynamicResource Buz}" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- ── Yazı ── -->
   <Style TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource Govde}"/>
@@ -47,7 +58,7 @@
 
   <!-- ── Yüzeyler ── -->
   <Style x:Key="Kart" TargetType="Border">
-    <Setter Property="Background" Value="{DynamicResource Panel}"/>
+    <Setter Property="Background" Value="{DynamicResource KartDerin}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Cizgi}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="{StaticResource KartKose}"/>
@@ -70,7 +81,7 @@
 
   <!-- ── Sol menü ── -->
   <Style x:Key="MenuOgesi" TargetType="ListBoxItem">
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
     <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
@@ -96,7 +107,9 @@
               <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-              <Setter TargetName="Zemin" Property="Background" Value="{DynamicResource Secili}"/>
+              <Setter TargetName="Zemin" Property="Background" Value="{DynamicResource SeciliDerin}"/>
+              <Setter TargetName="Zemin" Property="BorderBrush" Value="{DynamicResource Cizgi}"/>
+              <Setter TargetName="Zemin" Property="BorderThickness" Value="1"/>
               <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
               <Setter Property="FontWeight" Value="SemiBold"/>
               <Trigger.EnterActions>
@@ -118,7 +131,6 @@
                 </BeginStoryboard>
               </Trigger.ExitActions>
             </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Odak" Property="BorderThickness" Value="1.5"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -128,7 +140,7 @@
   <!-- ── Sayfa sekmeleri: altı çizili metin ── -->
   <Style x:Key="Sekme" TargetType="ListBoxItem">
     <Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
     <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
     <Setter Property="Template">
@@ -153,7 +165,6 @@
                 <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Alt" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Hizli}"/></Storyboard></BeginStoryboard>
               </Trigger.ExitActions>
             </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Odak" Property="BorderThickness" Value="1.5"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -179,7 +190,7 @@
       <Setter.Value>
         <Style TargetType="ListBoxItem">
           <Setter Property="Cursor" Value="Hand"/>
-          <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+          <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
           <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
           <Setter Property="FontSize" Value="{StaticResource FsKucuk}"/>
           <Setter Property="Template">
@@ -197,7 +208,6 @@
                     <Setter Property="Foreground" Value="{DynamicResource VurguUstu}"/>
                     <Setter Property="FontWeight" Value="SemiBold"/>
                   </Trigger>
-                  <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderThickness" Value="1.5"/></Trigger>
                 </ControlTemplate.Triggers>
               </ControlTemplate>
             </Setter.Value>
@@ -210,7 +220,7 @@
   <!-- ── Anahtar ── -->
   <Style x:Key="Anahtar" TargetType="CheckBox">
     <Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="CheckBox">
@@ -234,7 +244,6 @@
               </Trigger.ExitActions>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ray" Property="BorderBrush" Value="{DynamicResource Buz}"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Odak" Property="BorderThickness" Value="1.5"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -250,7 +259,7 @@
     <Setter Property="Padding" Value="14,7"/>
     <Setter Property="FontSize" Value="{StaticResource FsGovde}"/>
     <Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
     <Setter Property="RenderTransform"><Setter.Value><ScaleTransform/></Setter.Value></Setter>
     <Setter Property="Template">
@@ -265,10 +274,6 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Buz}"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Buz}"/>
-              <Setter TargetName="B" Property="BorderThickness" Value="2"/>
-            </Trigger>
             <Trigger Property="IsPressed" Value="True">
               <Trigger.EnterActions>
                 <BeginStoryboard><Storyboard>
@@ -301,7 +306,7 @@
   <Style x:Key="BaglantiDugme" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource Buz}"/>
     <Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
@@ -315,7 +320,6 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource AcikMavi}"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderThickness" Value="1.5"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -325,19 +329,25 @@
   <!-- ── Profil kartı: seçilince elektrik mavisi kenarlık ve hafif zemin ── -->
   <Style x:Key="ProfilKarti" TargetType="ToggleButton">
     <Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
     <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
     <Setter Property="RenderTransform"><Setter.Value><ScaleTransform/></Setter.Value></Setter>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ToggleButton">
-          <Grid MinHeight="112">
-            <Border x:Name="Zemin" CornerRadius="10" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="1"/>
-            <Border x:Name="Secim" CornerRadius="10" Background="{DynamicResource Secili}" BorderBrush="{DynamicResource Buz}" BorderThickness="1.5" Opacity="0"/>
+          <Grid MinHeight="128">
+            <Border x:Name="Zemin" CornerRadius="12" Background="{DynamicResource KartDerin}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="1"/>
+            <Border x:Name="Secim" CornerRadius="12" Background="{DynamicResource SeciliDerin}" BorderBrush="{DynamicResource Buz}" BorderThickness="1.5" Opacity="0" Effect="{DynamicResource Isilti}"/>
             <Border x:Name="Odak" CornerRadius="12" Margin="-3" BorderBrush="{DynamicResource Buz}" BorderThickness="0"/>
-            <DockPanel Margin="16,14,14,14">
-              <v:Ikon DockPanel.Dock="Top" x:Name="Simge" Sekil="{TemplateBinding Tag}" Boyut="22" HorizontalAlignment="Left" Foreground="{DynamicResource Sis}" Margin="0,0,0,12"/>
+            <DockPanel Margin="18,16,16,16">
+              <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                <v:Ikon x:Name="Simge" Sekil="{TemplateBinding Tag}" Boyut="30" HorizontalAlignment="Left" Foreground="{DynamicResource AcikMavi}"/>
+                <Ellipse x:Name="Bos" Width="16" Height="16" Stroke="{DynamicResource Cizgi}" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                <Border x:Name="Aktif" Background="{DynamicResource Buz}" CornerRadius="10" Padding="9,2" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
+                  <TextBlock Text="Aktif" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BuzUstu}"/>
+                </Border>
+              </Grid>
               <ContentPresenter VerticalAlignment="Bottom">
                 <ContentPresenter.Resources><Style TargetType="TextBlock"/></ContentPresenter.Resources>
               </ContentPresenter>
@@ -345,9 +355,10 @@
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Zemin" Property="BorderBrush" Value="{DynamicResource Vurgu}"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Odak" Property="BorderThickness" Value="1.5"/></Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Simge" Property="Foreground" Value="{DynamicResource Buz}"/>
+              <Setter TargetName="Aktif" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="Bos" Property="Visibility" Value="Collapsed"/>
               <Trigger.EnterActions>
                 <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Secim" Storyboard.TargetProperty="Opacity" To="1" Duration="{StaticResource Orta}"/></Storyboard></BeginStoryboard>
               </Trigger.EnterActions>
@@ -379,7 +390,7 @@
   <!-- ── Seçenek satırı (fan modu): solda yazı, sağda yuvarlak işaret ── -->
   <Style x:Key="SecenekSatiri" TargetType="RadioButton">
     <Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
     <Setter Property="Template">
       <Setter.Value>
@@ -410,7 +421,6 @@
                 <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Nokta" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource Hizli}"/></Storyboard></BeginStoryboard>
               </Trigger.ExitActions>
             </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Zemin" Property="BorderThickness" Value="1.5"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -422,7 +432,7 @@
   <Style x:Key="Secim" TargetType="CheckBox">
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Padding" Value="0,6"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="CheckBox">
@@ -441,7 +451,6 @@
               <Setter TargetName="Kutu" Property="BorderBrush" Value="{DynamicResource Buz}"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Kutu" Property="BorderBrush" Value="{DynamicResource Buz}"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Kutu" Property="BorderThickness" Value="2.5"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -457,7 +466,7 @@
           <Border Style="{StaticResource Kart}" Padding="0" Margin="0,0,0,10">
             <StackPanel>
               <ToggleButton x:Name="Bas" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Cursor="Hand"
-                            AutomationProperties.Name="{TemplateBinding Header}" FocusVisualStyle="{x:Null}">
+                            AutomationProperties.Name="{TemplateBinding Header}" FocusVisualStyle="{StaticResource OdakCizgisi}">
                 <ToggleButton.Template>
                   <ControlTemplate TargetType="ToggleButton">
                     <Border x:Name="Cerceve" Background="Transparent" BorderBrush="{DynamicResource Buz}" BorderThickness="0" CornerRadius="10" Padding="20,14">
@@ -465,7 +474,6 @@
                     </Border>
                     <ControlTemplate.Triggers>
                       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cerceve" Property="Background" Value="{DynamicResource Gezinme}"/></Trigger>
-                      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Cerceve" Property="BorderThickness" Value="1.5"/></Trigger>
                     </ControlTemplate.Triggers>
                   </ControlTemplate>
                 </ToggleButton.Template>
@@ -502,7 +510,7 @@
     <Setter Property="IsSnapToTickEnabled" Value="True"/>
     <Setter Property="TickFrequency" Value="1"/>
     <Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Slider">
@@ -532,7 +540,6 @@
             <Border x:Name="Odak" CornerRadius="6" BorderBrush="{DynamicResource Buz}" BorderThickness="0" Margin="-4,0"/>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Odak" Property="BorderThickness" Value="1.5"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -556,10 +563,6 @@
             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Buz}"/>
-              <Setter TargetName="B" Property="BorderThickness" Value="1.5"/>
-            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -618,7 +621,7 @@
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Margin" Value="0,0,8,0"/>
     <Setter Property="Foreground" Value="{DynamicResource Murekkep}"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCizgisi}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
@@ -633,7 +636,6 @@
               <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Vurgu}"/>
               <Setter Property="Foreground" Value="{DynamicResource VurguUstu}"/>
             </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Buz}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>

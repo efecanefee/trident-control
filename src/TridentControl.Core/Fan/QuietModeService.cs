@@ -42,7 +42,7 @@ public sealed class QuietModeService : IAsyncDisposable
         try { rpm = _fan.ReadFanRpm(); } catch { /* hız okunamazsa ısı kontrolü yeter */ }
         if (_policy.WhyNotStart(now.CpuC, now.GpuC, rpm) is { } why) { Changed?.Invoke(QuietState.Off, now, why); return; }
         if (!Apply(_policy.Enable())) return;
-        Changed?.Invoke(State, default, "Açık. İşlemci pildeki gibi sınırlandı; ısı düştükçe fanlar yavaşlar ve durur.");
+        Changed?.Invoke(State, default, "Açık. Fanlar en düşük hızda, işlemci pildeki gibi sınırlı. Isı sınırda fanlar hemen devreye girer.");
         _cts = new CancellationTokenSource();
         _loop = Task.Run(() => LoopAsync(_cts.Token));
     }

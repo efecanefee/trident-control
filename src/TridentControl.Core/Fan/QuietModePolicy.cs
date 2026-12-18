@@ -48,10 +48,8 @@ public sealed class QuietModePolicy(QuietModeOptions options)
     public string? WhyNotStart(double? cpuC, double? gpuC, IReadOnlyList<int> rpm)
     {
         if (cpuC is null && gpuC is null) return "Sıcaklık okunamadığı için sessiz mod açılmadı.";
-        if (cpuC >= options.CpuLimitC - options.HysteresisC || gpuC >= options.GpuLimitC - options.HysteresisC)
-            return $"Bilgisayar şu an sıcak (işlemci {Fmt(cpuC)}, ekran kartı {Fmt(gpuC)}). Sessiz mod soğuyunca açılabilir.";
-        if (rpm.Count > 0 && rpm.All(r => r == 0) && Math.Max(cpuC ?? 0, gpuC ?? 0) >= 65)
-            return "Fan hızı 0 okunuyor. Fanların döndüğünden emin olmadan sessiz mod açılmaz.";
+        if (cpuC >= options.CpuLimitC || gpuC >= options.GpuLimitC)
+            return $"Bilgisayar şu an sınırda (işlemci {Fmt(cpuC)}, ekran kartı {Fmt(gpuC)}). Sessiz mod açılmadı; işlemci {options.CpuLimitC:0}°, ekran kartı {options.GpuLimitC:0}° altına inince açılabilir.";
         return null;
     }
 

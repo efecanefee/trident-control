@@ -25,7 +25,7 @@
                    Visibility="{Binding Note, Converter={StaticResource BossaGizle}}"/>
       </StackPanel>
       <CheckBox Grid.Column="1" Style="{StaticResource Anahtar}" VerticalAlignment="Center" IsEnabled="{Binding IsSupported}"
-                IsChecked="{Binding IsOn, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}"/>
+                IsChecked="{Binding Switch, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}"/>
       <Border Grid.Row="1" Grid.ColumnSpan="2" Height="1" Background="{DynamicResource Cizgi}"/>
     </Grid>
   </DataTemplate>

@@ -5,6 +5,8 @@
   <StackPanel>
     <TextBlock Text="Bir ayarın işe yarayıp yaramadığını tahmin etme, ölç." Style="{StaticResource Aciklama}" Margin="0,0,0,24"/>
 
+    <Border Style="{StaticResource Kart}">
+    <StackPanel>
     <TextBlock Text="Oyunda FPS" Style="{StaticResource SatirBasligi}"/>
     <TextBlock Style="{StaticResource Aciklama}"
                Text="Oyun açıkken aynı sahneyi ayarlardan önce ve sonra 60'ar saniye kaydet. Ortalama FPS, en yavaş %1 ve takılma sayısı karşılaştırılır."/>
@@ -17,7 +19,10 @@
              HorizontalAlignment="Left" MinWidth="220" Margin="0,8,0,0" Visibility="{Binding Games, Converter={StaticResource BossaGizle}}" AutomationProperties.Name="Açık programlar"/>
     <Button Content="Kayıtlı iki CSV dosyasını karşılaştır" Command="{Binding CompareCommand}" Style="{StaticResource DuzDugme}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
     <TextBlock Text="{Binding CompareResult}" Margin="0,12,0,0" Visibility="{Binding CompareResult, Converter={StaticResource BossaGizle}}"/>
-    <Border Style="{StaticResource Ayirici}" Margin="0,24"/>
+    </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Kart}" Margin="0,16,0,0">
+    <StackPanel>
 
     <TextBlock Text="Windows gecikmesi" Style="{StaticResource SatirBasligi}"/>
     <TextBlock Style="{StaticResource Aciklama}"
@@ -33,7 +38,10 @@
       <Button Content="Önce ölç" Command="{Binding LatencyBeforeCommand}" Style="{StaticResource DuzDugme}" Margin="0,0,12,0"/>
       <Button Content="Sonra ölç" Command="{Binding LatencyAfterCommand}" Style="{StaticResource DuzDugme}"/>
     </WrapPanel>
-    <Border Style="{StaticResource Ayirici}" Margin="0,24"/>
+    </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Kart}" Margin="0,16,0,0">
+    <StackPanel>
 
     <TextBlock Text="İnternet" Style="{StaticResource SatirBasligi}"/>
     <TextBlock Style="{StaticResource Aciklama}" Text="Modeme, internete ve CS2 sunucularına aynı anda 20 ping atar. Uzun çubuk yavaş yanıt, uyarı renkli tam çubuk kayıp pakettir."/>
@@ -54,10 +62,15 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-    <Border Style="{StaticResource Ayirici}" Margin="0,24"/>
+    </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Kart}" Margin="0,16,0,0">
+    <StackPanel>
 
     <TextBlock Text="Fare hızı" Style="{StaticResource SatirBasligi}"/>
     <TextBlock Text="{Binding MouseResult}" Style="{StaticResource Aciklama}"/>
     <Button Content="Fareyi ölç" Command="{Binding MouseCommand}" Style="{StaticResource DuzDugme}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+    </StackPanel>
+    </Border>
   </StackPanel>
 </UserControl>

@@ -18,6 +18,7 @@ public sealed class Grafik : FrameworkElement
     public static readonly DependencyProperty RenkProperty = Reg<Brush?>(nameof(Renk), null);
     public static readonly DependencyProperty KayipRengiProperty = Reg<Brush?>(nameof(KayipRengi), null);
     public static readonly DependencyProperty TabanProperty = Reg<Brush?>(nameof(Taban), null);
+    public static readonly DependencyProperty DolguProperty = Reg(nameof(Dolgu), false);
 
     public IReadOnlyList<double?>? Degerler { get => (IReadOnlyList<double?>?)GetValue(DegerlerProperty); set => SetValue(DegerlerProperty, value); }
     /// <summary>0: ölçek verinin en büyüğüne göre.</summary>
@@ -28,6 +29,8 @@ public sealed class Grafik : FrameworkElement
     public Brush? Renk { get => (Brush?)GetValue(RenkProperty); set => SetValue(RenkProperty, value); }
     public Brush? KayipRengi { get => (Brush?)GetValue(KayipRengiProperty); set => SetValue(KayipRengiProperty, value); }
     public Brush? Taban { get => (Brush?)GetValue(TabanProperty); set => SetValue(TabanProperty, value); }
+    /// <summary>Çizginin altı, aşağı doğru solan aynı renkle doldurulur.</summary>
+    public bool Dolgu { get => (bool)GetValue(DolguProperty); set => SetValue(DolguProperty, value); }
 
     private double Step => Cubuk ? ActualWidth / Kapasite : ActualWidth / Math.Max(1, Kapasite - 1);
 
@@ -53,19 +56,9 @@ public sealed class Grafik : FrameworkElement
             return;
         }
 
-        var g = new StreamGeometry();
-        using (var c = g.Open())
-        {
-            var open = false;
-            for (var i = 0; i < v.Count; i++)
-            {
-                if (v[i] is not { } d) { open = false; continue; }
-                var p = new Point((Kapasite - v.Count + i) * Step, Y(d));
-                if (open) c.LineTo(p, true, true); else c.BeginFigure(p, false, false);
-                open = true;
-            }
-        }
-        g.Freeze();
+        var noktalar = v.Select((x, i) => x is { } d ? new Point((Kapasite - v.Count + i) * Step, Y(d)) : (Point?)null).ToList();
+        if (Dolgu) Alan.Doldur(dc, noktalar, h, Renk, 0.35);
+        var g = Alan.Cizgi(noktalar);
         dc.DrawGeometry(null, new Pen(Renk, 2) { LineJoin = PenLineJoin.Round, EndLineCap = PenLineCap.Round }, g);
     }
 
@@ -76,5 +69,54 @@ public sealed class Grafik : FrameworkElement
         var shown = Math.Min(all.Count, Kapasite);
         var slot = Cubuk ? (int)(e.GetPosition(this).X / Step) : (int)Math.Round(e.GetPosition(this).X / Step) - (Kapasite - shown);
         ToolTip = slot < 0 || slot >= shown ? null : all[all.Count - shown + slot] is { } d ? $"{d:0.#} {Birim}".Trim() : "Yanıt yok";
+    }
+}
+
+/// <summary>Grafiklerde ortak: boşluklu nokta dizisinden çizgi ve altına solan dolgu.</summary>
+internal static class Alan
+{
+    public static StreamGeometry Cizgi(IReadOnlyList<Point?> noktalar)
+    {
+        var g = new StreamGeometry();
+        using (var c = g.Open())
+        {
+            var acik = false;
+            foreach (var n in noktalar)
+            {
+                if (n is not { } p) { acik = false; continue; }
+                if (acik) c.LineTo(p, true, true); else c.BeginFigure(p, false, false);
+                acik = true;
+            }
+        }
+        g.Freeze();
+        return g;
+    }
+
+    public static void Doldur(DrawingContext dc, IReadOnlyList<Point?> noktalar, double taban, Brush? renk, double opaklik)
+    {
+        if (renk is not SolidColorBrush s) return;
+        var ust = s.Color; ust.A = (byte)(255 * opaklik);
+        var alt = s.Color; alt.A = 0;
+        var firca = new LinearGradientBrush(ust, alt, 90);
+        firca.Freeze();
+        var parca = new List<Point>();
+        void Bitir()
+        {
+            if (parca.Count >= 2)
+            {
+                var g = new StreamGeometry();
+                using (var c = g.Open())
+                {
+                    c.BeginFigure(new Point(parca[0].X, taban), true, true);
+                    foreach (var p in parca) c.LineTo(p, false, false);
+                    c.LineTo(new Point(parca[^1].X, taban), false, false);
+                }
+                g.Freeze();
+                dc.DrawGeometry(firca, null, g);
+            }
+            parca.Clear();
+        }
+        foreach (var n in noktalar) { if (n is { } p) parca.Add(p); else Bitir(); }
+        Bitir();
     }
 }

@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:TridentControl.App.Views">
   <StackPanel>
-    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+    <Border Style="{StaticResource Kart}" MaxWidth="880" HorizontalAlignment="Left">
+    <StackPanel>
       <TextBlock Text="NVIDIA Denetim Masası ayarları" Style="{StaticResource SatirBasligi}"/>
       <TextBlock Text="Masaüstüne sağ tıklayıp NVIDIA Denetim Masası'nı aç ve sırayla uygula." Style="{StaticResource Aciklama}" Margin="0,0,0,4"/>
       <ItemsControl ItemsSource="{Binding Guide}" Focusable="False">
@@ -18,5 +19,6 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </StackPanel>
+    </Border>
   </StackPanel>
 </UserControl>

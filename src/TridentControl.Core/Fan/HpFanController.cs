@@ -121,22 +121,30 @@ public sealed class HpFanController(HpWmiBios bios, HpThermalFamily family) : IF
             var low = ReadFanTable()?.Lowest ?? throw new InvalidOperationException("Fan tablosu okunamadı, sessiz seviye bilinmiyor");
             (cpuHundredsRpm, gpuHundredsRpm) = low;
         }
-        _manual = ((byte)Math.Clamp(cpuHundredsRpm, 1, 255), (byte)Math.Clamp(gpuHundredsRpm, 1, 255));
-        KeepAlive();
+        SetLevel(cpuHundredsRpm, gpuHundredsRpm);
     }
 
     public bool SupportsBoost => SupportsManualLevels;
 
+    /// <summary>Seviyeyi hemen uygular. Sonrasında KeepAlive yalnızca gerekirse yeniden gönderir.</summary>
     public void SetLevel(int cpuHundredsRpm, int gpuHundredsRpm)
     {
         _manual = ((byte)Math.Clamp(cpuHundredsRpm, 1, 255), (byte)Math.Clamp(gpuHundredsRpm, 1, 255));
-        KeepAlive();
+        bios.Execute(HpWmiBios.CommandGaming, FanCountGet, new byte[4], 4);
+        SendLevel(_manual.Value);
+    }
+
+    private void SendLevel((byte Cpu, byte Gpu) m)
+    {
+        SetMaxFan(false);
+        var r = bios.Execute(HpWmiBios.CommandGaming, VictusSFanSpeedSet, [m.Cpu, m.Gpu], 0);
+        if (!r.Ok) throw new InvalidOperationException($"Fan seviyesi ayarlanamadı (kod {r.ReturnCode})");
     }
 
     public void SetBoost()
     {
         _manual = null;
-        KeepAlive();
+        bios.Execute(HpWmiBios.CommandGaming, FanCountGet, new byte[4], 4);
         SetMaxFan(true);
     }
 
@@ -157,8 +165,9 @@ public sealed class HpFanController(HpWmiBios bios, HpThermalFamily family) : IF
         // Fan sayısını okumak, BIOS'a "kullanıcı ayarı hâlâ geçerli" demenin yolu.
         bios.Execute(HpWmiBios.CommandGaming, FanCountGet, new byte[4], 4);
         if (_manual is not { } m) return;
-        SetMaxFan(false);
-        var r = bios.Execute(HpWmiBios.CommandGaming, VictusSFanSpeedSet, [m.Cpu, m.Gpu], 0);
-        if (!r.Ok) throw new InvalidOperationException($"Fan seviyesi ayarlanamadı (kod {r.ReturnCode})");
+        // Seviyeyi her seferinde yeniden göndermek fanı bir an kaldırıp tıkırtı yapıyordu.
+        // Yalnızca fan istenenden belirgin hızlı dönüyorsa (firmware ayarı bıraktıysa) yeniden gönderilir.
+        var rpm = ReadFanRpm();
+        if (rpm.Count > 0 && rpm.Max() > Math.Max(m.Cpu, m.Gpu) * 100 + 1500) SendLevel(m);
     }
 }

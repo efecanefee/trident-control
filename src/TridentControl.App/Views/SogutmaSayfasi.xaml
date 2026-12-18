@@ -15,30 +15,44 @@
 
   <StackPanel MaxWidth="880" HorizontalAlignment="Left">
     <!-- Anlık değerler -->
-    <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="1.4*"/></Grid.ColumnDefinitions>
-      <Border Style="{StaticResource Kart}">
-        <StackPanel>
-          <TextBlock Text="İşlemci" Style="{StaticResource KartBasligi}"/>
-          <TextBlock Text="{Binding Cpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}" Margin="0,8,0,0"/>
-          <TextBlock Text="{Binding CpuStatus}" Style="{StaticResource Alt}"/>
-        </StackPanel>
+    <UniformGrid Columns="{Binding TileColumns}" Margin="0,0,-12,-12">
+      <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
+        <DockPanel>
+          <Grid Width="60" Height="60" Margin="0,0,16,0">
+            <v:Halka Deger="{Binding Cpu}" Renk="{DynamicResource Buz}" Iz="{DynamicResource Yuzey}" Kalinlik="5" Effect="{DynamicResource Isilti}"/>
+            <v:Ikon Sekil="{StaticResource i.cpu}" Boyut="22" Foreground="{DynamicResource AcikMavi}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="İşlemci" Style="{StaticResource KartBasligi}"/>
+            <TextBlock Text="{Binding Cpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°C'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}"/>
+            <TextBlock Text="{Binding CpuStatus}" Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </DockPanel>
       </Border>
-      <Border Grid.Column="2" Style="{StaticResource Kart}">
-        <StackPanel>
-          <TextBlock Text="Ekran kartı" Style="{StaticResource KartBasligi}"/>
-          <TextBlock Text="{Binding Gpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}" Margin="0,8,0,0"/>
-          <TextBlock Text="{Binding GpuStatus}" Style="{StaticResource Alt}"/>
-        </StackPanel>
+      <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
+        <DockPanel>
+          <Grid Width="60" Height="60" Margin="0,0,16,0">
+            <v:Halka Deger="{Binding Gpu}" Renk="{DynamicResource Buz}" Iz="{DynamicResource Yuzey}" Kalinlik="5" Effect="{DynamicResource Isilti}"/>
+            <v:Ikon Sekil="{StaticResource i.monitor}" Boyut="22" Foreground="{DynamicResource AcikMavi}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Ekran kartı" Style="{StaticResource KartBasligi}"/>
+            <TextBlock Text="{Binding Gpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°C'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}"/>
+            <TextBlock Text="{Binding GpuStatus}" Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </DockPanel>
       </Border>
-      <Border Grid.Column="4" Style="{StaticResource Kart}">
+      <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
         <StackPanel>
-          <TextBlock Text="Fanlar" Style="{StaticResource KartBasligi}"/>
+          <StackPanel Orientation="Horizontal">
+            <v:Ikon Sekil="{StaticResource i.fan}" Boyut="18" Foreground="{DynamicResource AcikMavi}" Margin="0,0,8,0"/>
+            <TextBlock Text="Fanlar" Style="{StaticResource KartBasligi}" VerticalAlignment="Center"/>
+          </StackPanel>
           <TextBlock Text="{Binding CoolingText}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
           <TextBlock Text="{Binding FanText}" Style="{StaticResource Alt}"/>
         </StackPanel>
       </Border>
-    </Grid>
+    </UniformGrid>
 
     <!-- Fan modu -->
     <TextBlock Text="Fan modu" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
@@ -59,7 +73,7 @@
         <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.moon}" IsChecked="{Binding CoolQuiet}" AutomationProperties.Name="Sessiz">
           <StackPanel>
             <TextBlock Text="Sessiz" Style="{StaticResource Baslik}"/>
-            <TextBlock Text="İşlemciyi pildeki gibi sınırlar; fanlar soğuyunca durur. Bilgisayar sıcakken açılmaz." Style="{StaticResource Alt}"/>
+            <TextBlock Text="Fanlardan en düşük hızı ister, işlemciyi pildeki gibi sınırlar. İşlemci 90°, ekran kartı 80° olursa fanlar hemen devreye girer." Style="{StaticResource Alt}"/>
           </StackPanel>
         </RadioButton>
         <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.snowflake}" IsChecked="{Binding CoolBoost}" IsEnabled="{Binding CanCool}" AutomationProperties.Name="Serinlet">
@@ -74,6 +88,15 @@
             <TextBlock Text="BIOS'un fan tablosundan bir seviye seç. 85°'de ya da ısı okunamazsa kendiliğinden otomatiğe döner." Style="{StaticResource Alt}"/>
           </StackPanel>
         </RadioButton>
+
+        <!-- Sessiz: dursun ya da kısık dönsün -->
+        <StackPanel Margin="46,2,16,12" Visibility="{Binding CoolQuiet, Converter={StaticResource BossaGizle}}">
+          <WrapPanel>
+            <RadioButton Content="Fanlar dursun" GroupName="SessizFan" IsChecked="{Binding QuietFansStop}" Style="{StaticResource Secenek}" Margin="0,0,16,0"/>
+            <RadioButton Content="En düşük hızda dönsün" GroupName="SessizFan" IsChecked="{Binding QuietFansLow}" Style="{StaticResource Secenek}"/>
+          </WrapPanel>
+          <TextBlock Text="Durunca fan ara ara kalkmaya çalışıp kısa bir ses çıkarabilir. En düşük hızda sürekli ama çok kısık bir uğultu olur." Style="{StaticResource Alt}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </StackPanel>
 
         <!-- Elle seviye -->
         <StackPanel Margin="46,4,16,12" Visibility="{Binding CoolManual, Converter={StaticResource BossaGizle}}">

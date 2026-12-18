@@ -26,7 +26,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly SemaphoreSlim _gate = new(1, 1); // ayar değişiklikleri sırayla
     private bool _restorePointTried;
 
-    private string _page = "Ana";
+    private string _page = "Genel Bakış";
     private double? _cpu, _gpu;
     private string _status = "Hazır.";
     private string _quietReason = "Kapalı. Fanlar bilgisayarın kendi ayarında.";
@@ -45,8 +45,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var fan = FanBackendFactory.Create(power);
         FanBackend = fan.Description;
         _fan = fan;
-        // Sessiz mod fanlara dokunmaz, işlemciyi sınırlar: fanı ancak bilgisayar durdurabilir.
-        _quiet = new QuietModeService(new PowerOnlyFanBackend(power), _temps, new QuietModeOptions());
+        // Sessiz mod işlemciyi sınırlar; fan denetimi varsa fanlardan en düşük hızı da ister.
+        _quiet = new QuietModeService(new QuietBackend(new PowerOnlyFanBackend(power), fan, () => Settings.QuietFansStop), _temps, new QuietModeOptions());
         // BeginInvoke: kapanışta arayüz iş parçacığı döngünün bitmesini beklerken kilitlenmesin.
         _quiet.Changed += (_, _, reason) => Application.Current?.Dispatcher.BeginInvoke(() => { QuietReason = reason; RaiseQuiet(); if (!QuietOn && !ModeBusy) _ = SyncEarlyFanAsync(); });
 
@@ -66,7 +66,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         Groups =
         [
-            new("Oyun", "", Game), new("Arka plan servisleri", "Anahtar açıkken servis kapalıdır.", Services), new("Gizlilik", "", Privacy),
+            new("Oyun", "", Game), new("Arka plan servisleri", "Anahtar açıksa servis çalışıyor. Kapatınca durur ve açılışta başlamaz; geri açınca eski haline döner.", Services), new("Gizlilik", "", Privacy),
             new("Masaüstü", "Çoğu, oturumu kapatıp açınca görünür.", Desktop),
             new("Windows Update", "Güncellemeler tamamen kapatılamaz; güvenlik yamaları her durumda gelir.", Update),
         ];
@@ -170,6 +170,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public async Task SetQuietAsync(bool on)
     {
+        if (Blocked()) return;
         // Fan komutları birbirini ezmesin: önce serinletme ve erken fan durur.
         if (on) { await StopCoolingAsync(); await _early.StopAsync(); await _manual.StopAsync(); }
         await _gate.WaitAsync();
@@ -221,6 +222,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// <summary>Servis durdurmak saniyeler sürebildiği için arka planda, ama her zaman tek sırada çalışır.</summary>
     private async Task<(int Changed, List<string> Failed)> ApplyMany(IReadOnlyList<TweakItem> items, bool on, string? doneMessage, bool restorePoint = true)
     {
+        if (Blocked()) return (0, []);
         var (changed, untouched, failed) = (0, 0, new List<string>());
         await _gate.WaitAsync();
         Busy = true;
@@ -236,7 +238,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             }
             foreach (var t in todo)
             {
-                Status = $"{(on ? "Uygulanıyor" : "Geri alınıyor")}: {t.Title}";
+                Status = t.Doing(on);
                 try
                 {
                     var did = await Task.Run(() => { if (on) { _engine.Apply(t.Definition); return true; } return _engine.Undo(t.Definition); });
@@ -246,8 +248,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             }
             Status = failed.Count > 0 ? $"{changed} ayar değişti, {failed.Count} ayar değiştirilemedi. {failed[0]}"
                 : doneMessage is not null ? $"{doneMessage}: {changed} ayar değişti."
-                : untouched > 0 ? $"{todo[0].Title}: bu ayar TridentControl'den önce de açıktı, geri alınacak bir değişiklik yok."
-                : changed > 0 ? $"{(on ? "Uygulandı" : "Geri alındı")}: {todo[0].Title}" : Status;
+                : untouched > 0 ? $"{todo[0].Title}: TridentControl'den önce de böyleydi, geri alınacak bir değişiklik yok."
+                : changed > 0 ? todo[0].Done(on) : Status;
         }
         finally { Busy = false; _gate.Release(); RefreshAll(); }
         return (changed, failed);
@@ -270,6 +272,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     private async Task UndoAll()
     {
+        if (Blocked()) return;
         if (QuietOn) await SetQuietAsync(false);
         await StopCoolingAsync();
         SaveMode("", []);
@@ -312,8 +315,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         catch (Exception ex) when (ex is InvalidDataException or IOException) { Status = ex.Message; return; }
         var ids = known.Select(k => k.Id).ToHashSet();
         var items = All.Where(t => ids.Contains(t.Definition.Id) && t.IsSupported && !t.IsOn).ToList();
-        if (items.Count == 0) { Status = "Profildeki ayarların hepsi zaten açık."; return; }
-        var text = $"{items.Count} ayar açılacak:\n\n{string.Join("\n", items.Select(i => i.Title))}" + (unknown.Count > 0 ? $"\n\n{unknown.Count} ayar bu sürümde yok, atlanacak." : "");
+        if (items.Count == 0) { Status = "Profildeki ayarların hepsi zaten uygulanmış."; return; }
+        var text = $"{items.Count} ayar değişecek:\n\n{string.Join("\n", items.Select(i => $"{i.Title}: {(i.Inverted ? "kapanacak" : "açılacak")}"))}" + (unknown.Count > 0 ? $"\n\n{unknown.Count} ayar bu sürümde yok, atlanacak." : "");
         if (MessageBox.Show(text, "Profili uygula", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
             await ApplyMany(items, true, "Profil uygulandı");
     }

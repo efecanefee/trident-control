@@ -12,11 +12,13 @@ public sealed record TweakDefinition
     public required string Id { get; init; }
     public required string Title { get; init; }
     public required string Description { get; init; }
-    /// <summary>game | dev | quiet | privacy | desktop | update | saver</summary>| dev | quiet</summary>
+    /// <summary>game | dev | quiet | privacy | desktop | update | saver</summary>
     public required string Profile { get; init; }
     /// <summary>low | medium. "high" risk ayarlar kataloğa alınmaz.</summary>
     public string Risk { get; init; } = "low";
     public bool RequiresRestart { get; init; }
+    /// <summary>true: ayar uygulanınca bir Windows özelliği kapanır. Arayüzdeki anahtar özelliğin kendisini gösterir (açık = özellik çalışıyor).</summary>
+    public bool Inverted { get; init; }
     public bool EnabledByDefault { get; init; } = true;
     /// <summary>Sadece dizüstünde mi / masaüstünde mi uygulansın? null = her ikisi.</summary>
     public string? OnlyOn { get; init; }
@@ -29,7 +31,7 @@ public sealed record TweakDefinition
 
 public sealed record TweakAction
 {
-    /// <summary>registry | service | powercfg | powercfg-dc | bcd</summary>| service | powercfg</summary>
+    /// <summary>registry | service | powercfg | powercfg-dc | bcd</summary>
     public required string Type { get; init; }
 
     // registry

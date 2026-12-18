@@ -35,6 +35,10 @@ public sealed record Toast(string Text, bool Warning);
 /// </summary>
 public sealed partial class MainViewModel
 {
+    /// <summary>Geliştirme önizlemesi: ekran açılır ama sisteme hiçbir değişiklik yapılmaz.</summary>
+    public static bool Preview { get; } = Environment.GetEnvironmentVariable("TRIDENTCONTROL_ONIZLEME") == "1";
+    private bool Blocked() { if (Preview) ShowToast("Önizleme kopyası: değişiklik yapılmaz.", true); return Preview; }
+
     // kanallar
     private const int CpuT = 0, GpuT = 1, CpuLoad = 2, GpuLoad = 3, Ram = 4, Rpm = 5, CpuMhz = 6, GpuMhz = 7;
     /// <summary>Ölçüm 2 sn'de bir; dilim 3 sn'den kısa olursa grafikte boşluk kalır.</summary>
@@ -74,6 +78,8 @@ public sealed partial class MainViewModel
     public string CpuStatus => TempStatus(Cpu);
     public string GpuStatus => GpuAwake ? TempStatus(Gpu) : GpuState;
     public bool CpuHot => Cpu >= 85;
+    public bool CpuWarm => Cpu >= 75;
+    public bool GpuWarm => Gpu >= 75;
     public bool GpuHot => Gpu >= 85;
     private static string TempStatus(double? t) => t switch { null => "Okunamıyor", >= 90 => "Çok sıcak", >= 75 => "Sıcak", _ => "Normal" };
 
@@ -103,7 +109,10 @@ public sealed partial class MainViewModel
     public string OverviewKind { get => _overviewKind; set { if (value is not null && Set(ref _overviewKind, value)) { Raise(nameof(OverviewUnit)); RefreshCharts(); } } }
     public string OverviewUnit => OverviewKind == "Sıcaklık" ? "°" : "%";
 
-    public IReadOnlyList<GrafikSeri> Overview { get => _overview; private set => Set(ref _overview, value); }
+    public IReadOnlyList<GrafikSeri> Overview { get => _overview; private set { Set(ref _overview, value); Raise(nameof(OverviewCpuNow)); Raise(nameof(OverviewGpuNow)); } }
+    public string OverviewCpuNow => Now(OverviewKind == "Sıcaklık" ? Cpu : CpuLoadNow);
+    public string OverviewGpuNow => GpuAwake ? Now(OverviewKind == "Sıcaklık" ? Gpu : GpuLoadNow) : "uykuda";
+    private string Now(double? v) => v is { } d ? $"{d:0}{(OverviewKind == "Sıcaklık" ? "°C" : " %")}" : "—";
     public IReadOnlyList<double?> CpuSpark { get => _cpuSpark; private set => Set(ref _cpuSpark, value); }
     public IReadOnlyList<double?> GpuSpark { get => _gpuSpark; private set => Set(ref _gpuSpark, value); }
 
@@ -203,9 +212,9 @@ public sealed partial class MainViewModel
         _rpm = rpm;
         FanText = rpm.Count == 0 ? (Environment.IsPrivilegedProcess ? "Fan hızı bu bilgisayarda okunamıyor" : "Fan hızı yönetici izniyle okunur")
             : rpm.All(x => x == 0) ? "Fanlar duruyor" : string.Join(", ", rpm.Select((v, i) => $"{(i == 0 ? "işlemci" : "ekran kartı")} {v} rpm"));
-        Updated = $"{now:HH:mm:ss} itibarıyla";
+        Updated = $"{now:dd.MM.yyyy HH:mm:ss}";
         WatchHeat(r, rpm);
-        foreach (var n in new[] { nameof(CpuStatus), nameof(GpuStatus), nameof(CpuHot), nameof(GpuHot), nameof(HealthTitle), nameof(HealthWarning), nameof(PowerText), nameof(ProfileText), nameof(CoolingText) })
+        foreach (var n in new[] { nameof(CpuStatus), nameof(GpuStatus), nameof(CpuHot), nameof(GpuHot), nameof(CpuWarm), nameof(GpuWarm), nameof(HealthTitle), nameof(HealthWarning), nameof(PowerText), nameof(ProfileText), nameof(CoolingText) })
             Raise(n);
         if (Visible) RefreshCharts();
         if (Page == "Genel Bakış" && !ModeBusy) _ = UpdateChangesAsync();
@@ -252,7 +261,7 @@ public sealed partial class MainViewModel
         set
         {
             if (!Set(ref _manualLevel, value)) return;
-            Raise(nameof(ManualText));
+            Raise(nameof(ManualText)); Raise(nameof(ManualPercent));
             if (_manual.Running && value >= 0 && value < _manual.Levels.Count) _manual.Start(value);
         }
     }
@@ -276,15 +285,20 @@ public sealed partial class MainViewModel
     public bool CoolBoost { get => CoolingMode == "boost"; set { if (value) _ = SetCoolingAsync("boost"); } }
     public bool CoolManual { get => CoolingMode == "manual"; set { if (value) _ = SetCoolingAsync("manual"); } }
 
+    /// <summary>Genel Bakış'taki anahtar: kapatınca elle seviyeye (yoksa erken fana) geçer.</summary>
+    public bool FanAuto { get => CoolingMode == "auto"; set => _ = SetCoolingAsync(value ? "auto" : HasManual ? "manual" : "early"); }
+    public string ManualPercent => _manual.Levels.Count == 0 ? "" : $"%{(ManualLevel + 1) * 100 / _manual.Levels.Count}";
+
     private void RaiseCooling()
     {
-        foreach (var n in new[] { nameof(CoolingMode), nameof(CoolingText), nameof(CoolAuto), nameof(CoolEarly), nameof(CoolQuiet), nameof(CoolBoost), nameof(CoolManual), nameof(ProfileText), nameof(EarlyFan), nameof(IsQuiet) })
+        foreach (var n in new[] { nameof(CoolingMode), nameof(CoolingText), nameof(CoolAuto), nameof(CoolEarly), nameof(CoolQuiet), nameof(CoolBoost), nameof(CoolManual), nameof(FanAuto), nameof(ManualPercent), nameof(ProfileText), nameof(EarlyFan), nameof(IsQuiet) })
             Raise(n);
     }
 
     /// <summary>Fan yöntemleri birbirini ezmesin: yenisi açılmadan öncekiler kapanır.</summary>
     public async Task SetCoolingAsync(string mode)
     {
+        if (Blocked()) return;
         if (mode == CoolingMode) { RaiseCooling(); return; }
         if (mode != "boost" && IsCooling) await StopCoolingAsync();
         if (mode != "manual" && _manual.Running) await _manual.StopAsync();
@@ -309,6 +323,26 @@ public sealed partial class MainViewModel
         RaiseCooling();
     }
 
+    // --- pencere genişliğine uyum ---
+    private double _width = 1200;
+
+    /// <summary>Pencere ekranın yarısına sığacak kadar daralınca menü ikonlara iner, kartlar alt alta dizilir.</summary>
+    public void SetWidth(double width)
+    {
+        if (Math.Abs(width - _width) < 1) return;
+        _width = width;
+        foreach (var n in new[] { nameof(Compact), nameof(SidebarWidth), nameof(CardColumns), nameof(ProfileColumns), nameof(TileColumns), nameof(Wide) }) Raise(n);
+    }
+
+    public bool Compact => _width < 1000;
+    public GridLength SidebarWidth => new(Compact ? 68 : 232);
+    private double ContentWidth => _width - SidebarWidth.Value - 64;
+    public int CardColumns => ContentWidth >= 640 ? 2 : 1;
+    public int ProfileColumns => ContentWidth >= 720 ? ModeColumns : 2;
+    public int TileColumns => ContentWidth >= 600 ? 3 : 1;
+    /// <summary>Grafik ile soğutma özeti yan yana sığıyor mu?</summary>
+    public bool Wide => ContentWidth >= 780;
+
     // --- Windows ile başlama ---
     private bool? _autoStart;
     public bool AutoStartOn
@@ -331,6 +365,13 @@ public sealed partial class MainViewModel
     {
         try { return AutoStart.IsEnabled(); } catch { return false; }
     }
+
+    public bool QuietFansStop
+    {
+        get => Settings.QuietFansStop;
+        set { Settings.QuietFansStop = value; Settings.Save(); Raise(); Raise(nameof(QuietFansLow)); if (QuietOn) ShowToast("Sessiz modu kapatıp açınca geçerli olur."); }
+    }
+    public bool QuietFansLow { get => !Settings.QuietFansStop; set => QuietFansStop = !value; }
 
     public bool StartHidden { get => Settings.StartHidden; set { Settings.StartHidden = value; Settings.Save(); Raise(); } }
 

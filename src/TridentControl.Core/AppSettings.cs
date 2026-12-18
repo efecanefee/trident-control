@@ -12,6 +12,8 @@ public sealed class AppSettings
     public bool Hotkey { get; set; } = true;
     public bool SuggestQuietOnAc { get; set; } = true;
     public bool EarlyFan { get; set; }
+    /// <summary>Sessiz modda fanlar tamamen dursun mu, en düşük hızda mı dönsün?</summary>
+    public bool QuietFansStop { get; set; } = true;
     /// <summary>Windows ile başlayınca pencere açılmasın, tepside beklesin.</summary>
     public bool StartHidden { get; set; } = true;
     public bool AutoGame { get; set; }

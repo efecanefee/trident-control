@@ -193,11 +193,11 @@ public class HeatTests
     public void Quiet_mode_refuses_to_start_when_unsafe()
     {
         var p = new QuietModePolicy(new QuietModeOptions());
-        Assert.NotNull(p.WhyNotStart(88, 60, [2000, 2000]));
+        Assert.NotNull(p.WhyNotStart(90, 60, [2000, 2000]));
+        Assert.NotNull(p.WhyNotStart(60, 80, [2000, 2000]));
         Assert.NotNull(p.WhyNotStart(null, null, []));
-        Assert.NotNull(p.WhyNotStart(68, 60, [0, 0]));
-        Assert.Null(p.WhyNotStart(60, 55, [0, 0]));
-        Assert.Null(p.WhyNotStart(70, 60, [2000, 2000]));
+        Assert.Null(p.WhyNotStart(88, 79, [0, 0]));   // durmuş fan bu bilgisayarda olağan: boştayken firmware durduruyor
+        Assert.Null(p.WhyNotStart(60, 55, [5300, 5300]));
     }
 
     [Fact]

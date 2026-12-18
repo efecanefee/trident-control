@@ -21,7 +21,7 @@ public sealed class TweakGroup(string title, string note, IReadOnlyList<TweakIte
     public string Title => title;
     public string Note => note;
     public IReadOnlyList<TweakItem> Items => items;
-    public string Summary => $"{items.Count(i => i.IsOn)} / {items.Count} açık";
+    public string Summary => $"{items.Count(i => i.Switch)} / {items.Count} " + (items.Count > 0 && items.All(i => i.Definition.Profile == "services") ? "çalışıyor" : "açık");
     public void Refresh() => Raise(nameof(Summary));
 }
 
@@ -75,6 +75,7 @@ public sealed partial class MainViewModel
     /// <param name="automatic">Oyun tanınınca açıldı: soru sorulmaz, mağaza uygulamaları kapatılmaz, yeniden başlatma isteyen ayarlar atlanır.</param>
     public async Task ToggleModeAsync(string mode, bool automatic = false)
     {
+        if (Blocked()) return;
         if (ModeBusy) return;
         ModeBusy = true;
         try
@@ -233,6 +234,7 @@ public sealed partial class MainViewModel
     /// <summary>Düğmeye ikinci basış süreyi beklemeden fanları otomatiğe bırakır.</summary>
     public async Task ToggleCoolAsync()
     {
+        if (Blocked()) return;
         if (IsCooling) { await StopCoolingAsync(); return; }
         if (!CanCool)
         {

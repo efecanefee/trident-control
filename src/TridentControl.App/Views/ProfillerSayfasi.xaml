@@ -22,7 +22,8 @@
       <Style.Triggers>
         <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
           <Setter Property="BorderBrush" Value="{DynamicResource Buz}"/>
-          <Setter Property="Background" Value="{DynamicResource Yuzey}"/>
+          <Setter Property="Background" Value="{DynamicResource SeciliDerin}"/>
+          <Setter Property="Effect" Value="{DynamicResource Isilti}"/>
         </DataTrigger>
       </Style.Triggers>
     </Style>
@@ -35,7 +36,7 @@
     <Border Style="{StaticResource ProfilKart}" Tag="{Binding IsGame}" IsEnabled="{Binding ModeIdle}">
       <DockPanel>
         <Button DockPanel.Dock="Right" Style="{StaticResource AcKapat}" Tag="{Binding IsGame}" Command="{Binding GameCommand}" AutomationProperties.Name="Oyun profilini aç ya da kapat"/>
-        <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.gamepad-2}" Boyut="24" Foreground="{DynamicResource Buz}" Margin="0,2,16,0" VerticalAlignment="Top"/>
+        <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.gamepad-2}" Boyut="28" Foreground="{DynamicResource AcikMavi}" Margin="0,2,16,0" VerticalAlignment="Top"/>
         <StackPanel Margin="0,0,24,0">
           <TextBlock Text="Oyun" Style="{StaticResource SatirBasligi}"/>
           <TextBlock Style="{StaticResource Aciklama}" Text="Seçtiğin arka plan programlarını kapatıp bellek açar. Oyun önceliği, Game DVR, kullanılmayan servisler ve veri toplama ayarlarını uygular."/>
@@ -45,7 +46,7 @@
     <Border Style="{StaticResource ProfilKart}" Tag="{Binding IsSaver}" IsEnabled="{Binding ModeIdle}">
       <DockPanel>
         <Button DockPanel.Dock="Right" Style="{StaticResource AcKapat}" Tag="{Binding IsSaver}" Command="{Binding SaverCommand}" AutomationProperties.Name="Tasarruf profilini aç ya da kapat"/>
-        <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.leaf}" Boyut="24" Foreground="{DynamicResource Buz}" Margin="0,2,16,0" VerticalAlignment="Top"/>
+        <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.leaf}" Boyut="28" Foreground="{DynamicResource AcikMavi}" Margin="0,2,16,0" VerticalAlignment="Top"/>
         <StackPanel Margin="0,0,24,0">
           <TextBlock Text="Tasarruf" Style="{StaticResource SatirBasligi}"/>
           <TextBlock Style="{StaticResource Aciklama}" Text="İşlemci turbosu prizde ve pilde kapanır. Bilgisayar serinler, pil uzar; ağır işler biraz yavaşlar."/>
@@ -55,17 +56,17 @@
     <Border Style="{StaticResource ProfilKart}" Tag="{Binding IsQuiet}" IsEnabled="{Binding ModeIdle}">
       <DockPanel>
         <Button DockPanel.Dock="Right" Style="{StaticResource AcKapat}" Tag="{Binding IsQuiet}" Command="{Binding QuietCommand}" AutomationProperties.Name="Sessiz profili aç ya da kapat"/>
-        <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.moon}" Boyut="24" Foreground="{DynamicResource Buz}" Margin="0,2,16,0" VerticalAlignment="Top"/>
+        <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.moon}" Boyut="28" Foreground="{DynamicResource AcikMavi}" Margin="0,2,16,0" VerticalAlignment="Top"/>
         <StackPanel Margin="0,0,24,0">
           <TextBlock Text="Sessiz" Style="{StaticResource SatirBasligi}"/>
-          <TextBlock Style="{StaticResource Aciklama}" Text="Prizdeyken işlemci pildeki gibi sınırlanır; bilgisayar soğuyunca fanları kendisi durdurur. İşlemci 90°, ekran kartı 80° olursa sınır hemen kalkar. Bilgisayar zaten sıcaksa açılmaz."/>
+          <TextBlock Style="{StaticResource Aciklama}" Text="Basınca fanlardan en düşük hızı ister ve işlemciyi pildeki gibi sınırlar. İşlemci 90°, ekran kartı 80° olursa fanlar hemen devreye girer, sınır kalkar."/>
         </StackPanel>
       </DockPanel>
     </Border>
     <Border Style="{StaticResource ProfilKart}" Tag="{Binding IsCooling}">
       <DockPanel>
         <Button DockPanel.Dock="Right" Style="{StaticResource AcKapat}" Tag="{Binding IsCooling}" Command="{Binding CoolCommand}" IsEnabled="{Binding CanCool}" AutomationProperties.Name="Serinlet"/>
-        <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.snowflake}" Boyut="24" Foreground="{DynamicResource Buz}" Margin="0,2,16,0" VerticalAlignment="Top"/>
+        <v:Ikon DockPanel.Dock="Left" Sekil="{StaticResource i.snowflake}" Boyut="28" Foreground="{DynamicResource AcikMavi}" Margin="0,2,16,0" VerticalAlignment="Top"/>
         <StackPanel Margin="0,0,24,0">
           <TextBlock Text="Serinlet" Style="{StaticResource SatirBasligi}"/>
           <TextBlock Style="{StaticResource Aciklama}" Text="Fanlar 3 dakika tam hızda döner, sonra kendiliğinden otomatiğe geçer. Tekrar basınca hemen durur."/>

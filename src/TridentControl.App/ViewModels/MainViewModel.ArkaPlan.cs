@@ -32,7 +32,7 @@ public sealed partial class MainViewModel
         _history = new HeatHistory(Path.Combine(AppSettings.Folder, "isi-gecmisi.csv"), DateTimeOffset.Now);
         _early = new EarlyFanService(_fan, _temps);
         _early.Changed += m => global::System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => EarlyFanText = m);
-        if (Settings.EarlyFan) _early.Start();
+        if (Settings.EarlyFan && !Preview) _early.Start();
         _background.Tick += async (_, _) => await BackgroundAsync();
         _background.Start();
     }
@@ -43,7 +43,7 @@ public sealed partial class MainViewModel
         _backgroundBusy = true;
         try
         {
-            if (Settings.AutoGame) await WatchGameAsync();
+            if (Settings.AutoGame && !Preview) await WatchGameAsync();
             var now = DateTimeOffset.Now;
             if (now - _lastMinute < TimeSpan.FromMinutes(1)) return;
             _lastMinute = now;
@@ -161,7 +161,7 @@ public sealed partial class MainViewModel
     // --- bu bilgisayarda neler çalışıyor ---
     public int ModeColumns => CanCool || !Environment.IsPrivilegedProcess ? 4 : 3;
     public bool ShowCool => ModeColumns == 4;
-    public string QuietCardText => "Pildeki gibi, fanlar durabilir";
+    public string QuietCardText => CanCool ? "Fanlar en düşük hızda" : "Pildeki gibi, fanlar durabilir";
 
     public IReadOnlyList<Capability> Capabilities
     {

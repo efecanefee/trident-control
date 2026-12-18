@@ -21,6 +21,7 @@ public partial class MainWindow : Window
         // Kaydırma alanı sayfalar arasında ortak; yeni sayfa hep baştan açılsın.
         _vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.Page)) Kaydirici.ScrollToTop(); };
         IsVisibleChanged += (_, _) => _vm.Visible = IsVisible;
+        SizeChanged += (_, e) => _vm.SetWidth(e.NewSize.Width);
     }
 
     protected override void OnSourceInitialized(EventArgs e)

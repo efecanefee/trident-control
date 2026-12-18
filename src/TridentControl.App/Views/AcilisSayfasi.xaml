@@ -2,8 +2,9 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <StackPanel>
-    <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,8"
+    <TextBlock Style="{StaticResource Aciklama}" Margin="0,0,0,16"
                Text="Windows ile birlikte başlayan programlar. Kapatmak programı silmez, yalnızca kendiliğinden açılmasını durdurur. Buradaki değişiklikleri yine buradan geri alırsın."/>
+    <Border Style="{StaticResource Kart}" Padding="20,0,20,0">
     <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
@@ -23,5 +24,6 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    </Border>
   </StackPanel>
 </UserControl>

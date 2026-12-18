@@ -13,7 +13,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
         // Tepside gizliyken ikinci kez açılırsa yeni kopya değil, açık olan pencere gelsin.
-        var first = false;
+        // Geliştirirken açık kopyaya dokunmadan ikinci bir pencereyle bakabilmek için.
+        var preview = Environment.GetEnvironmentVariable("TRIDENTCONTROL_ONIZLEME") == "1";
+        var first = preview;
+        if (!preview)
         try
         {
             _single = new Mutex(true, @"Local\TridentControl", out first);
@@ -21,7 +24,7 @@ public partial class App : Application
             if (!first) _show.Set();
         }
         catch (UnauthorizedAccessException) { first = false; } // yönetici olarak açık bir kopya var
-        if (!first || _show is null) { Shutdown(); return; }
+        if (!first || (_show is null && !preview)) { Shutdown(); return; }
 
         DispatcherUnhandledException += (_, args) =>
         {
@@ -35,7 +38,7 @@ public partial class App : Application
         MainWindow = window;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         SessionEnding += (_, _) => window.PrepareForShutdown();
-        ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(window.ShowFromTray), null, Timeout.Infinite, false);
+        if (_show is not null) ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(window.ShowFromTray), null, Timeout.Infinite, false);
         // Windows ile başlayınca yalnızca tepsi simgesi açılır.
         if (e.Args.Contains(TridentControl.Core.Sys.AutoStart.TrayArgument) && AppSettings.Load().StartHidden)
             new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();

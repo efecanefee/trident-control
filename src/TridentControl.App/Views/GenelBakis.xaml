@@ -3,26 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:TridentControl.App.Views">
   <UserControl.Resources>
-    <!-- İşlemci ve ekran kartı için aynı kart; yalnızca bağlamları farklı -->
-    <Style x:Key="DurumRozeti" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-      <Setter Property="FontSize" Value="{StaticResource FsKucuk}"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{DynamicResource Buz}"/>
-      <Setter Property="TextWrapping" Value="NoWrap"/>
-    </Style>
-    <Style x:Key="ProfilDurumu" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-      <Setter Property="Text" Value="Kapalı"/>
-      <Setter Property="FontSize" Value="{StaticResource FsKucuk}"/>
-      <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
-      <Setter Property="TextWrapping" Value="NoWrap"/>
-      <Style.Triggers>
-        <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType={x:Type v:ModDugmesi}}}" Value="True">
-          <Setter Property="Text" Value="Açık"/>
-          <Setter Property="Foreground" Value="{DynamicResource Buz}"/>
-          <Setter Property="FontWeight" Value="SemiBold"/>
-        </DataTrigger>
-      </Style.Triggers>
-    </Style>
     <Style x:Key="ProfilAdi" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
       <Setter Property="FontSize" Value="{StaticResource FsAra}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
@@ -31,7 +11,7 @@
     <Style x:Key="ProfilAciklama" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
       <Setter Property="FontSize" Value="{StaticResource FsKucuk}"/>
       <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
-      <Setter Property="Margin" Value="0,2,0,0"/>
+      <Setter Property="Margin" Value="0,3,0,0"/>
     </Style>
     <Style x:Key="Kucuk" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
       <Setter Property="FontSize" Value="{StaticResource FsKucuk}"/>
@@ -39,10 +19,16 @@
       <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
     <Style x:Key="Deger" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-      <Setter Property="FontSize" Value="{StaticResource FsAra}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
       <Setter Property="TextWrapping" Value="NoWrap"/>
+    </Style>
+    <Style x:Key="Nokta" TargetType="Ellipse">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="Height" Value="8"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Fill" Value="{DynamicResource Iyi}"/>
     </Style>
   </UserControl.Resources>
 
@@ -59,109 +45,112 @@
     </Border>
 
     <!-- İşlemci ve ekran kartı -->
-    <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
-
-      <Border Style="{StaticResource Kart}">
-        <StackPanel>
-          <DockPanel>
-            <TextBlock DockPanel.Dock="Right" Text="{Binding CpuStatus}" Style="{StaticResource DurumRozeti}" VerticalAlignment="Center"/>
-            <v:Ikon Sekil="{StaticResource i.cpu}" Boyut="18" Foreground="{DynamicResource Sis}" Margin="0,0,10,0"/>
-            <TextBlock Text="İşlemci" Style="{StaticResource KartBasligi}" VerticalAlignment="Center"/>
-          </DockPanel>
-          <TextBlock Text="{Binding CpuName}" Style="{StaticResource Kucuk}" TextTrimming="CharacterEllipsis" Margin="28,2,0,0"/>
-          <Grid Margin="0,14,0,0">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Cpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" VerticalAlignment="Center" AutomationProperties.Name="İşlemci sıcaklığı">
+    <UniformGrid Columns="{Binding CardColumns}" Margin="0,0,-16,-16">
+      <Border Style="{StaticResource Kart}" Margin="0,0,16,16" Padding="20,18">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Grid Width="84" Height="84" VerticalAlignment="Center">
+            <v:Halka Deger="{Binding Cpu}" Renk="{DynamicResource Buz}" Iz="{DynamicResource Yuzey}" Kalinlik="6" Effect="{DynamicResource Isilti}"/>
+            <v:Ikon Sekil="{StaticResource i.cpu}" Boyut="30" Foreground="{DynamicResource AcikMavi}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <StackPanel Grid.Column="1" Margin="18,0,12,0" VerticalAlignment="Center">
+            <TextBlock Text="İşlemci" Style="{StaticResource KartBasligi}" FontSize="{StaticResource FsGovde}"/>
+            <TextBlock Text="{Binding Cpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°C'}" AutomationProperties.Name="İşlemci sıcaklığı">
               <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource Rakam}">
                   <Style.Triggers><DataTrigger Binding="{Binding CpuHot}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Kor}"/></DataTrigger></Style.Triggers>
                 </Style>
               </TextBlock.Style>
             </TextBlock>
-            <v:Grafik Grid.Column="1" Height="48" Kapasite="20" Margin="24,0,0,0" Degerler="{Binding CpuSpark}" EnCok="100" Birim="°" Renk="{DynamicResource Seri1}"
-                      Taban="{DynamicResource Cizgi}" AutomationProperties.Name="İşlemci sıcaklığı, son bir dakika"/>
-          </Grid>
-          <Border Height="1" Background="{DynamicResource Cizgi}" Margin="0,14"/>
-          <UniformGrid Columns="2">
-            <StackPanel>
-              <TextBlock Text="Kullanım" Style="{StaticResource Kucuk}"/>
-              <TextBlock Text="{Binding CpuLoadNow, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0} %'}" Style="{StaticResource Deger}"/>
+            <StackPanel Orientation="Horizontal">
+              <Ellipse>
+                <Ellipse.Style>
+                  <Style TargetType="Ellipse" BasedOn="{StaticResource Nokta}">
+                    <Style.Triggers><DataTrigger Binding="{Binding CpuWarm}" Value="True"><Setter Property="Fill" Value="{DynamicResource Kor}"/></DataTrigger></Style.Triggers>
+                  </Style>
+                </Ellipse.Style>
+              </Ellipse>
+              <TextBlock Text="{Binding CpuStatus}" Style="{StaticResource Kucuk}"/>
             </StackPanel>
-            <StackPanel>
-              <TextBlock Text="Frekans" Style="{StaticResource Kucuk}"/>
-              <TextBlock Text="{Binding CpuMhzNow, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0} MHz'}" Style="{StaticResource Deger}"/>
-            </StackPanel>
-          </UniformGrid>
-        </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="2" VerticalAlignment="Center">
+            <v:Grafik Height="62" Kapasite="20" Dolgu="True" Degerler="{Binding CpuSpark}" EnCok="100" Birim="°" Renk="{DynamicResource Buz}" AutomationProperties.Name="İşlemci sıcaklığı, son bir dakika"/>
+            <Grid Margin="0,10,0,0">
+              <TextBlock Style="{StaticResource Kucuk}"><Run Text="Kullanım "/><Run Text="{Binding CpuLoadNow, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0} %', Mode=OneWay}" Foreground="{DynamicResource Murekkep}" FontWeight="SemiBold"/></TextBlock>
+              <TextBlock Style="{StaticResource Kucuk}" HorizontalAlignment="Right"><Run Text="{Binding CpuMhzNow, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0} MHz', Mode=OneWay}" Foreground="{DynamicResource Murekkep}" FontWeight="SemiBold"/></TextBlock>
+            </Grid>
+          </StackPanel>
+        </Grid>
       </Border>
 
-      <Border Grid.Column="2" Style="{StaticResource Kart}">
-        <StackPanel>
-          <DockPanel>
-            <TextBlock DockPanel.Dock="Right" Text="{Binding GpuStatus}" Style="{StaticResource DurumRozeti}" VerticalAlignment="Center"/>
-            <v:Ikon Sekil="{StaticResource i.monitor}" Boyut="18" Foreground="{DynamicResource Sis}" Margin="0,0,10,0"/>
-            <TextBlock Text="Ekran kartı" Style="{StaticResource KartBasligi}" VerticalAlignment="Center"/>
-          </DockPanel>
-          <TextBlock Text="{Binding GpuName}" Style="{StaticResource Kucuk}" TextTrimming="CharacterEllipsis" Margin="28,2,0,0"/>
-          <Grid Margin="0,14,0,0">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <TextBlock Text="{Binding Gpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" VerticalAlignment="Center" AutomationProperties.Name="Ekran kartı sıcaklığı">
+      <Border Style="{StaticResource Kart}" Margin="0,0,16,16" Padding="20,18">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Grid Width="84" Height="84" VerticalAlignment="Center">
+            <v:Halka Deger="{Binding Gpu}" Renk="{DynamicResource Buz}" Iz="{DynamicResource Yuzey}" Kalinlik="6" Effect="{DynamicResource Isilti}"/>
+            <v:Ikon Sekil="{StaticResource i.monitor}" Boyut="30" Foreground="{DynamicResource AcikMavi}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+          <StackPanel Grid.Column="1" Margin="18,0,12,0" VerticalAlignment="Center">
+            <TextBlock Text="Ekran kartı" Style="{StaticResource KartBasligi}" FontSize="{StaticResource FsGovde}"/>
+            <TextBlock Text="{Binding Gpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°C'}" AutomationProperties.Name="Ekran kartı sıcaklığı">
               <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource Rakam}">
                   <Style.Triggers><DataTrigger Binding="{Binding GpuHot}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Kor}"/></DataTrigger></Style.Triggers>
                 </Style>
               </TextBlock.Style>
             </TextBlock>
-            <v:Grafik Grid.Column="1" Height="48" Kapasite="20" Margin="24,0,0,0" Degerler="{Binding GpuSpark}" EnCok="100" Birim="°" Renk="{DynamicResource Seri2}"
-                      Taban="{DynamicResource Cizgi}" AutomationProperties.Name="Ekran kartı sıcaklığı, son bir dakika"/>
-          </Grid>
-          <Border Height="1" Background="{DynamicResource Cizgi}" Margin="0,14"/>
-          <UniformGrid Columns="2">
-            <StackPanel>
-              <TextBlock Text="Kullanım" Style="{StaticResource Kucuk}"/>
-              <TextBlock Text="{Binding GpuLoadNow, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0} %'}" Style="{StaticResource Deger}"/>
+            <StackPanel Orientation="Horizontal">
+              <Ellipse>
+                <Ellipse.Style>
+                  <Style TargetType="Ellipse" BasedOn="{StaticResource Nokta}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding GpuWarm}" Value="True"><Setter Property="Fill" Value="{DynamicResource Kor}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding GpuAwake}" Value="False"><Setter Property="Fill" Value="{DynamicResource Sis}"/></DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Ellipse.Style>
+              </Ellipse>
+              <TextBlock Text="{Binding GpuStatus}" Style="{StaticResource Kucuk}"/>
             </StackPanel>
-            <StackPanel>
-              <TextBlock Text="Frekans" Style="{StaticResource Kucuk}"/>
-              <TextBlock Text="{Binding GpuMhzNow, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0} MHz'}" Style="{StaticResource Deger}"/>
-            </StackPanel>
-          </UniformGrid>
-        </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="2" VerticalAlignment="Center">
+            <v:Grafik Height="62" Kapasite="20" Dolgu="True" Degerler="{Binding GpuSpark}" EnCok="100" Birim="°" Renk="{DynamicResource Buz}" AutomationProperties.Name="Ekran kartı sıcaklığı, son bir dakika"/>
+            <Grid Margin="0,10,0,0">
+              <TextBlock Style="{StaticResource Kucuk}"><Run Text="Kullanım "/><Run Text="{Binding GpuLoadNow, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0} %', Mode=OneWay}" Foreground="{DynamicResource Murekkep}" FontWeight="SemiBold"/></TextBlock>
+              <TextBlock Style="{StaticResource Kucuk}" HorizontalAlignment="Right"><Run Text="{Binding GpuMhzNow, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0} MHz', Mode=OneWay}" Foreground="{DynamicResource Murekkep}" FontWeight="SemiBold"/></TextBlock>
+            </Grid>
+          </StackPanel>
+        </Grid>
       </Border>
-    </Grid>
+    </UniformGrid>
 
     <!-- Profiller -->
-    <DockPanel Margin="0,28,0,12">
-      <Button DockPanel.Dock="Right" Content="Profil ayrıntıları" Command="{Binding GoProfilesCommand}" Style="{StaticResource BaglantiDugme}" VerticalAlignment="Center"/>
-      <TextBlock Text="Profiller" Style="{StaticResource SatirBasligi}"/>
-    </DockPanel>
-    <UniformGrid Columns="{Binding ModeColumns}" Margin="0,0,-12,0" IsEnabled="{Binding ModeIdle}">
+    <UniformGrid Columns="{Binding ProfileColumns}" Margin="0,24,-14,-14" IsEnabled="{Binding ModeIdle}">
       <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.gamepad-2}" IsChecked="{Binding IsGame, Mode=OneWay}" Command="{Binding GameCommand}"
-                    Margin="0,0,12,0" AutomationProperties.Name="Oyun profili">
+                    Margin="0,0,14,14" AutomationProperties.Name="Oyun profili">
         <StackPanel>
-          <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource ProfilDurumu}" VerticalAlignment="Center"/><TextBlock Text="Oyun" Style="{StaticResource ProfilAdi}"/></DockPanel>
+          <TextBlock Text="Oyun" Style="{StaticResource ProfilAdi}"/>
           <TextBlock Text="Bellek açar, arka planı susturur" Style="{StaticResource ProfilAciklama}"/>
         </StackPanel>
       </v:ModDugmesi>
       <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.leaf}" IsChecked="{Binding IsSaver, Mode=OneWay}" Command="{Binding SaverCommand}"
-                    Margin="0,0,12,0" AutomationProperties.Name="Tasarruf profili">
+                    Margin="0,0,14,14" AutomationProperties.Name="Tasarruf profili">
         <StackPanel>
-          <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource ProfilDurumu}" VerticalAlignment="Center"/><TextBlock Text="Tasarruf" Style="{StaticResource ProfilAdi}"/></DockPanel>
+          <TextBlock Text="Tasarruf" Style="{StaticResource ProfilAdi}"/>
           <TextBlock Text="Daha serin, daha uzun pil" Style="{StaticResource ProfilAciklama}"/>
         </StackPanel>
       </v:ModDugmesi>
       <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.moon}" IsChecked="{Binding IsQuiet, Mode=OneWay}" Command="{Binding QuietCommand}"
-                    Margin="0,0,12,0" AutomationProperties.Name="Sessiz profil">
+                    Margin="0,0,14,14" AutomationProperties.Name="Sessiz profil">
         <StackPanel>
-          <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource ProfilDurumu}" VerticalAlignment="Center"/><TextBlock Text="Sessiz" Style="{StaticResource ProfilAdi}"/></DockPanel>
+          <TextBlock Text="Sessiz" Style="{StaticResource ProfilAdi}"/>
           <TextBlock Text="{Binding QuietCardText}" Style="{StaticResource ProfilAciklama}"/>
         </StackPanel>
       </v:ModDugmesi>
-      <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.snowflake}" IsChecked="{Binding IsCooling, Mode=OneWay}" Command="{Binding CoolCommand}"
-                    Margin="0,0,12,0" AutomationProperties.Name="Serinlet" Visibility="{Binding ShowCool, Converter={StaticResource BossaGizle}}">
+      <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.thermometer}" IsChecked="{Binding IsCooling, Mode=OneWay}" Command="{Binding CoolCommand}"
+                    Margin="0,0,14,14" AutomationProperties.Name="Serinlet" Visibility="{Binding ShowCool, Converter={StaticResource BossaGizle}}">
         <StackPanel>
-          <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource ProfilDurumu}" VerticalAlignment="Center"/><TextBlock Text="Serinlet" Style="{StaticResource ProfilAdi}"/></DockPanel>
+          <TextBlock Text="Serinlet" Style="{StaticResource ProfilAdi}"/>
           <TextBlock Text="{Binding CoolButton}" Style="{StaticResource ProfilAciklama}"/>
         </StackPanel>
       </v:ModDugmesi>
@@ -198,42 +187,76 @@
       </StackPanel>
     </Border>
 
-    <!-- Grafik ve soğutma özeti -->
-    <Grid Margin="0,28,0,0">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*" MinWidth="230"/></Grid.ColumnDefinitions>
+    <!-- Performans grafiği ve fan kontrolü -->
+    <DockPanel Margin="0,24,0,0">
+      <Border>
+        <Border.Style>
+          <Style TargetType="Border" BasedOn="{StaticResource Kart}">
+            <Setter Property="DockPanel.Dock" Value="Right"/>
+            <Setter Property="Width" Value="300"/>
+            <Setter Property="Margin" Value="16,0,0,0"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Wide}" Value="False">
+                <Setter Property="DockPanel.Dock" Value="Top"/>
+                <Setter Property="Width" Value="NaN"/>
+                <Setter Property="Margin" Value="0,0,0,16"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <DockPanel>
+          <Button DockPanel.Dock="Bottom" Content="Soğutma ayarları" Command="{Binding GoCoolingCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,14,0,0"/>
+          <StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <v:Ikon Sekil="{StaticResource i.fan}" Boyut="18" Foreground="{DynamicResource AcikMavi}" Margin="0,0,10,0"/>
+              <TextBlock Text="Fan kontrolü" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <DockPanel Margin="0,18,0,0">
+              <CheckBox DockPanel.Dock="Right" Style="{StaticResource Anahtar}" IsChecked="{Binding FanAuto, Mode=TwoWay}" IsEnabled="{Binding CanCool}" AutomationProperties.Name="Otomatik fan modu"/>
+              <TextBlock Text="Otomatik mod" VerticalAlignment="Center"/>
+            </DockPanel>
+            <DockPanel Margin="0,16,0,0" IsEnabled="{Binding CoolManual}" Visibility="{Binding HasManual, Converter={StaticResource BossaGizle}}">
+              <TextBlock DockPanel.Dock="Right" Text="{Binding ManualPercent}" Style="{StaticResource Deger}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              <Slider Style="{StaticResource Kaydirac}" Minimum="0" Maximum="{Binding ManualMax}" Value="{Binding ManualLevel, Mode=TwoWay}" AutomationProperties.Name="Fan seviyesi"/>
+            </DockPanel>
+            <TextBlock Text="{Binding CoolingText}" Style="{StaticResource Kucuk}" Margin="0,14,0,0"/>
+            <TextBlock Text="{Binding FanText}" Style="{StaticResource Kucuk}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
       <Border Style="{StaticResource Kart}">
         <StackPanel>
           <DockPanel>
             <ListBox DockPanel.Dock="Right" ItemsSource="{Binding Ranges}" SelectedItem="{Binding Range, Mode=TwoWay}" Style="{StaticResource Bolmeli}" AutomationProperties.Name="Süre"/>
             <ListBox DockPanel.Dock="Right" ItemsSource="{Binding OverviewKinds}" SelectedItem="{Binding OverviewKind, Mode=TwoWay}" Style="{StaticResource Bolmeli}" Margin="0,0,10,0" AutomationProperties.Name="Ölçü"/>
-            <TextBlock Text="Performans" Style="{StaticResource SatirBasligi}" VerticalAlignment="Center"/>
+            <v:Ikon Sekil="{StaticResource i.chart-column}" Boyut="18" Foreground="{DynamicResource AcikMavi}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+            <TextBlock Text="Sistem performansı" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="NoWrap"/>
           </DockPanel>
-          <StackPanel Orientation="Horizontal" Margin="0,10,0,6">
-            <Border Width="14" Height="3" CornerRadius="1.5" Background="{DynamicResource Seri1}" VerticalAlignment="Center"/>
-            <TextBlock Text="İşlemci" Style="{StaticResource Kucuk}" Margin="6,0,18,0"/>
-            <Border Width="14" Height="3" CornerRadius="1.5" Background="{DynamicResource Seri2}" VerticalAlignment="Center"/>
-            <TextBlock Text="Ekran kartı" Style="{StaticResource Kucuk}" Margin="6,0,0,0"/>
-          </StackPanel>
-          <v:SeriGrafik Height="190" Seriler="{Binding Overview}" EnCok="100" Birim="{Binding OverviewUnit}" Sure="{Binding RangeSpan}"
-                        AutomationProperties.Name="İşlemci ve ekran kartı grafiği"/>
+          <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <v:SeriGrafik Height="180" Seriler="{Binding Overview}" EnCok="100" Birim="{Binding OverviewUnit}" Sure="{Binding RangeSpan}"
+                          AutomationProperties.Name="İşlemci ve ekran kartı grafiği"/>
+            <StackPanel Grid.Column="1" Margin="18,6,0,0" MinWidth="76">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource Seri1}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="İşlemci" Style="{StaticResource Kucuk}"/>
+              </StackPanel>
+              <TextBlock Text="{Binding OverviewCpuNow}" Style="{StaticResource Deger}" FontSize="{StaticResource FsAra}" Margin="16,2,0,18"/>
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource Seri2}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Ekran kartı" Style="{StaticResource Kucuk}"/>
+              </StackPanel>
+              <TextBlock Text="{Binding OverviewGpuNow}" Style="{StaticResource Deger}" FontSize="{StaticResource FsAra}" Margin="16,2,0,0"/>
+            </StackPanel>
+          </Grid>
         </StackPanel>
       </Border>
+    </DockPanel>
 
-      <Border Grid.Column="2" Style="{StaticResource Kart}">
-        <DockPanel>
-          <Button DockPanel.Dock="Bottom" Content="Soğutma ayarları" Command="{Binding GoCoolingCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,16,0,0"/>
-          <StackPanel>
-            <StackPanel Orientation="Horizontal">
-              <v:Ikon Sekil="{StaticResource i.fan}" Boyut="18" Foreground="{DynamicResource Sis}" Margin="0,0,10,0"/>
-              <TextBlock Text="Soğutma" Style="{StaticResource KartBasligi}" VerticalAlignment="Center"/>
-            </StackPanel>
-            <TextBlock Text="{Binding CoolingText}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold" Margin="0,14,0,0"/>
-            <TextBlock Text="Fan modu" Style="{StaticResource Kucuk}"/>
-            <TextBlock Text="{Binding FanText}" Style="{StaticResource Deger}" FontSize="{StaticResource FsGovde}" TextWrapping="Wrap" Margin="0,16,0,0"/>
-            <TextBlock Text="Fan hızı" Style="{StaticResource Kucuk}"/>
-          </StackPanel>
-        </DockPanel>
-      </Border>
-    </Grid>
+    <StackPanel Orientation="Horizontal" Margin="2,18,0,0">
+      <v:Ikon Sekil="{StaticResource i.info}" Boyut="14" Foreground="{DynamicResource Sis}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+      <TextBlock Text="{Binding Updated, StringFormat=Son güncelleme {0}}" Style="{StaticResource Kucuk}"/>
+    </StackPanel>
   </StackPanel>
 </UserControl>
