@@ -32,4 +32,11 @@
   </LinearGradientBrush>
   <DropShadowEffect x:Key="Isilti" Color="#0874B6" BlurRadius="18" ShadowDepth="0" Opacity="0.25"/>
   <SolidColorBrush x:Key="Iyi" Color="#1E9E6A"/>
+  <SolidColorBrush x:Key="KartKenar" Color="#C9D6E2"/>
+  <LinearGradientBrush x:Key="MenuSecili" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#40087CC1" Offset="0"/>
+    <GradientStop Color="#10087CC1" Offset="0.65"/>
+    <GradientStop Color="#00087CC1" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="ArkaPlan" Color="Transparent"/>
 </ResourceDictionary>

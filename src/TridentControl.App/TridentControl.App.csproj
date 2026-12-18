@@ -15,6 +15,7 @@
     <Using Remove="System.Drawing" />
     <Resource Include="Assets\trident.ico" />
     <Resource Include="Assets\trident.png" />
+    <Resource Include="Assets\arkaplan.jpg" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TridentControl.Core\TridentControl.Core.csproj" />
