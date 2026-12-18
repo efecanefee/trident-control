@@ -5,7 +5,8 @@ namespace TridentControl.Core.Fan;
 /// BIOS'a 0 göndermek "otomatik" demek olduğu için 1 (100 rpm) istenir; BIOS bunu durdurma ya da kendi en düşük
 /// hızı olarak uygular. Isı sınırına gelince QuietModePolicy her şeyi otomatiğe bırakır.
 /// </summary>
-public sealed class QuietBackend(PowerOnlyFanBackend power, IFanBackend fan) : IFanBackend
+/// <param name="stop">true: fanlar durmaya zorlanır (ara ara kısa bir kalkma sesi olabilir); false: tablodaki en düşük dönen hız.</param>
+public sealed class QuietBackend(PowerOnlyFanBackend power, IFanBackend fan, Func<bool> stop) : IFanBackend
 {
     public const int LowestRequest = 1;
 
@@ -15,7 +16,9 @@ public sealed class QuietBackend(PowerOnlyFanBackend power, IFanBackend fan) : I
     public void SetQuiet(int cpuHundredsRpm, int gpuHundredsRpm)
     {
         power.SetQuiet(0, 0);
-        if (fan.SupportsManualLevels) fan.SetLevel(LowestRequest, LowestRequest);
+        if (!fan.SupportsManualLevels) return;
+        if (!stop() && fan.ReadFanTable()?.Lowest is { } low) fan.SetLevel(low.Cpu, low.Gpu);
+        else fan.SetLevel(LowestRequest, LowestRequest);
     }
 
     /// <summary>Biri başarısız olsa da öteki geri döner.</summary>

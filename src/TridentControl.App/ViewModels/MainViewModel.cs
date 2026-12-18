@@ -46,7 +46,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         FanBackend = fan.Description;
         _fan = fan;
         // Sessiz mod işlemciyi sınırlar; fan denetimi varsa fanlardan en düşük hızı da ister.
-        _quiet = new QuietModeService(new QuietBackend(new PowerOnlyFanBackend(power), fan), _temps, new QuietModeOptions());
+        _quiet = new QuietModeService(new QuietBackend(new PowerOnlyFanBackend(power), fan, () => Settings.QuietFansStop), _temps, new QuietModeOptions());
         // BeginInvoke: kapanışta arayüz iş parçacığı döngünün bitmesini beklerken kilitlenmesin.
         _quiet.Changed += (_, _, reason) => Application.Current?.Dispatcher.BeginInvoke(() => { QuietReason = reason; RaiseQuiet(); if (!QuietOn && !ModeBusy) _ = SyncEarlyFanAsync(); });
 
@@ -66,7 +66,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
         Groups =
         [
-            new("Oyun", "", Game), new("Arka plan servisleri", "Anahtar açıkken servis kapalıdır.", Services), new("Gizlilik", "", Privacy),
+            new("Oyun", "", Game), new("Arka plan servisleri", "Anahtar açıksa servis çalışıyor. Kapatınca durur ve açılışta başlamaz; geri açınca eski haline döner.", Services), new("Gizlilik", "", Privacy),
             new("Masaüstü", "Çoğu, oturumu kapatıp açınca görünür.", Desktop),
             new("Windows Update", "Güncellemeler tamamen kapatılamaz; güvenlik yamaları her durumda gelir.", Update),
         ];

@@ -14,7 +14,7 @@ public sealed class TweakItem(TweakDefinition def, TweakEngine engine, Action<Tw
 
     public string Note => !IsSupported ? "Bu bilgisayarda geçerli değil." : string.Join(" ", new[]
     {
-        _state == TweakState.Partial ? "Bir kısmı zaten uygulanmış." : null,
+        _state == TweakState.Partial ? (Inverted ? "Bir kısmı zaten kapalı." : "Bir kısmı zaten uygulanmış.") : null,
         def.Risk == "medium" ? "Orta risk." : null,
         def.RequiresRestart ? "Yeniden başlatma gerekir." : null,
     }.Where(x => x is not null));
@@ -25,10 +25,21 @@ public sealed class TweakItem(TweakDefinition def, TweakEngine engine, Action<Tw
         set { if (value != IsOn) change(this, value); }
     }
 
+    /// <summary>Servis gibi "kapatan" ayarlarda anahtar özelliğin kendisini gösterir: açık = çalışıyor, kapatınca ayar uygulanır.</summary>
+    public bool Inverted => def.Profile == "services";
+
+    /// <summary>Ekrandaki anahtar. Inverted ise IsOn'un tersi.</summary>
+    public bool Switch
+    {
+        get => Inverted ? !IsOn : IsOn;
+        set { if (value != Switch) change(this, Inverted ? !value : value); }
+    }
+
     public void Refresh()
     {
         _state = SafeState(engine, def);
         Raise(nameof(IsOn));
+        Raise(nameof(Switch));
         Raise(nameof(Note));
     }
 

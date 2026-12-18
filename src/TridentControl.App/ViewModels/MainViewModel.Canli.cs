@@ -366,6 +366,13 @@ public sealed partial class MainViewModel
         try { return AutoStart.IsEnabled(); } catch { return false; }
     }
 
+    public bool QuietFansStop
+    {
+        get => Settings.QuietFansStop;
+        set { Settings.QuietFansStop = value; Settings.Save(); Raise(); Raise(nameof(QuietFansLow)); if (QuietOn) ShowToast("Sessiz modu kapatıp açınca geçerli olur."); }
+    }
+    public bool QuietFansLow { get => !Settings.QuietFansStop; set => QuietFansStop = !value; }
+
     public bool StartHidden { get => Settings.StartHidden; set { Settings.StartHidden = value; Settings.Save(); Raise(); } }
 
     public void GoTo(string section, string? tab = null)

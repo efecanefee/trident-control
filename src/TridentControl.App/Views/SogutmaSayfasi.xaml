@@ -89,6 +89,15 @@
           </StackPanel>
         </RadioButton>
 
+        <!-- Sessiz: dursun ya da kısık dönsün -->
+        <StackPanel Margin="46,2,16,12" Visibility="{Binding CoolQuiet, Converter={StaticResource BossaGizle}}">
+          <WrapPanel>
+            <RadioButton Content="Fanlar dursun" GroupName="SessizFan" IsChecked="{Binding QuietFansStop}" Style="{StaticResource Secenek}" Margin="0,0,16,0"/>
+            <RadioButton Content="En düşük hızda dönsün" GroupName="SessizFan" IsChecked="{Binding QuietFansLow}" Style="{StaticResource Secenek}"/>
+          </WrapPanel>
+          <TextBlock Text="Durunca fan ara ara kalkmaya çalışıp kısa bir ses çıkarabilir. En düşük hızda sürekli ama çok kısık bir uğultu olur." Style="{StaticResource Alt}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        </StackPanel>
+
         <!-- Elle seviye -->
         <StackPanel Margin="46,4,16,12" Visibility="{Binding CoolManual, Converter={StaticResource BossaGizle}}">
           <Slider Style="{StaticResource Kaydirac}" Minimum="0" Maximum="{Binding ManualMax}" Value="{Binding ManualLevel, Mode=TwoWay}" AutomationProperties.Name="Fan seviyesi"/>
