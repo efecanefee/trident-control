@@ -204,6 +204,9 @@
             </Style.Triggers>
           </Style>
         </Border.Style>
+        <Grid>
+        <v:Ikon Sekil="{StaticResource i.fan}" Boyut="120" Foreground="{DynamicResource AcikMavi}" Opacity="0.08"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-6" IsHitTestVisible="False"/>
         <DockPanel>
           <Button DockPanel.Dock="Bottom" Content="Soğutma ayarları" Command="{Binding GoCoolingCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,14,0,0"/>
           <StackPanel>
@@ -223,6 +226,7 @@
             <TextBlock Text="{Binding FanText}" Style="{StaticResource Kucuk}" TextWrapping="Wrap" Margin="0,2,0,0"/>
           </StackPanel>
         </DockPanel>
+        </Grid>
       </Border>
 
       <Border Style="{StaticResource Kart}">

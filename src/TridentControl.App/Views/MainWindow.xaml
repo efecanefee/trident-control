@@ -12,8 +12,16 @@
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
+    <!-- Zemin görseli: iki sütunun arkasında, içerik onun üstünde -->
+    <Rectangle Grid.ColumnSpan="2" Fill="{DynamicResource ArkaPlan}" IsHitTestVisible="False"/>
+
     <!-- ── Sol menü ── -->
     <Border Background="{DynamicResource KenarMenu}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,0,1,0">
+      <Grid>
+      <!-- Alt filigran -->
+      <Image Source="/Assets/trident.png" Width="170" Height="170" Opacity="0.14" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+             Margin="0,0,0,56" IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"
+             Visibility="{Binding Compact, Converter={StaticResource DogruysaGizle}}"/>
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,26,0,26" HorizontalAlignment="Center">
           <Image Source="/Assets/trident.png" Width="52" Height="52" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center">
@@ -42,6 +50,7 @@
           </ListBox.ItemTemplate>
         </ListBox>
       </DockPanel>
+      </Grid>
     </Border>
 
     <!-- ── İçerik ── -->
@@ -56,7 +65,7 @@
       <StackPanel Margin="32,26,32,0">
         <DockPanel>
           <!-- Sistem durumu: yalnızca Genel Bakış'ta -->
-          <Border DockPanel.Dock="Right" Style="{StaticResource Kart}" Padding="14,8" VerticalAlignment="Center"
+          <Border DockPanel.Dock="Right" Padding="4,8" VerticalAlignment="Center"
                   Visibility="{Binding Page, Converter={StaticResource Sayfa}, ConverterParameter='Genel Bakış'}">
             <StackPanel Orientation="Horizontal">
               <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,10,0">
@@ -69,7 +78,7 @@
               </Ellipse>
               <StackPanel>
                 <TextBlock Text="{Binding HealthTitle}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
-                <TextBlock Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}">
+                <TextBlock Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}" Opacity="0.8">
                   <Run Text="{Binding PowerText, Mode=OneWay}"/><Run Text=", "/><Run Text="{Binding ProfileText, Mode=OneWay}"/>
                 </TextBlock>
               </StackPanel>
