@@ -3,7 +3,7 @@
   {
     "id": "update.security-only",
     "title": "Yalnızca güvenlik güncellemeleri",
-    "description": "Büyük sürüm güncellemeleri bir yıl ertelenir, aylık güvenlik yamaları gelmeye devam eder. Windows Pro ve üstünde geçerlidir.",
+    "description": "Açıkken büyük Windows sürümleri bir yıl ertelenir, aylık güvenlik yamaları gelmeye devam eder. Kapalıyken yeni sürümler hemen kurulur. Windows Pro ve üstünde geçerlidir.",
     "profile": "update",
     "enabledByDefault": false,
     "actions": [
@@ -13,9 +13,10 @@
   },
   {
     "id": "update.no-drivers",
-    "title": "Windows Update sürücü kurmasın",
-    "description": "Ekran kartı sürücünün üzerine eski bir sürüm yazılmaz. Sürücüleri kendin güncellersin.",
+    "title": "Windows Update ile sürücü kurulumu",
+    "description": "Açıkken Windows Update sürücüleri kendisi günceller, bazen ekran kartı sürücüsünün üstüne eski sürüm yazar. Kapatınca sürücülere dokunmaz, onları kendin güncellersin.",
     "profile": "update",
+    "inverted": true,
     "enabledByDefault": false,
     "actions": [
       { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "name": "ExcludeWUDriversInQualityUpdate", "valueKind": "DWord", "value": 1 }

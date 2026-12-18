@@ -21,9 +21,7 @@ public sealed class TweakGroup(string title, string note, IReadOnlyList<TweakIte
     public string Title => title;
     public string Note => note;
     public IReadOnlyList<TweakItem> Items => items;
-    public string Summary => items.Count > 0 && items[0].Inverted
-        ? $"{items.Count(i => i.Switch)} / {items.Count} çalışıyor"
-        : $"{items.Count(i => i.IsOn)} / {items.Count} açık";
+    public string Summary => $"{items.Count(i => i.Switch)} / {items.Count} " + (items.Count > 0 && items.All(i => i.Definition.Profile == "services") ? "çalışıyor" : "açık");
     public void Refresh() => Raise(nameof(Summary));
 }
 

@@ -2,9 +2,10 @@
 [
   {
     "id": "desktop.effects",
-    "title": "Pencere animasyonları kapalı",
-    "description": "Pencereler ve görev çubuğu animasyonsuz açılır. Yazı tipi düzeltme ve küçük resimler açık kalır.",
+    "title": "Pencere animasyonları",
+    "description": "Açıkken pencereler ve görev çubuğu kayarak, solarak açılır. Kapatınca anında açılır; yazılar ve küçük resimler aynı kalır.",
     "profile": "desktop",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "name": "MinAnimate", "valueKind": "String", "value": "0" },
       { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAnimations", "valueKind": "DWord", "value": 0 }
@@ -12,9 +13,10 @@
   },
   {
     "id": "desktop.transparency",
-    "title": "Saydamlık kapalı",
-    "description": "Görev çubuğu ve Başlat menüsü düz renk olur, ekran kartına biraz daha az iş düşer.",
+    "title": "Saydamlık",
+    "description": "Açıkken görev çubuğu ve Başlat menüsü yarı saydam görünür. Kapatınca düz renk olur, ekran kartına biraz daha az iş düşer.",
     "profile": "desktop",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "valueKind": "DWord", "value": 0 }
     ]
@@ -22,7 +24,7 @@
   {
     "id": "desktop.classic-menu",
     "title": "Klasik sağ tık menüsü",
-    "description": "Windows 11'in kısaltılmış menüsü yerine tam menü açılır.",
+    "description": "Açıkken sağ tıklayınca bütün seçenekler tek menüde gelir. Kapalıyken Windows 11'in kısa menüsü açılır, gerisi \"Daha fazla seçenek\"in altında kalır.",
     "profile": "desktop",
     "enabledByDefault": false,
     "actions": [
@@ -32,7 +34,7 @@
   {
     "id": "desktop.end-task",
     "title": "Görev çubuğunda \"Görevi sonlandır\"",
-    "description": "Donan oyunu görev çubuğundaki simgesine sağ tıklayıp kapatabilirsin.",
+    "description": "Açıkken donan bir programı görev çubuğundaki simgesine sağ tıklayıp kapatabilirsin. Kapalıyken bunun için Görev Yöneticisi gerekir.",
     "profile": "desktop",
     "enabledByDefault": false,
     "actions": [
@@ -42,7 +44,7 @@
   {
     "id": "desktop.dark",
     "title": "Windows koyu tema",
-    "description": "Windows ve uygulamalar koyu renk olur.",
+    "description": "Açıkken Windows ve uygulamalar koyu renk olur. Kapalıyken açık renk olur.",
     "profile": "desktop",
     "enabledByDefault": false,
     "actions": [

@@ -3,8 +3,8 @@
 [
   {
     "id": "game.gamemode",
-    "title": "Windows Oyun Modu açık",
-    "description": "Windows oyun çalışırken arka plan işlerini ve güncelleme kurulumunu erteler.",
+    "title": "Windows Oyun Modu",
+    "description": "Açıkken Windows, oyun oynarken arka plan işlerini ve güncelleme kurulumunu erteler. Kapalıyken bunları oyun sırasında da yapabilir.",
     "profile": "game",
     "actions": [
       { "type": "registry", "path": "HKCU\\Software\\Microsoft\\GameBar", "name": "AutoGameModeEnabled", "valueKind": "DWord", "value": 1 }
@@ -12,9 +12,10 @@
   },
   {
     "id": "game.dvr-off",
-    "title": "Arka planda oyun kaydı kapalı",
-    "description": "Game DVR sürekli son dakikaları kaydeder; bu GPU ve disk yükü demek. Xbox Game Bar ile kayıt (Win+Alt+R) da kapanır.",
+    "title": "Arka planda oyun kaydı",
+    "description": "Açıkken Windows oyunun son dakikalarını sürekli kaydeder; bu, ekran kartını ve diski yorar. Kapatınca kayıt durur, Xbox Game Bar ile kayıt (Win+Alt+R) da çalışmaz.",
     "profile": "game",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKCU\\System\\GameConfigStore", "name": "GameDVR_Enabled", "valueKind": "DWord", "value": 0 },
       { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "valueKind": "DWord", "value": 0 }
@@ -23,7 +24,7 @@
   {
     "id": "game.hags",
     "title": "Donanım hızlandırmalı GPU zamanlaması",
-    "description": "GPU kendi bellek kuyruğunu yönetir, kare gecikmesi azalabilir. Yeniden başlatma gerekir.",
+    "description": "Açıkken ekran kartı kendi işlerini kendisi sıraya koyar, oyunda gecikme biraz azalabilir. Kapalıyken bu işi Windows yapar.",
     "profile": "game",
     "requiresRestart": true,
     "actions": [
@@ -33,7 +34,7 @@
   {
     "id": "game.mmcss",
     "title": "Oyunlara multimedya önceliği",
-    "description": "Windows'un çoklu ortam zamanlayıcısı ön plandaki oyuna daha fazla işlemci ve GPU önceliği verir.",
+    "description": "Açıkken Windows öndeki oyuna daha fazla işlemci ve ekran kartı zamanı ayırır. Kapalıyken Windows'un normal paylaşımı geçerlidir.",
     "profile": "game",
     "actions": [
       { "type": "registry", "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "valueKind": "DWord", "value": 10 },
@@ -44,9 +45,10 @@
   },
   {
     "id": "game.mouse-raw",
-    "title": "Fare ivmesi kapalı",
-    "description": "\"İşaretçi hassasiyetini artır\" kapanır; nişan alırken fare hareketi hızdan bağımsız olur. CS2 zaten ham giriş kullanır, masaüstünde fark edilir.",
+    "title": "Fare ivmesi",
+    "description": "Açıkken fareyi hızlı oynatınca imleç daha uzağa gider. Kapatınca imleç yalnızca elinin gittiği kadar gider, nişan almak tutarlı olur.",
     "profile": "game",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseSpeed", "valueKind": "String", "value": "0" },
       { "type": "registry", "path": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold1", "valueKind": "String", "value": "0" },
@@ -56,7 +58,7 @@
   {
     "id": "game.foreground-priority",
     "title": "Öndeki programa öncelik",
-    "description": "İşlemci zamanını ön plandaki oyuna daha sık ve kısa dilimlerle verir.",
+    "description": "Açıkken işlemci, ekranda önde olan programa (ör. oyuna) daha sık zaman verir. Kapalıyken Windows'un normal paylaşımı geçerlidir.",
     "profile": "game",
     "actions": [
       { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "valueKind": "DWord", "value": 38 }
@@ -64,9 +66,10 @@
   },
   {
     "id": "game.power-throttling",
-    "title": "Güç kısıtlaması kapalı",
-    "description": "Windows arka plandaki programların işlemci hızını kısmaz. Dizüstünde pil daha hızlı biter.",
+    "title": "Güç kısıtlaması",
+    "description": "Açıkken Windows arka plandaki programları yavaşlatıp pil kazandırır. Kapatınca her program tam hızda çalışır, dizüstünde pil daha çabuk biter.",
     "profile": "game",
+    "inverted": true,
     "enabledByDefault": false,
     "actions": [
       { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "name": "PowerThrottlingOff", "valueKind": "DWord", "value": 1 }
@@ -74,9 +77,10 @@
   },
   {
     "id": "game.sticky-keys",
-    "title": "Yapışkan tuş uyarısı kapalı",
-    "description": "Oyunda Shift'e beş kez basınca açılan ve oyunu alta atan pencere çıkmaz. Oturumu kapatıp açınca geçerli olur.",
+    "title": "Yapışkan tuş uyarısı",
+    "description": "Açıkken Shift'e beş kez basınca bir pencere çıkar ve oyunu alta atar. Kapatınca bu pencere çıkmaz. Oturumu kapatıp açınca geçerli olur.",
     "profile": "game",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys", "name": "Flags", "valueKind": "String", "value": "506" },
       { "type": "registry", "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys", "name": "Flags", "valueKind": "String", "value": "58" },
@@ -85,9 +89,10 @@
   },
   {
     "id": "game.background-apps",
-    "title": "Mağaza uygulamaları arka planda çalışmasın",
-    "description": "Kapalı Microsoft Store uygulamaları arka planda çalışmaz. WhatsApp gibi uygulamalar kapalıyken bildirim göndermez.",
+    "title": "Mağaza uygulamaları arka planda",
+    "description": "Açıkken Microsoft Store uygulamaları sen kapatsan da arka planda çalışıp bildirim gönderir. Kapatınca çalışmaz; WhatsApp gibi uygulamalar kapalıyken bildirim göndermez.",
     "profile": "game",
+    "inverted": true,
     "workSafe": false,
     "enabledByDefault": false,
     "actions": [
@@ -96,9 +101,10 @@
   },
   {
     "id": "game.mpo-off",
-    "title": "Çoklu düzlem kaplaması (MPO) kapalı",
-    "description": "İki ekranda titreme ya da kararma yaşıyorsan dene. Sorunun yoksa kapalı tutmanın faydası yok, gecikmeyi artırabilir.",
+    "title": "Çoklu düzlem kaplaması (MPO)",
+    "description": "Windows'ta normalde açıktır. İki ekranda titreme ya da kararma yaşıyorsan kapatmayı dene. Sorunun yoksa açık bırak, kapatmak gecikmeyi artırabilir.",
     "profile": "game",
+    "inverted": true,
     "risk": "medium",
     "enabledByDefault": false,
     "requiresRestart": true,
@@ -108,8 +114,8 @@
   },
   {
     "id": "game.msi-gpu",
-    "title": "Ekran kartı kesmeleri: MSI modu",
-    "description": "Ekran kartı kesmelerini hat paylaşmadan gönderir ve yüksek öncelik alır. Yalnızca destekleyen kartlarda görünür.",
+    "title": "Ekran kartı için MSI modu",
+    "description": "Açıkken ekran kartı işlemciye kendi özel hattından seslenir, gecikme biraz azalabilir. Kapalıyken başka aygıtlarla ortak hat kullanır. Yalnızca destekleyen kartlarda görünür.",
     "profile": "game",
     "risk": "medium",
     "enabledByDefault": false,
@@ -121,8 +127,8 @@
   },
   {
     "id": "game.msi-net",
-    "title": "Ağ kartı kesmeleri: MSI modu",
-    "description": "Ağ kartı için aynı ayar. Yalnızca destekleyen kartlarda görünür.",
+    "title": "Ağ kartı için MSI modu",
+    "description": "Üstteki ayarın ağ kartı için olanı. Yalnızca destekleyen kartlarda görünür.",
     "profile": "game",
     "risk": "medium",
     "enabledByDefault": false,
@@ -134,8 +140,8 @@
   },
   {
     "id": "game.msi-usb",
-    "title": "USB denetleyicisi kesmeleri: MSI modu",
-    "description": "Fare ve klavyenin bağlı olduğu USB denetleyicileri için aynı ayar.",
+    "title": "USB için MSI modu",
+    "description": "Aynı ayar, fare ve klavyenin bağlı olduğu USB denetleyicileri için.",
     "profile": "game",
     "risk": "medium",
     "enabledByDefault": false,
@@ -147,8 +153,8 @@
   },
   {
     "id": "game.tcp-latency",
-    "title": "Ağ kartında düşük gecikme",
-    "description": "Küçük paketler bekletilmeden gider. Yalnızca TCP kullanan oyunları etkiler; CS2 ve Valorant UDP kullanır.",
+    "title": "Ağda düşük gecikme",
+    "description": "Açıkken küçük ağ paketleri bekletilmeden gönderilir. Kapalıyken Windows onları biriktirip gönderir. Yalnızca TCP kullanan oyunlarda fark eder; CS2 ve Valorant etkilenmez.",
     "profile": "game",
     "enabledByDefault": false,
     "requiresRestart": true,
@@ -159,9 +165,10 @@
   },
   {
     "id": "game.dynamic-tick",
-    "title": "Dinamik zamanlayıcı kapalı",
-    "description": "Windows zamanlayıcısı boşta da sabit aralıkla çalışır. Pil ömrünü düşürdüğü için dizüstünde sunulmaz; BitLocker açıksa uygulanmaz.",
+    "title": "Dinamik zamanlayıcı",
+    "description": "Açıkken Windows boştayken iç saatini yavaşlatıp enerji kazandırır. Kapatınca saat hep sabit hızda çalışır. Pili düşürdüğü için dizüstünde sunulmaz; BitLocker açıksa uygulanmaz.",
     "profile": "game",
+    "inverted": true,
     "risk": "medium",
     "enabledByDefault": false,
     "requiresRestart": true,
@@ -172,9 +179,10 @@
   },
   {
     "id": "game.fast-startup-off",
-    "title": "Hızlı başlatma kapalı",
-    "description": "Bilgisayarı kapatıp açınca Windows gerçekten sıfırdan başlar. Açılış birkaç saniye uzar, sürücü sorunları azalır.",
+    "title": "Hızlı başlatma",
+    "description": "Açıkken bilgisayarı kapatınca Windows yarı uykuya geçer, açılış birkaç saniye hızlanır. Kapatınca her açılışta sıfırdan başlar, sürücü sorunları azalır.",
     "profile": "game",
+    "inverted": true,
     "enabledByDefault": false,
     "actions": [
       { "type": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "valueKind": "DWord", "value": 0 }

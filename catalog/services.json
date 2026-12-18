@@ -4,8 +4,9 @@
   {
     "id": "svc.unused",
     "title": "Evde kullanılmayan servisler",
-    "description": "Faks, mağaza demosu, uzaktan kayıt defteri ve çevrimdışı haritalar.",
+    "description": "Faks, mağaza demosu, uzaktan kayıt defteri ve çevrimdışı haritalar. Evde neredeyse hiç kullanılmaz; kapatınca bir şey kaybetmezsin.",
     "profile": "services",
+    "inverted": true,
     "actions": [
       { "type": "service", "service": "Fax", "startMode": "Disabled" },
       { "type": "service", "service": "RetailDemo", "startMode": "Disabled" },
@@ -16,8 +17,9 @@
   {
     "id": "svc.telemetry",
     "title": "Veri toplama servisleri",
-    "description": "Bağlı kullanıcı deneyimleri ve telemetri ile WAP yönlendirme servisi.",
+    "description": "Açıkken Windows kullanım bilgilerini toplayıp Microsoft'a gönderir. Kapatınca toplamaz.",
     "profile": "services",
+    "inverted": true,
     "actions": [
       { "type": "service", "service": "DiagTrack", "startMode": "Disabled" },
       { "type": "service", "service": "dmwappushservice", "startMode": "Disabled" }
@@ -26,8 +28,9 @@
   {
     "id": "svc.printer",
     "title": "Yazıcı ve tarayıcı",
-    "description": "Yazdırma kuyruğu ve tarayıcı servisi. Kapalıyken çıktı alamaz, PDF'e yazdıramazsın.",
+    "description": "Açıkken yazıcıdan çıktı alır, tarayıcı kullanırsın. Kapatınca çıktı alamaz, PDF'e de yazdıramazsın.",
     "profile": "services",
+    "inverted": true,
     "workSafe": false,
     "actions": [
       { "type": "service", "service": "Spooler", "startMode": "Disabled" },
@@ -37,8 +40,9 @@
   {
     "id": "svc.search",
     "title": "Arama dizini",
-    "description": "Dosyaları arka planda dizine ekler. Kapalıyken Başlat araması çalışır ama dosya bulması yavaşlar.",
+    "description": "Açıkken dosyalar arka planda dizine eklenir, aradığını hızlı bulursun. Kapatınca Başlat araması çalışır ama dosya bulması yavaşlar.",
     "profile": "services",
+    "inverted": true,
     "workSafe": false,
     "actions": [
       { "type": "service", "service": "WSearch", "startMode": "Disabled" }
@@ -47,8 +51,9 @@
   {
     "id": "svc.sharing",
     "title": "Ağda dosya paylaşımı",
-    "description": "Bu bilgisayardaki klasörlerin ağdan açılmasını sağlar. Elle başlatmaya alınır.",
+    "description": "Açıkken bu bilgisayardaki klasörler ağdaki başka bilgisayarlardan açılabilir. Kapatınca açılamaz; servis gerekirse elle başlar.",
     "profile": "services",
+    "inverted": true,
     "workSafe": false,
     "actions": [
       { "type": "service", "service": "LanmanServer", "startMode": "Manual" }
@@ -57,8 +62,9 @@
   {
     "id": "svc.location",
     "title": "Konum servisi",
-    "description": "Kapalıyken hava durumu ve otomatik saat dilimi konumunu bulamaz.",
+    "description": "Açıkken hava durumu, harita ve saat dilimi konumunu bulur. Kapatınca bulamaz.",
     "profile": "services",
+    "inverted": true,
     "workSafe": false,
     "actions": [
       { "type": "service", "service": "lfsvc", "startMode": "Disabled" }
@@ -67,8 +73,9 @@
   {
     "id": "svc.phone-wallet",
     "title": "Telefon ve cüzdan",
-    "description": "Telefon, cüzdan ve temassız ödeme servisleri.",
+    "description": "Açıkken telefon bağlantısı, cüzdan ve temassız ödeme servisleri çalışır. Kullanmıyorsan kapatabilirsin.",
     "profile": "services",
+    "inverted": true,
     "workSafe": false,
     "actions": [
       { "type": "service", "service": "PhoneSvc", "startMode": "Disabled" },
@@ -79,8 +86,9 @@
   {
     "id": "svc.error-reports",
     "title": "Hata raporlama ve uyumluluk yardımcısı",
-    "description": "Çöken programların raporunu toplar, eski programlar için uyumluluk önerir.",
+    "description": "Açıkken çöken programların raporu toplanır, eski programlar için uyumluluk önerisi çıkar. Kapatınca bunlar olmaz.",
     "profile": "services",
+    "inverted": true,
     "workSafe": false,
     "actions": [
       { "type": "service", "service": "WerSvc", "startMode": "Disabled" },
@@ -90,8 +98,9 @@
   {
     "id": "svc.diagnostics",
     "title": "Sorun giderme servisleri",
-    "description": "Kapalıyken Windows'un ağ ve donanım sorun gidericileri çalışmaz.",
+    "description": "Açıkken Windows'un ağ ve donanım sorun gidericileri çalışır. Kapatınca çalışmaz.",
     "profile": "services",
+    "inverted": true,
     "risk": "medium",
     "workSafe": false,
     "enabledByDefault": false,
@@ -104,8 +113,9 @@
   {
     "id": "svc.sysmain",
     "title": "SysMain (Superfetch)",
-    "description": "Sık açılan programları önceden belleğe alır. SSD'li bilgisayarda oyun sırasında disk ve belleği meşgul edebilir.",
+    "description": "Açıkken sık açtığın programlar önceden belleğe alınır, daha hızlı açılır. SSD'li bilgisayarda oyun sırasında diski ve belleği meşgul edebilir; kapatınca bu olmaz.",
     "profile": "services",
+    "inverted": true,
     "risk": "medium",
     "enabledByDefault": false,
     "actions": [

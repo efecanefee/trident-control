@@ -2,27 +2,30 @@
 [
   {
     "id": "privacy.telemetry",
-    "title": "Tanılama verisi en az düzeyde",
-    "description": "Windows, Microsoft'a yalnızca zorunlu tanılama verisini gönderir.",
+    "title": "Ayrıntılı tanılama verisi",
+    "description": "Açıkken Windows, nasıl kullandığına dair ayrıntılı bilgiyi Microsoft'a gönderir. Kapatınca yalnızca zorunlu en az bilgi gider.",
     "profile": "privacy",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowTelemetry", "valueKind": "DWord", "value": 1 }
     ]
   },
   {
     "id": "privacy.ad-id",
-    "title": "Reklam kimliği kapalı",
-    "description": "Uygulamalar sana özel reklam göstermek için ortak bir kimlik kullanamaz.",
+    "title": "Reklam kimliği",
+    "description": "Açıkken uygulamalar sana özel reklam seçmek için ortak bir kimlik kullanır. Kapatınca kullanamaz; reklam yine çıkabilir ama sana göre seçilmez.",
     "profile": "privacy",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "valueKind": "DWord", "value": 0 }
     ]
   },
   {
     "id": "privacy.activity",
-    "title": "Etkinlik geçmişi kapalı",
-    "description": "Açtığın dosya ve uygulamaların geçmişi toplanmaz.",
+    "title": "Etkinlik geçmişi",
+    "description": "Açıkken Windows açtığın dosya ve uygulamaların geçmişini tutar. Kapatınca tutmaz.",
     "profile": "privacy",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivities", "valueKind": "DWord", "value": 0 },
       { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "UploadUserActivities", "valueKind": "DWord", "value": 0 }
@@ -30,9 +33,10 @@
   },
   {
     "id": "privacy.suggestions",
-    "title": "Öneri ve reklamlar kapalı",
-    "description": "Başlat menüsü, Ayarlar ve kilit ekranındaki öneriler ile sessizce kurulan uygulamalar kapanır.",
+    "title": "Öneri ve reklamlar",
+    "description": "Açıkken Başlat menüsü, Ayarlar ve kilit ekranında öneriler çıkar, bazı uygulamalar sormadan kurulur. Kapatınca bunlar durur.",
     "profile": "privacy",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "valueKind": "DWord", "value": 0 },
       { "type": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338389Enabled", "valueKind": "DWord", "value": 0 },
@@ -44,18 +48,20 @@
   },
   {
     "id": "privacy.web-search",
-    "title": "Başlat aramasında web sonucu yok",
-    "description": "Aramalar Bing'e gitmez, yalnızca bilgisayarında arar. Oturumu kapatıp açınca geçerli olur.",
+    "title": "Başlat aramasında web sonuçları",
+    "description": "Açıkken Başlat'ta yazdığın her şey Bing'e de gider. Kapatınca yalnızca bilgisayarında arar. Oturumu kapatıp açınca geçerli olur.",
     "profile": "privacy",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "valueKind": "DWord", "value": 1 }
     ]
   },
   {
     "id": "privacy.copilot",
-    "title": "Windows Copilot kapalı",
-    "description": "Copilot ve görev çubuğundaki düğmesi kapanır.",
+    "title": "Windows Copilot",
+    "description": "Açıkken Copilot ve görev çubuğundaki düğmesi kullanılabilir. Kapatınca ikisi de kalkar.",
     "profile": "privacy",
+    "inverted": true,
     "enabledByDefault": false,
     "actions": [
       { "type": "registry", "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "name": "TurnOffWindowsCopilot", "valueKind": "DWord", "value": 1 }
@@ -63,9 +69,10 @@
   },
   {
     "id": "privacy.recall",
-    "title": "Recall kapalı",
-    "description": "Ekranın düzenli aralıklarla görüntüsünü kaydeden Recall özelliği çalışmaz.",
+    "title": "Recall",
+    "description": "Açıkken Windows ekranının görüntüsünü düzenli aralıklarla kaydeder, sonra geçmişte arayabilirsin. Kapatınca kayıt yapılmaz.",
     "profile": "privacy",
+    "inverted": true,
     "actions": [
       { "type": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableAIDataAnalysis", "valueKind": "DWord", "value": 1 }
     ]

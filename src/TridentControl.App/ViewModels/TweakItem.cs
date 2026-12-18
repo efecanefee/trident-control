@@ -14,7 +14,7 @@ public sealed class TweakItem(TweakDefinition def, TweakEngine engine, Action<Tw
 
     public string Note => !IsSupported ? "Bu bilgisayarda geçerli değil." : string.Join(" ", new[]
     {
-        _state == TweakState.Partial ? (Inverted ? "Bir kısmı zaten kapalı." : "Bir kısmı zaten uygulanmış.") : null,
+        _state == TweakState.Partial ? (Inverted ? "Bir kısmı zaten kapalı." : "Bir kısmı zaten açık.") : null,
         def.Risk == "medium" ? "Orta risk." : null,
         def.RequiresRestart ? "Yeniden başlatma gerekir." : null,
     }.Where(x => x is not null));
@@ -26,7 +26,7 @@ public sealed class TweakItem(TweakDefinition def, TweakEngine engine, Action<Tw
     }
 
     /// <summary>Servis gibi "kapatan" ayarlarda anahtar özelliğin kendisini gösterir: açık = çalışıyor, kapatınca ayar uygulanır.</summary>
-    public bool Inverted => def.Profile == "services";
+    public bool Inverted => def.Inverted || def.Profile == "services";
 
     /// <summary>Ekrandaki anahtar. Inverted ise IsOn'un tersi.</summary>
     public bool Switch
@@ -34,6 +34,10 @@ public sealed class TweakItem(TweakDefinition def, TweakEngine engine, Action<Tw
         get => Inverted ? !IsOn : IsOn;
         set { if (value != Switch) change(this, Inverted ? !value : value); }
     }
+
+    /// <summary>Durum çubuğu için: "Kapatıldı: Saydamlık" gibi, ekrandaki anahtarın yönüyle.</summary>
+    public string Done(bool applied) => $"{(applied != Inverted ? "Açıldı" : "Kapatıldı")}: {Title}";
+    public string Doing(bool applied) => $"{(applied != Inverted ? "Açılıyor" : "Kapatılıyor")}: {Title}";
 
     public void Refresh()
     {

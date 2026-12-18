@@ -238,7 +238,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             }
             foreach (var t in todo)
             {
-                Status = $"{(on ? "Uygulanıyor" : "Geri alınıyor")}: {t.Title}";
+                Status = t.Doing(on);
                 try
                 {
                     var did = await Task.Run(() => { if (on) { _engine.Apply(t.Definition); return true; } return _engine.Undo(t.Definition); });
@@ -248,8 +248,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             }
             Status = failed.Count > 0 ? $"{changed} ayar değişti, {failed.Count} ayar değiştirilemedi. {failed[0]}"
                 : doneMessage is not null ? $"{doneMessage}: {changed} ayar değişti."
-                : untouched > 0 ? $"{todo[0].Title}: bu ayar TridentControl'den önce de açıktı, geri alınacak bir değişiklik yok."
-                : changed > 0 ? $"{(on ? "Uygulandı" : "Geri alındı")}: {todo[0].Title}" : Status;
+                : untouched > 0 ? $"{todo[0].Title}: TridentControl'den önce de böyleydi, geri alınacak bir değişiklik yok."
+                : changed > 0 ? todo[0].Done(on) : Status;
         }
         finally { Busy = false; _gate.Release(); RefreshAll(); }
         return (changed, failed);
@@ -315,8 +315,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         catch (Exception ex) when (ex is InvalidDataException or IOException) { Status = ex.Message; return; }
         var ids = known.Select(k => k.Id).ToHashSet();
         var items = All.Where(t => ids.Contains(t.Definition.Id) && t.IsSupported && !t.IsOn).ToList();
-        if (items.Count == 0) { Status = "Profildeki ayarların hepsi zaten açık."; return; }
-        var text = $"{items.Count} ayar açılacak:\n\n{string.Join("\n", items.Select(i => i.Title))}" + (unknown.Count > 0 ? $"\n\n{unknown.Count} ayar bu sürümde yok, atlanacak." : "");
+        if (items.Count == 0) { Status = "Profildeki ayarların hepsi zaten uygulanmış."; return; }
+        var text = $"{items.Count} ayar değişecek:\n\n{string.Join("\n", items.Select(i => $"{i.Title}: {(i.Inverted ? "kapanacak" : "açılacak")}"))}" + (unknown.Count > 0 ? $"\n\n{unknown.Count} ayar bu sürümde yok, atlanacak." : "");
         if (MessageBox.Show(text, "Profili uygula", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
             await ApplyMany(items, true, "Profil uygulandı");
     }
