@@ -309,6 +309,26 @@ public sealed partial class MainViewModel
         RaiseCooling();
     }
 
+    // --- pencere genişliğine uyum ---
+    private double _width = 1200;
+
+    /// <summary>Pencere ekranın yarısına sığacak kadar daralınca menü ikonlara iner, kartlar alt alta dizilir.</summary>
+    public void SetWidth(double width)
+    {
+        if (Math.Abs(width - _width) < 1) return;
+        _width = width;
+        foreach (var n in new[] { nameof(Compact), nameof(SidebarWidth), nameof(CardColumns), nameof(ProfileColumns), nameof(TileColumns), nameof(Wide) }) Raise(n);
+    }
+
+    public bool Compact => _width < 1000;
+    public GridLength SidebarWidth => new(Compact ? 68 : 232);
+    private double ContentWidth => _width - SidebarWidth.Value - 64;
+    public int CardColumns => ContentWidth >= 640 ? 2 : 1;
+    public int ProfileColumns => ContentWidth >= 720 ? ModeColumns : 2;
+    public int TileColumns => ContentWidth >= 600 ? 3 : 1;
+    /// <summary>Grafik ile soğutma özeti yan yana sığıyor mu?</summary>
+    public bool Wide => ContentWidth >= 780;
+
     // --- Windows ile başlama ---
     private bool? _autoStart;
     public bool AutoStartOn

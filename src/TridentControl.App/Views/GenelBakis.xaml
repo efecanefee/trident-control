@@ -59,10 +59,9 @@
     </Border>
 
     <!-- İşlemci ve ekran kartı -->
-    <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <UniformGrid Columns="{Binding CardColumns}" Margin="0,0,-16,-16">
 
-      <Border Style="{StaticResource Kart}">
+      <Border Style="{StaticResource Kart}" Margin="0,0,16,16">
         <StackPanel>
           <DockPanel>
             <TextBlock DockPanel.Dock="Right" Text="{Binding CpuStatus}" Style="{StaticResource DurumRozeti}" VerticalAlignment="Center"/>
@@ -96,7 +95,7 @@
         </StackPanel>
       </Border>
 
-      <Border Grid.Column="2" Style="{StaticResource Kart}">
+      <Border Style="{StaticResource Kart}" Margin="0,0,16,16">
         <StackPanel>
           <DockPanel>
             <TextBlock DockPanel.Dock="Right" Text="{Binding GpuStatus}" Style="{StaticResource DurumRozeti}" VerticalAlignment="Center"/>
@@ -129,37 +128,37 @@
           </UniformGrid>
         </StackPanel>
       </Border>
-    </Grid>
+    </UniformGrid>
 
     <!-- Profiller -->
     <DockPanel Margin="0,28,0,12">
       <Button DockPanel.Dock="Right" Content="Profil ayrıntıları" Command="{Binding GoProfilesCommand}" Style="{StaticResource BaglantiDugme}" VerticalAlignment="Center"/>
       <TextBlock Text="Profiller" Style="{StaticResource SatirBasligi}"/>
     </DockPanel>
-    <UniformGrid Columns="{Binding ModeColumns}" Margin="0,0,-12,0" IsEnabled="{Binding ModeIdle}">
+    <UniformGrid Columns="{Binding ProfileColumns}" Margin="0,0,-12,-12" IsEnabled="{Binding ModeIdle}">
       <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.gamepad-2}" IsChecked="{Binding IsGame, Mode=OneWay}" Command="{Binding GameCommand}"
-                    Margin="0,0,12,0" AutomationProperties.Name="Oyun profili">
+                    Margin="0,0,12,12" AutomationProperties.Name="Oyun profili">
         <StackPanel>
           <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource ProfilDurumu}" VerticalAlignment="Center"/><TextBlock Text="Oyun" Style="{StaticResource ProfilAdi}"/></DockPanel>
           <TextBlock Text="Bellek açar, arka planı susturur" Style="{StaticResource ProfilAciklama}"/>
         </StackPanel>
       </v:ModDugmesi>
       <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.leaf}" IsChecked="{Binding IsSaver, Mode=OneWay}" Command="{Binding SaverCommand}"
-                    Margin="0,0,12,0" AutomationProperties.Name="Tasarruf profili">
+                    Margin="0,0,12,12" AutomationProperties.Name="Tasarruf profili">
         <StackPanel>
           <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource ProfilDurumu}" VerticalAlignment="Center"/><TextBlock Text="Tasarruf" Style="{StaticResource ProfilAdi}"/></DockPanel>
           <TextBlock Text="Daha serin, daha uzun pil" Style="{StaticResource ProfilAciklama}"/>
         </StackPanel>
       </v:ModDugmesi>
       <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.moon}" IsChecked="{Binding IsQuiet, Mode=OneWay}" Command="{Binding QuietCommand}"
-                    Margin="0,0,12,0" AutomationProperties.Name="Sessiz profil">
+                    Margin="0,0,12,12" AutomationProperties.Name="Sessiz profil">
         <StackPanel>
           <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource ProfilDurumu}" VerticalAlignment="Center"/><TextBlock Text="Sessiz" Style="{StaticResource ProfilAdi}"/></DockPanel>
           <TextBlock Text="{Binding QuietCardText}" Style="{StaticResource ProfilAciklama}"/>
         </StackPanel>
       </v:ModDugmesi>
       <v:ModDugmesi Style="{StaticResource ProfilKarti}" Tag="{StaticResource i.snowflake}" IsChecked="{Binding IsCooling, Mode=OneWay}" Command="{Binding CoolCommand}"
-                    Margin="0,0,12,0" AutomationProperties.Name="Serinlet" Visibility="{Binding ShowCool, Converter={StaticResource BossaGizle}}">
+                    Margin="0,0,12,12" AutomationProperties.Name="Serinlet" Visibility="{Binding ShowCool, Converter={StaticResource BossaGizle}}">
         <StackPanel>
           <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource ProfilDurumu}" VerticalAlignment="Center"/><TextBlock Text="Serinlet" Style="{StaticResource ProfilAdi}"/></DockPanel>
           <TextBlock Text="{Binding CoolButton}" Style="{StaticResource ProfilAciklama}"/>
@@ -199,8 +198,36 @@
     </Border>
 
     <!-- Grafik ve soğutma özeti -->
-    <Grid Margin="0,28,0,0">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*" MinWidth="230"/></Grid.ColumnDefinitions>
+    <DockPanel Margin="0,28,0,0" LastChildFill="True">
+      <Border>
+        <Border.Style>
+          <Style TargetType="Border" BasedOn="{StaticResource Kart}">
+            <Setter Property="DockPanel.Dock" Value="Right"/>
+            <Setter Property="Width" Value="280"/>
+            <Setter Property="Margin" Value="16,0,0,0"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Wide}" Value="False">
+                <Setter Property="DockPanel.Dock" Value="Top"/>
+                <Setter Property="Width" Value="NaN"/>
+                <Setter Property="Margin" Value="0,0,0,16"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <DockPanel>
+          <Button DockPanel.Dock="Bottom" Content="Soğutma ayarları" Command="{Binding GoCoolingCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+          <StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <v:Ikon Sekil="{StaticResource i.fan}" Boyut="18" Foreground="{DynamicResource Sis}" Margin="0,0,10,0"/>
+              <TextBlock Text="Soğutma" Style="{StaticResource KartBasligi}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Text="{Binding CoolingText}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold" Margin="0,14,0,0"/>
+            <TextBlock Text="Fan modu" Style="{StaticResource Kucuk}"/>
+            <TextBlock Text="{Binding FanText}" Style="{StaticResource Deger}" FontSize="{StaticResource FsGovde}" TextWrapping="Wrap" Margin="0,16,0,0"/>
+            <TextBlock Text="Fan hızı" Style="{StaticResource Kucuk}"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
       <Border Style="{StaticResource Kart}">
         <StackPanel>
           <DockPanel>
@@ -219,21 +246,6 @@
         </StackPanel>
       </Border>
 
-      <Border Grid.Column="2" Style="{StaticResource Kart}">
-        <DockPanel>
-          <Button DockPanel.Dock="Bottom" Content="Soğutma ayarları" Command="{Binding GoCoolingCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,16,0,0"/>
-          <StackPanel>
-            <StackPanel Orientation="Horizontal">
-              <v:Ikon Sekil="{StaticResource i.fan}" Boyut="18" Foreground="{DynamicResource Sis}" Margin="0,0,10,0"/>
-              <TextBlock Text="Soğutma" Style="{StaticResource KartBasligi}" VerticalAlignment="Center"/>
-            </StackPanel>
-            <TextBlock Text="{Binding CoolingText}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold" Margin="0,14,0,0"/>
-            <TextBlock Text="Fan modu" Style="{StaticResource Kucuk}"/>
-            <TextBlock Text="{Binding FanText}" Style="{StaticResource Deger}" FontSize="{StaticResource FsGovde}" TextWrapping="Wrap" Margin="0,16,0,0"/>
-            <TextBlock Text="Fan hızı" Style="{StaticResource Kucuk}"/>
-          </StackPanel>
-        </DockPanel>
-      </Border>
-    </Grid>
+    </DockPanel>
   </StackPanel>
 </UserControl>

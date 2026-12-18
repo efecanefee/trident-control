@@ -2,25 +2,25 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:TridentControl.App.Views"
-        Title="TridentControl" Width="1200" Height="780" MinWidth="960" MinHeight="600"
+        Title="TridentControl" Width="1200" Height="780" MinWidth="640" MinHeight="520"
         Icon="/Assets/trident.ico" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Kar}" Foreground="{DynamicResource Murekkep}" FontFamily="{StaticResource Govde}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="232"/>
+      <ColumnDefinition Width="{Binding SidebarWidth}"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
     <!-- ── Sol menü ── -->
     <Border Background="{DynamicResource KenarMenu}" BorderBrush="{DynamicResource Cizgi}" BorderThickness="0,0,1,0">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,22,16,24">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,8,24">
           <Image Source="/Assets/trident.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
           <TextBlock Text="TridentControl" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsAra}" FontWeight="SemiBold"
-                     Margin="10,0,0,0" VerticalAlignment="Center"/>
+                     Margin="10,0,0,0" VerticalAlignment="Center" Visibility="{Binding Compact, Converter={StaticResource DogruysaGizle}}"/>
         </StackPanel>
-        <StackPanel DockPanel.Dock="Bottom" Margin="22,12,16,20">
+        <StackPanel DockPanel.Dock="Bottom" Margin="22,12,16,20" Visibility="{Binding Compact, Converter={StaticResource DogruysaGizle}}">
           <TextBlock Text="{Binding DeviceName}" Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}" TextWrapping="NoWrap"
                      TextTrimming="CharacterEllipsis" ToolTip="{Binding DeviceName}"/>
           <TextBlock Text="{Binding Version}" Foreground="{DynamicResource Sis}" FontSize="{StaticResource FsKucuk}" Margin="0,2,0,0"/>
@@ -30,9 +30,9 @@
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Sayfalar">
           <ListBox.ItemTemplate>
             <DataTemplate>
-              <StackPanel Orientation="Horizontal">
+              <StackPanel Orientation="Horizontal" ToolTip="{Binding Name}">
                 <v:Ikon Sekil="{Binding Icon, Converter={StaticResource Kaynak}}" Boyut="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Visibility="{Binding DataContext.Compact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource DogruysaGizle}}"/>
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>

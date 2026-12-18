@@ -15,30 +15,29 @@
 
   <StackPanel MaxWidth="880" HorizontalAlignment="Left">
     <!-- Anlık değerler -->
-    <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="1.4*"/></Grid.ColumnDefinitions>
-      <Border Style="{StaticResource Kart}">
+    <UniformGrid Columns="{Binding TileColumns}" Margin="0,0,-12,-12">
+      <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
         <StackPanel>
           <TextBlock Text="İşlemci" Style="{StaticResource KartBasligi}"/>
           <TextBlock Text="{Binding Cpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}" Margin="0,8,0,0"/>
           <TextBlock Text="{Binding CpuStatus}" Style="{StaticResource Alt}"/>
         </StackPanel>
       </Border>
-      <Border Grid.Column="2" Style="{StaticResource Kart}">
+      <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
         <StackPanel>
           <TextBlock Text="Ekran kartı" Style="{StaticResource KartBasligi}"/>
           <TextBlock Text="{Binding Gpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}" Margin="0,8,0,0"/>
           <TextBlock Text="{Binding GpuStatus}" Style="{StaticResource Alt}"/>
         </StackPanel>
       </Border>
-      <Border Grid.Column="4" Style="{StaticResource Kart}">
+      <Border Style="{StaticResource Kart}" Margin="0,0,12,12">
         <StackPanel>
           <TextBlock Text="Fanlar" Style="{StaticResource KartBasligi}"/>
           <TextBlock Text="{Binding CoolingText}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
           <TextBlock Text="{Binding FanText}" Style="{StaticResource Alt}"/>
         </StackPanel>
       </Border>
-    </Grid>
+    </UniformGrid>
 
     <!-- Fan modu -->
     <TextBlock Text="Fan modu" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>

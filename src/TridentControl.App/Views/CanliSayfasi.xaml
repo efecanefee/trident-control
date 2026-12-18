@@ -9,7 +9,7 @@
                  Text="2 saniyede bir ölçülür, son 1 saat yalnızca bellekte tutulur. Okunamayan değerler boş kalır."/>
     </DockPanel>
     <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False" Margin="0,0,-16,0">
-      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding DataContext.CardColumns, RelativeSource={RelativeSource AncestorType=Window}}"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate>
           <Border Style="{StaticResource Kart}" Margin="0,0,16,16">
