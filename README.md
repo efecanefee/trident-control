@@ -1,10 +1,24 @@
-# TridentControl
+<p align="center">
+  <img src="docs/gorseller/baslik.png" alt="TridentControl" width="100%">
+</p>
 
-Windows için açık kaynak, geri alınabilir bir oyun ve sistem ayar aracı. Tek tıkla Oyun, Tasarruf, Sessiz ve Serinlet profilleri; canlı sıcaklık ve kullanım grafikleri; değiştirdiği her ayarın eski halini saklar ve tek tuşla geri döner.
+<p align="center">
+  <a href="https://github.com/efecanefee/trident-control/releases/latest"><img src="https://img.shields.io/github/v/release/efecanefee/trident-control?label=s%C3%BCr%C3%BCm&color=087CC1" alt="Sürüm"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-13B8F5" alt="Windows 10 ve 11">
+  <img src="https://img.shields.io/badge/.NET-10-64CEFF" alt=".NET 10">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-1D405C" alt="MIT lisansı"></a>
+</p>
 
-![TridentControl Genel Bakış](docs/ekran-genel-bakis.png)
+<p align="center">
+  <a href="https://github.com/efecanefee/trident-control/releases/latest"><b>İndir</b></a> ·
+  <a href="#neler-yapar">Neler yapar</a> ·
+  <a href="#hangi-bilgisayarda-ne-çalışır">Uyumluluk</a> ·
+  <a href="#english">English</a>
+</p>
 
-[English below](#english)
+Windows için açık kaynak, geri alınabilir bir oyun ve sistem ayar aracı. Tek tıkla **Oyun**, **Tasarruf**, **Sessiz** ve **Serinlet** profilleri; canlı sıcaklık ve kullanım grafikleri. Değiştirdiği her ayarın eski halini saklar ve tek tuşla geri döner.
+
+![Genel Bakış](docs/gorseller/genel-bakis.png)
 
 ## İndir ve çalıştır
 
@@ -28,6 +42,18 @@ Kaldırmak için **Ayarlar > Hakkında > Uygulamayı kaldır**: her ayarı eski 
 - **İzleme:** canlı grafikler, son 24 saatin ısı ve fan geçmişi, FPS kaydı (PresentMon) ve önce/sonra karşılaştırması, Windows gecikmesi, CS2 sunucularına ping, fare hızı, darboğaz arayan sistem kontrolü.
 - **Araçlar:** açılışta başlayan programlar, 40'tan fazla programı winget ile kurma, geçici dosya ve önbellek temizliği, Windows dosyalarını onarma, sorunlu sürücüleri bulma, geri yükleme noktası.
 - **Tepsi ve kısayol:** Ctrl + Alt + Q oyun içindeyken de Sessiz'i açıp kapatır; prize takınca Sessiz'i önerir. Koyu ve açık tema, profil dışa ve içe aktarma.
+
+## Ekranlar
+
+| Profiller | Soğutma |
+|---|---|
+| ![Profiller](docs/gorseller/profiller.png) | ![Soğutma](docs/gorseller/sogutma.png) |
+| **Windows ayarları** | **İzleme** |
+| ![Windows ayarları](docs/gorseller/windows-ayarlari.png) | ![İzleme](docs/gorseller/izleme.png) |
+
+Windows ayarlarında her anahtar özelliğin gerçek durumunu gösterir; açıklama, açıkken ve kapatınca ne olacağını söyler. Sistem kontrolü bilgisayarı yavaşlatan gerçek darboğazları arar:
+
+![Sistem kontrolü](docs/gorseller/sistem-kontrolu.png)
 
 ## Hangi bilgisayarda ne çalışır
 
