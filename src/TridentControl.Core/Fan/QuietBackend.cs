@@ -1,3 +1,5 @@
+using TridentControl.Core.Power;
+
 namespace TridentControl.Core.Fan;
 
 /// <summary>
@@ -9,6 +11,7 @@ namespace TridentControl.Core.Fan;
 public sealed class QuietBackend(PowerOnlyFanBackend power, IFanBackend fan, Func<bool> stop) : IFanBackend
 {
     public const int LowestRequest = 1;
+    private Guid? _modeBefore;
 
     public string Description => fan.SupportsManualLevels ? "İşlemci sınırı ve en düşük fan" : "İşlemci sınırı";
     public bool SupportsManualLevels => fan.SupportsManualLevels;
@@ -16,6 +19,9 @@ public sealed class QuietBackend(PowerOnlyFanBackend power, IFanBackend fan, Fun
     public void SetQuiet(int cpuHundredsRpm, int gpuHundredsRpm)
     {
         power.SetQuiet(0, 0);
+        // Her markada: Windows güç modunu en verimliye al. Pek çok üretici fan profilini buna bağlar.
+        if (_modeBefore is null && PowerMode.Get() is { } before && before != PowerMode.Efficiency && PowerMode.TrySet(PowerMode.Efficiency))
+            _modeBefore = before;
         if (!fan.SupportsManualLevels) return;
         if (!stop() && fan.ReadFanTable()?.Lowest is { } low) fan.SetLevel(low.Cpu, low.Gpu);
         else fan.SetLevel(LowestRequest, LowestRequest);
@@ -27,6 +33,7 @@ public sealed class QuietBackend(PowerOnlyFanBackend power, IFanBackend fan, Fun
         Exception? error = null;
         if (fan.SupportsManualLevels) { try { fan.SetAuto(); } catch (Exception ex) { error = ex; } }
         try { power.SetAuto(); } catch (Exception ex) { error ??= ex; }
+        if (_modeBefore is { } m) { PowerMode.TrySet(m); _modeBefore = null; }
         if (error is not null) throw error;
     }
 

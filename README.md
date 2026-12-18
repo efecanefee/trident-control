@@ -1,51 +1,87 @@
-# TridentControl
+<p align="center">
+  <img src="docs/gorseller/baslik.png" alt="TridentControl" width="100%">
+</p>
 
-Windows için açık kaynak, geri alınabilir bir oyun ve geliştirici ayar aracı. HP Victus ve Omen dizüstülerinde tek tuşla, ısıya karşı korumalı sessiz fan modu sunar.
+<p align="center">
+  <a href="https://github.com/efecanefee/trident-control/releases/latest"><img src="https://img.shields.io/github/v/release/efecanefee/trident-control?label=s%C3%BCr%C3%BCm&color=087CC1" alt="Sürüm"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-13B8F5" alt="Windows 10 ve 11">
+  <img src="https://img.shields.io/badge/.NET-10-64CEFF" alt=".NET 10">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-1D405C" alt="MIT lisansı"></a>
+</p>
 
-[English below](#english)
+<p align="center">
+  <a href="https://github.com/efecanefee/trident-control/releases/latest"><b>İndir</b></a> ·
+  <a href="#neler-yapar">Neler yapar</a> ·
+  <a href="#hangi-bilgisayarda-ne-çalışır">Uyumluluk</a> ·
+  <a href="#english">English</a>
+</p>
+
+Windows için açık kaynak, geri alınabilir bir oyun ve sistem ayar aracı. Tek tıkla **Oyun**, **Tasarruf**, **Sessiz** ve **Serinlet** profilleri; canlı sıcaklık ve kullanım grafikleri. Değiştirdiği her ayarın eski halini saklar ve tek tuşla geri döner.
+
+![Genel Bakış](docs/gorseller/genel-bakis.png)
+
+## İndir ve çalıştır
+
+1. [Releases](https://github.com/efecanefee/trident-control/releases/latest) sayfasından `TridentControl.exe` dosyasını indir. Kurulum yok, tek dosya.
+2. Çift tıkla. Exe imzalı olmadığı için Windows "Bilgisayarınız korundu" uyarısı gösterebilir: **Ek bilgi**, sonra **Yine de çalıştır**'a bas. İstersen indirdiğin dosyanın SHA256 özetini Releases sayfasındaki `.sha256` dosyasıyla karşılaştır.
+3. Uygulama yönetici izni ister; kayıt defteri, servis ve güç planı ayarlarına yazmak için gerekir.
+
+İlk açılışta kısa bir tanıtım çıkar. TridentControl bundan sonra Windows ile birlikte saatin yanındaki simgede başlar ve pencereyi kapatınca orada çalışmayı sürdürür. İkisi de **Ayarlar > Genel**'den kapatılır.
+
+Kaldırmak için **Ayarlar > Hakkında > Uygulamayı kaldır**: her ayarı eski haline getirir, Windows ile başlamayı kapatır ve bıraktığı dosyaları siler. Sonra exe'yi silmen yeterli.
 
 ## Neler yapar
 
-- **Arayüz:** koyu lacivert ve elektrik mavisi tema (açık tema da var), beş bölüm: Genel Bakış, Performans, Soğutma, İzleme, Ayarlar. İşlemci ve ekran kartının sıcaklığı, kullanımı ve frekansı canlı; 1 dakikadan 1 saate grafikler.
-- **Sessiz mod:** prize takılıyken işlemciyi pildeki gibi sınırlar (turbo kapalı, en çok %80 hız). Fanlara komut vermez; bilgisayar soğuyunca fanları kendisi yavaşlatır ya da durdurur. İşlemci 90 °C ya da ekran kartı 80 °C olursa sınır hemen kalkar, ısı 10 °C düşüp 30 saniye öyle kalınca yeniden sessize geçer.
-- **Oyun modu:** seçtiğin arka plan programlarını kapatıp bellek açar, oyun önceliği, Game DVR, kullanılmayan servisler ve veri toplama ayarlarını tek tıkla uygular. Ana ekranda neyin değiştiği hemen görünür.
-- **Tasarruf modu:** işlemci turbosunu prizde ve pilde kapatır; kapatınca eski değer döner.
-- **Serinlet:** fanları 3 dakika tam hızda döndürür, sonra otomatiğe bırakır (Victus S ve yeni Omen).
-- **Erken fan:** bilgisayar fanı geç açıyorsa 75 °C'de devreye sokar, 85 °C'de en yüksek seviyeye çıkar (aynı HP modelleri).
-- **Elle fan:** BIOS fan tablosundan seviye seçilir; 85 °C'de kendiliğinden otomatiğe döner (aynı HP modelleri).
-- **Oyunu tanıma:** oyun başlayınca Oyun modunu açar, bitince kapatır. Liste Windows'un kendi oyun kaydından gelir.
-- **Isı geçmişi ve hatırlatmalar:** son 24 saatin grafiği; pildeyken harici kart hep açıksa ve pil %80 dolunca bildirim.
-- **Soğutma uyarısı:** bilgisayar boştayken çok sıcaksa ya da sıcakken fan hızı 0 okunuyorsa uyarır. Sessiz mod bu durumda açılmaz.
-- **Ayarlar:** oyun, servis, gizlilik, masaüstü ve Windows Update ayarları tek tek açılıp kapanır. MSI modu ve ağ ayarları yalnızca bilgisayarın desteklediği aygıtlara uygulanır.
-- **Sistem:** yenileme hızı, bellek modülleri, disk, sürücü yaşı gibi gerçek darboğazları arar; oyundan önce bellek açar.
-- **Ekran kartı:** NVIDIA kartta canlı sıcaklık, kullanım, saat, bellek ve güç grafikleri; Denetim Masası rehberi.
-- **Ölçüm:** PresentMon ile FPS kaydı ve önce/sonra karşılaştırması, Windows gecikmesi, CS2 sunucularına ping, fare hızı.
-- **Açılış, programlar, araçlar:** açılışta başlayanları yönetir, 40'tan fazla programı winget ile kurar, geçici dosyaları temizler, sistemi onarır, sorunlu sürücüleri bulur.
-- **Geliştirici modu:** uzun dosya yolları, geliştirici modu, dosya uzantılarını gösterme; açık portlar ve araç sürümleri.
-- **Tepsi ve kısayol:** Ctrl + Alt + Q oyun içindeyken de sessiz modu açar; prize takınca önerir. Açık ve koyu tema, profil dışa ve içe aktarma. Windows ile tepside başlayabilir.
-- **Yapay zekâ ile tanı (isteğe bağlı):** bilgisayarın anonim bir özetini gösterir, sen onaylarsan kendi Anthropic hesabınla gönderip öneri alır.
+- **Genel Bakış:** işlemci ve ekran kartının sıcaklığı, kullanımı ve frekansı canlı; 1 dakikadan 1 saate grafikler; tek tık profiller ve fan kartı.
+- **Oyun:** seçtiğin arka plan programlarını kapatıp bellek açar; oyun önceliği, Game DVR, kullanılmayan servisler, veri toplama ve Windows güç modu ayarlarını tek tıkla uygular. Kapatınca yalnızca onun değiştirdikleri geri döner.
+- **Tasarruf:** işlemci turbosunu prizde ve pilde kapatır.
+- **Sessiz:** işlemciyi pildeki gibi sınırlar (turbo kapalı, en çok %80) ve Windows güç modunu "En iyi güç verimliliği"ne alır. Fan denetimi olan HP'lerde fanları da durdurur ya da en düşük hızda tutar (Soğutma sayfasında seçilir).
+- **Serinlet, Erken fan, Elle:** fanları 3 dakika tam hızda döndürme, 75 °C'de erken devreye sokma ve BIOS tablosundan seviye seçme (yalnızca fan denetimi olan HP'ler).
+- **Oyunu tanıma:** oyun başlayınca Oyun profilini açar, bitince kapatır.
+- **Windows ayarları:** oyun, servis, gizlilik, masaüstü ve Windows Update ayarları tek tek. Anahtar özelliğin gerçek durumunu gösterir; her açıklama açıkken ve kapatınca ne olacağını söyler.
+- **İzleme:** canlı grafikler, son 24 saatin ısı ve fan geçmişi, FPS kaydı (PresentMon) ve önce/sonra karşılaştırması, Windows gecikmesi, CS2 sunucularına ping, fare hızı, darboğaz arayan sistem kontrolü.
+- **Araçlar:** açılışta başlayan programlar, 40'tan fazla programı winget ile kurma, geçici dosya ve önbellek temizliği, Windows dosyalarını onarma, sorunlu sürücüleri bulma, geri yükleme noktası.
+- **Tepsi ve kısayol:** Ctrl + Alt + Q oyun içindeyken de Sessiz'i açıp kapatır; prize takınca Sessiz'i önerir. Koyu ve açık tema, profil dışa ve içe aktarma.
+
+## Ekranlar
+
+| Profiller | Soğutma |
+|---|---|
+| ![Profiller](docs/gorseller/profiller.png) | ![Soğutma](docs/gorseller/sogutma.png) |
+| **Windows ayarları** | **İzleme** |
+| ![Windows ayarları](docs/gorseller/windows-ayarlari.png) | ![İzleme](docs/gorseller/izleme.png) |
+
+Windows ayarlarında her anahtar özelliğin gerçek durumunu gösterir; açıklama, açıkken ve kapatınca ne olacağını söyler. Sistem kontrolü bilgisayarı yavaşlatan gerçek darboğazları arar:
+
+![Sistem kontrolü](docs/gorseller/sistem-kontrolu.png)
+
+## Hangi bilgisayarda ne çalışır
+
+| Özellik | HP Victus S / yeni Omen | Diğer HP, MSI, ASUS, Monster, Lenovo, Dell… |
+|---|---|---|
+| Profiller, Windows ayarları, izleme, araçlar | ✓ | ✓ |
+| Sessiz: işlemci sınırı ve Windows güç modu | ✓ | ✓ |
+| Sessiz: fanları durdurma ya da en düşük hız | ✓ | — |
+| Serinlet, Erken fan, Elle | ✓ | — |
+| Fan hızını okuma | ✓ | — |
+| İşlemci sıcaklığı | ✓ | Bilgisayar Windows'a bildiriyorsa |
+| Ekran kartı sıcaklığı | NVIDIA | NVIDIA |
+
+Windows güç modu (Ayarlar > Sistem > Güç'teki seçim) markadan bağımsızdır; ASUS, MSI, Lenovo ve Dell gibi pek çok üretici kendi fan profilini bu seçime bağlar, bu yüzden Sessiz ve Oyun çoğu bilgisayarda fan sesini de etkiler. Fanlara doğrudan komut ise yalnızca HP'nin BIOS arayüzüyle verilir; MSI, ASUS ve Monster'ın fan denetimi çekirdek sürücüsü ya da üreticinin kendi programını gerektirir ve TridentControl çekirdek sürücüsü kurmaz.
+
+Fan denetimi olan bilgisayarda Sessiz, ısı okunamazsa açılmaz. Fan denetimi olmayan bilgisayarda Sessiz yalnızca işlemciyi sınırladığı için ısı okunmasa da açılır; sınır bilgisayarı yalnızca serinletir.
+
+Yeni bir HP'de `tools/hp-wmi-probe.ps1` betiğini yönetici olarak çalıştırınca hangi fan komutlarının desteklendiği görünür; betik yalnızca okur. Ayrıntılar: [docs/FAN.md](docs/FAN.md).
 
 ## Güvenlik ilkeleri
 
 1. Her ayar açık bir JSON kataloğunda durur (`catalog/`). Şifreli ya da gizli ayar paketi yoktur.
 2. Bir ayar değişmeden önce ilk hali `%ProgramData%\TridentControl\backup.json` dosyasına yazılır. Her anahtar ve "Tümünü geri al" bu yedekten döner.
-3. Windows Defender, Windows Update, güvenlik duvarı, olay günlüğü ve hile koruma servisleri (Vanguard, EasyAntiCheat, BattlEye) katalogda yasaktır; doğrulama bunları reddeder. Aynı sonucu veren kayıt yolları da (çekirdek yalıtımı, güncellemeyi kapatma, güvenlik duvarı) reddedilir. Windows Update yalnızca ertelenebilir, kapatılamaz.
-4. Çekirdek sürücüsü kurulmaz. Isı ACPI ve `nvidia-smi` üzerinden okunur, fanlar HP'nin kendi BIOS WMI arayüzüyle yönetilir.
-5. Uygulama fanı hiçbir zaman kendisi durdurmaz; durdurma kararı bilgisayarın kendi fan ayarındadır. Isı okunamazsa sessiz mod açılmaz; uygulama kapanınca fanlar otomatiğe döner, uygulama çökerse HP firmware'i en geç 120 saniyede kendi moduna geçer.
+3. Windows Defender, Windows Update, güvenlik duvarı, olay günlüğü ve hile koruma servisleri (Vanguard, EasyAntiCheat, BattlEye) katalogda yasaktır; doğrulama bunları reddeder. Windows Update yalnızca ertelenebilir, kapatılamaz.
+4. Çekirdek sürücüsü kurulmaz. Isı ACPI ve `nvidia-smi` üzerinden okunur, HP fanları HP'nin kendi BIOS WMI arayüzüyle yönetilir.
+5. Sessiz modda fanlar durdurulsa da ısı izlenir: işlemci 90 °C ya da ekran kartı 80 °C olursa fanlar hemen otomatiğe döner, ısı 10 °C düşüp 30 saniye öyle kalınca yeniden sessize geçilir. Uygulama kapanınca fanlar otomatiğe döner; uygulama çökerse HP firmware'i en geç 120 saniyede kendi moduna geçer.
 6. Geri alınamayan tek işler temizlik, program kurma ve OneDrive'ı kaldırmadır; "Tümünü geri al" bunları kapsamaz.
-
-## Sessiz mod nasıl çalışır
-
-| Cihaz | Yol |
-|---|---|
-| Bütün bilgisayarlar | Prizdeyken işlemci turbosu kapanır, en yüksek hız %80'e iner; fan bilgisayarın kendi ayarında kalır |
-| HP Victus S / Omen (yeni) | Ek olarak Serinlet ve erken fan, BIOS fan komutlarıyla |
-
-Yeni bir cihazda önce `tools/hp-wmi-probe.ps1` betiğini yönetici olarak çalıştır. Betik yalnızca okur ve cihazın hangi komutları desteklediğini gösterir. Ayrıntılar: [docs/FAN.md](docs/FAN.md).
-
-### Başka bilgisayarlarda
-
-Modlar, ayarlar, ölçüm, temizlik, oyun tanıma, ısı geçmişi ve hatırlatmalar her Windows 10/11'de çalışır. Serinlet ve erken fan yalnızca tanınan HP Victus S ve yeni Omen modellerinde açılır; diğerlerinde gizlenir ve Bakım > Sistem sayfası neyin desteklendiğini yazar. Sıcaklığı Windows'a bildirmeyen bilgisayarda sessiz mod açılmaz.
+7. TridentControl veri toplamaz. İnternete yalnızca sen "Güncellemeleri denetle"ye, ping ölçümüne ya da program kurmaya basınca çıkar.
 
 ## Derleme
 
@@ -57,9 +93,13 @@ dotnet test
 dotnet run --project src/TridentControl.App
 ```
 
-Uygulama yönetici izni ister, çünkü kayıt defteri (HKLM), servis ve güç planı ayarlarına yazar.
+Tek dosyalık exe:
 
-Yapay zekâ özelliği için: `ant auth login` ya da `ANTHROPIC_API_KEY` ortam değişkeni.
+```powershell
+dotnet publish src/TridentControl.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:IncludeNativeLibrariesForSelfExtract=true -o yayin
+```
+
+`v` ile başlayan bir etiket (ör. `v1.0.0`) push edilince GitHub Actions exe'yi derleyip Releases sayfasına koyar.
 
 ## MCP sunucusu
 
@@ -94,14 +134,14 @@ MIT. Bkz. [LICENSE](LICENSE).
 
 ## English
 
-TridentControl is an open, reversible gaming and developer tuning tool for Windows, with a one-click, temperature-guarded quiet fan mode for HP Victus and Omen laptops.
+TridentControl is an open, reversible gaming and system tuning tool for Windows: one-click Game, Saver, Quiet and Cool profiles, live temperature and load graphs, and a backup of every value it changes so everything can be undone.
 
-- **Quiet mode:** drops the fans to their lowest level while on AC power. If the CPU reaches 90 °C or the GPU 80 °C, the fans go back to automatic at once; they return to quiet after cooling 10 °C for 30 seconds.
-- **Game mode, services, privacy, desktop and developer settings:** well-known, low-risk tweaks from an open JSON catalog. Every change is backed up first and can be undone one by one or all at once.
-- **Measurements:** PresentMon capture and before/after comparison, wake latency, ping to CS2 relays, mouse report rate.
-- **System check, live NVIDIA graphs, startup manager, winget installer, cleanup tools,** tray icon with a global hotkey, light and dark themes, and a read-only local MCP server.
-- **Optional AI diagnosis** that sends an anonymized, user-reviewed system summary with your own Anthropic account.
+- **Download:** grab `TridentControl.exe` from [Releases](https://github.com/efecanefee/trident-control/releases/latest). It is a single unsigned file, so Windows SmartScreen may warn; choose *More info*, then *Run anyway*. It asks for administrator rights.
+- **Runs in the background:** after the first launch it starts with Windows in the tray and keeps running when the window is closed. Both can be turned off in Settings > General. Settings > About > Uninstall reverts everything and removes its files.
+- **Quiet mode:** limits the CPU as on battery and switches the Windows power mode to best efficiency, which many vendors (ASUS, MSI, Lenovo, Dell) tie to their fan profile. On HP Victus S / new Omen it also stops the fans or holds them at the lowest speed, and hands them back to automatic at 90 °C CPU or 80 °C GPU.
+- **Direct fan control** (Cool, Early fan, Manual) works only on HP models with the BIOS fan interface. MSI, ASUS and Monster fan control would need a kernel driver, which TridentControl never installs.
+- **Settings, measurements and tools:** tweaks from an open JSON catalog, PresentMon FPS capture, wake latency, CS2 ping, system check, startup manager, winget installer, cleanup.
 
-Never touched: Defender, Windows Update, firewall, event log, anti-cheat services. No kernel driver. Fans are never fully stopped.
+Never touched: Defender, Windows Update, firewall, event log, anti-cheat services. No kernel driver, no telemetry.
 
 Build: `dotnet build -c Release`, `dotnet test`, `dotnet run --project src/TridentControl.App` on Windows with the .NET 10 SDK. License: MIT.

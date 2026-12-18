@@ -14,10 +14,23 @@
       </DockPanel>
     </Border>
 
+    <!-- Güncelleme -->
+    <Border Style="{StaticResource Kart}" Margin="0,16,0,0">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Güncellemeleri denetle" Command="{Binding CheckUpdateCommand}" Style="{StaticResource DuzDugme}" VerticalAlignment="Center"/>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="Güncelleme" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Aciklama}" Visibility="{Binding UpdateText, Converter={StaticResource BossaGizle}}" AutomationProperties.LiveSetting="Polite"/>
+          <Button Content="İndirme sayfasını aç" Command="{Binding OpenUpdateCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                  Visibility="{Binding HasUpdate, Converter={StaticResource BossaGizle}}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
     <TextBlock Text="Gizlilik" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
     <Border Style="{StaticResource Kart}">
       <TextBlock Style="{StaticResource Aciklama}" MaxWidth="9999"
-                 Text="TridentControl hiçbir veri toplamaz ve kendiliğinden internete bilgi göndermez. Ölçümler ve yedekler yalnızca bu bilgisayarda, ProgramData\TridentControl klasöründe durur. Yapay zekâ tanısı yalnızca sen özeti okuyup gönderince çalışır."/>
+                 Text="TridentControl hiçbir veri toplamaz ve kendiliğinden internete bilgi göndermez. Ölçümler ve yedekler yalnızca bu bilgisayarda, ProgramData\TridentControl klasöründe durur. Güncelleme yalnızca sen &quot;Güncellemeleri denetle&quot;ye basınca GitHub&apos;dan denetlenir."/>
     </Border>
 
     <TextBlock Text="Lisanslar" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
@@ -44,5 +57,15 @@
     </Border>
 
     <Button Content="Kaynak kodu GitHub'da aç" Command="{Binding OpenRepoCommand}" Style="{StaticResource BaglantiDugme}" HorizontalAlignment="Left" Margin="0,20,0,0"/>
+
+    <!-- Kaldırma -->
+    <TextBlock Text="Kaldırma" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Uygulamayı kaldır" Command="{Binding UninstallCommand}" Style="{StaticResource DuzDugme}" VerticalAlignment="Center"/>
+        <TextBlock Style="{StaticResource Aciklama}" MaxWidth="9999" Margin="0,0,16,0" VerticalAlignment="Center"
+                   Text="Değiştirilen her ayarı eski haline getirir, Windows ile başlamayı kapatır ve TridentControl'ün bu bilgisayarda bıraktığı dosyaları siler. Sonra exe dosyasını silmen yeterli."/>
+      </DockPanel>
+    </Border>
   </StackPanel>
 </UserControl>

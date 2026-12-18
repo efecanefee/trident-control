@@ -45,6 +45,7 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
                     case "powercfg": power.SetAcValue(a.Subgroup!, a.Setting!, a.AcValue!.Value); break;
                     case "powercfg-dc": power.SetDcValue(a.Subgroup!, a.Setting!, a.DcValue!.Value); break;
                     case "bcd": ApplyBoot(a); break;
+                    case "powermode": ApplyPowerMode(a); break;
                     default: throw new NotSupportedException(a.Type);
                 }
             }
@@ -89,6 +90,7 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
             case "powercfg-dc":
             case "scheme": power.RestoreFromBackup(e); break;
             case "bcd": BootConfig.Write(e.Key["bcd:".Length..], e.Existed ? e.Value : null); break;
+            case "powermode": if (Guid.TryParse(e.Value, out var g)) PowerMode.TrySet(g); break;
             default: throw new NotSupportedException(e.Kind);
         }
     }
@@ -98,6 +100,7 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
     {
         "registry" => TweakTargets.Expand(a.Path!).Select(p => a with { Path = p }),
         "service" => ServiceExists(a.Service!) ? [a] : [],
+        "powermode" => PowerMode.Get() is not null ? [a] : [],
         _ => (IEnumerable<TweakAction>)[a],
     }).ToList();
 
@@ -130,6 +133,8 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
                     return power.GetDcValue(a.Subgroup!, a.Setting!) == a.DcValue;
                 case "bcd":
                     return BootConfig.Read(a.Name!) == a.Value!.Value.GetString();
+                case "powermode":
+                    return PowerMode.Get() == Guid.Parse(a.Value!.Value.GetString()!);
                 default:
                     return false;
             }
@@ -296,6 +301,15 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
         BootConfig.Write(a.Name!, a.Value!.Value.GetString());
     }
 
+    // ── Windows güç modu ──
+
+    private void ApplyPowerMode(TweakAction a)
+    {
+        var old = PowerMode.Get() ?? throw new InvalidOperationException("Güç modu okunamadı.");
+        backup.RememberOriginal(new BackupEntry(KeyFor(a), "powermode", true, null, old.ToString(), DateTimeOffset.Now));
+        PowerMode.Set(Guid.Parse(a.Value!.Value.GetString()!));
+    }
+
     // ── yardımcılar ──
 
     internal static string KeyFor(TweakAction a) => a.Type switch
@@ -305,6 +319,7 @@ public sealed class TweakEngine(BackupStore backup, PowerPlanService power)
         "powercfg" => $"pwr:{a.Subgroup}/{a.Setting}",
         "powercfg-dc" => $"pwrdc:{a.Subgroup}/{a.Setting}",
         "bcd" => $"bcd:{a.Name}",
+        "powermode" => "powermode",
         _ => throw new NotSupportedException(a.Type),
     };
 

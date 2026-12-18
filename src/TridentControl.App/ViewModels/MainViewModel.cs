@@ -46,7 +46,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         FanBackend = fan.Description;
         _fan = fan;
         // Sessiz mod işlemciyi sınırlar; fan denetimi varsa fanlardan en düşük hızı da ister.
-        _quiet = new QuietModeService(new QuietBackend(new PowerOnlyFanBackend(power), fan, () => Settings.QuietFansStop), _temps, new QuietModeOptions());
+        _quiet = new QuietModeService(new QuietBackend(new PowerOnlyFanBackend(power), fan, () => Settings.QuietFansStop), _temps, new QuietModeOptions { NeedTemperature = fan.SupportsManualLevels });
         // BeginInvoke: kapanışta arayüz iş parçacığı döngünün bitmesini beklerken kilitlenmesin.
         _quiet.Changed += (_, _, reason) => Application.Current?.Dispatcher.BeginInvoke(() => { QuietReason = reason; RaiseQuiet(); if (!QuietOn && !ModeBusy) _ = SyncEarlyFanAsync(); });
 
@@ -91,6 +91,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         if (!Environment.IsPrivilegedProcess) Status = "Yönetici izni yok: sistem ayarları ve HP fan denetimi çalışmaz.";
         InitBackground();
         InitLive();
+        InitFirstRun();
     }
 
     public AppSettings Settings { get; } = AppSettings.Load();
@@ -108,7 +109,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         new("Performans", "i.gauge", ["Profiller", "Windows ayarları", "Ekran kartı", "Açılış", "Programlar"], "Profiller ve Windows ayarları"),
         new("Soğutma", "i.fan", ["Soğutma"], "Fanlar ve sıcaklıklar"),
         new("İzleme", "i.activity", ["Canlı", "Son 24 saat", "Testler", "Sistem kontrolü"], "Canlı ve geçmiş ölçümler"),
-        new("Ayarlar", "i.settings", ["Genel", "Araçlar", "Geliştirici", "Yapay zekâ", "Hakkında"], "Uygulama tercihleri ve araçlar"),
+        new("Ayarlar", "i.settings", ["Genel", "Araçlar", "Geliştirici", "Hakkında"], "Uygulama tercihleri ve araçlar"),
     ];
     private readonly Dictionary<string, string> _lastTab = [];
     private Section? _section;

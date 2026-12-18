@@ -36,6 +36,7 @@ public partial class MainWindow : Window
         _hotkey = new KisayolTusu(source, ToggleQuiet);
         _vm.QuietChanged += () => _tray?.SetState(_vm.QuietOn);
         _vm.PreferencesChanged += ApplyHotkey;
+        _vm.ExitRequested += () => { _exit = true; Close(); };
         ApplyHotkey();
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
     }
@@ -106,6 +107,7 @@ public partial class MainWindow : Window
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         _hotkey?.Dispose();
         _tray?.Dispose();
+        if (_vm.Uninstalling) MainViewModel.DeleteData();
         base.OnClosed(e);
     }
 }

@@ -31,7 +31,7 @@ public sealed record TweakDefinition
 
 public sealed record TweakAction
 {
-    /// <summary>registry | service | powercfg | powercfg-dc | bcd</summary>
+    /// <summary>registry | service | powercfg | powercfg-dc | bcd | powermode</summary>
     public required string Type { get; init; }
 
     // registry
@@ -105,6 +105,8 @@ public static class TweakCatalog
                     if (protectedServices.Any(s => (a.Path + "\\").Contains($"\\Services\\{s}\\", StringComparison.OrdinalIgnoreCase)))
                         throw new InvalidDataException($"{t.Id}: korunan servisin kaydına dokunulamaz");
                 }
+                if (a.Type == "powermode" && (a.Value is not { ValueKind: JsonValueKind.String } v || !Guid.TryParse(v.GetString(), out _)))
+                    throw new InvalidDataException($"{t.Id}: güç modu bir GUID olmalı");
                 if (a.Type == "bcd" && (!BootConfig.Allowed.Contains(a.Name) || a.Value is null))
                     throw new InvalidDataException($"{t.Id}: izin verilmeyen önyükleme ayarı ({a.Name})");
             }

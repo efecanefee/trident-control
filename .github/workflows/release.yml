@@ -1,0 +1,36 @@
+name: release
+
+# "v1.0.0" gibi bir etiket push edilince tek dosyalık exe'yi derler ve GitHub Releases'a koyar.
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/TridentControl.Core.Tests -c Release
+      - name: Exe'yi derle
+        run: >
+          dotnet publish src/TridentControl.App -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true
+          -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o yayin
+      - name: SHA256 özeti
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash yayin/TridentControl.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  TridentControl.exe" | Out-File -Encoding ascii yayin/TridentControl.exe.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: TridentControl ${{ github.ref_name }}
+          body_path: CHANGELOG.md
+          files: |
+            yayin/TridentControl.exe
+            yayin/TridentControl.exe.sha256

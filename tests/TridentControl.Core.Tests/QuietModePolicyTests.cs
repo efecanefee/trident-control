@@ -90,4 +90,21 @@ public class QuietModePolicyTests
         p.Enable();
         Assert.Equal(FanCommand.Auto, p.Decide(null, 82, T0).Command);
     }
+
+    [Fact]
+    public void Without_fan_control_unknown_temperature_keeps_cpu_limit()
+    {
+        var p = new QuietModePolicy(new QuietModeOptions { NeedTemperature = false });
+        Assert.Null(p.WhyNotStart(null, null, []));
+        p.Enable();
+        Assert.Equal(FanCommand.None, p.Decide(null, null, T0).Command);
+        Assert.Equal(QuietState.Quiet, p.State);
+        Assert.Equal(FanCommand.Auto, p.Decide(95, null, T0).Command);
+    }
+
+    [Fact]
+    public void With_fan_control_unknown_temperature_blocks_start()
+    {
+        Assert.NotNull(NewPolicy().WhyNotStart(null, null, []));
+    }
 }
