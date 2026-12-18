@@ -1,0 +1,30 @@
+<UserControl x:Class="TridentControl.App.Views.CanliSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:TridentControl.App.Views">
+  <StackPanel>
+    <DockPanel Margin="0,0,0,16">
+      <ListBox DockPanel.Dock="Right" ItemsSource="{Binding Ranges}" SelectedItem="{Binding Range, Mode=TwoWay}" Style="{StaticResource Bolmeli}" AutomationProperties.Name="Süre"/>
+      <TextBlock Style="{StaticResource Aciklama}" VerticalAlignment="Center"
+                 Text="2 saniyede bir ölçülür, son 1 saat yalnızca bellekte tutulur. Okunamayan değerler boş kalır."/>
+    </DockPanel>
+    <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False" Margin="0,0,-16,0">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Border Style="{StaticResource Kart}" Margin="0,0,16,16">
+            <StackPanel>
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+                <TextBlock Text="{Binding Name}" Style="{StaticResource KartBasligi}" VerticalAlignment="Center"/>
+              </DockPanel>
+              <v:SeriGrafik Height="110" Margin="0,12,0,0" Seriler="{Binding Series}" EnCok="{Binding Max}" Birim="{Binding Unit}"
+                            Sure="{Binding DataContext.RangeSpan, RelativeSource={RelativeSource AncestorType=Window}}"
+                            AutomationProperties.Name="{Binding Name}"/>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

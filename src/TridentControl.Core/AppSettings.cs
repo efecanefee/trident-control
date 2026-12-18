@@ -7,11 +7,13 @@ namespace TridentControl.Core;
 public sealed class AppSettings
 {
     /// <summary>system | light | dark</summary>
-    public string Theme { get; set; } = "system";
+    public string Theme { get; set; } = "dark";
     public bool CloseToTray { get; set; }
     public bool Hotkey { get; set; } = true;
     public bool SuggestQuietOnAc { get; set; } = true;
     public bool EarlyFan { get; set; }
+    /// <summary>Windows ile başlayınca pencere açılmasın, tepside beklesin.</summary>
+    public bool StartHidden { get; set; } = true;
     public bool AutoGame { get; set; }
     public bool RemindBattery { get; set; } = true;
     public bool RemindHybrid { get; set; } = true;

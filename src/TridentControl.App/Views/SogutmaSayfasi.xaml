@@ -1,0 +1,108 @@
+<UserControl x:Class="TridentControl.App.Views.SogutmaSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:TridentControl.App.Views">
+  <UserControl.Resources>
+    <Style x:Key="Baslik" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Alt" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="Foreground" Value="{DynamicResource Sis}"/>
+      <Setter Property="FontSize" Value="{StaticResource FsKucuk}"/>
+      <Setter Property="Margin" Value="0,2,0,0"/>
+    </Style>
+  </UserControl.Resources>
+
+  <StackPanel MaxWidth="880" HorizontalAlignment="Left">
+    <!-- Anlık değerler -->
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="1.4*"/></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Kart}">
+        <StackPanel>
+          <TextBlock Text="İşlemci" Style="{StaticResource KartBasligi}"/>
+          <TextBlock Text="{Binding Cpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}" Margin="0,8,0,0"/>
+          <TextBlock Text="{Binding CpuStatus}" Style="{StaticResource Alt}"/>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Style="{StaticResource Kart}">
+        <StackPanel>
+          <TextBlock Text="Ekran kartı" Style="{StaticResource KartBasligi}"/>
+          <TextBlock Text="{Binding Gpu, Converter={StaticResource Sayi}, ConverterParameter='{}{0:0}°'}" Style="{StaticResource Rakam}" FontSize="{StaticResource FsSayfa}" Margin="0,8,0,0"/>
+          <TextBlock Text="{Binding GpuStatus}" Style="{StaticResource Alt}"/>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="4" Style="{StaticResource Kart}">
+        <StackPanel>
+          <TextBlock Text="Fanlar" Style="{StaticResource KartBasligi}"/>
+          <TextBlock Text="{Binding CoolingText}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding FanText}" Style="{StaticResource Alt}"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Fan modu -->
+    <TextBlock Text="Fan modu" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}" Padding="8">
+      <StackPanel>
+        <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.fan}" IsChecked="{Binding CoolAuto}" AutomationProperties.Name="Otomatik">
+          <StackPanel>
+            <TextBlock Text="Otomatik" Style="{StaticResource Baslik}"/>
+            <TextBlock Text="Bilgisayarın kendi fan ayarı. Boştayken fanlar durabilir." Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </RadioButton>
+        <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.thermometer}" IsChecked="{Binding CoolEarly}" IsEnabled="{Binding CanCool}" AutomationProperties.Name="Erken fan">
+          <StackPanel>
+            <TextBlock Text="Erken fan" Style="{StaticResource Baslik}"/>
+            <TextBlock Text="75°'de fanları devreye sokar, 85°'de en yüksek seviyeye çıkarır. Bilgisayar fanı geç açıyorsa iyi gelir." Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </RadioButton>
+        <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.moon}" IsChecked="{Binding CoolQuiet}" AutomationProperties.Name="Sessiz">
+          <StackPanel>
+            <TextBlock Text="Sessiz" Style="{StaticResource Baslik}"/>
+            <TextBlock Text="İşlemciyi pildeki gibi sınırlar; fanlar soğuyunca durur. Bilgisayar sıcakken açılmaz." Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </RadioButton>
+        <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.snowflake}" IsChecked="{Binding CoolBoost}" IsEnabled="{Binding CanCool}" AutomationProperties.Name="Serinlet">
+          <StackPanel>
+            <TextBlock Text="Serinlet" Style="{StaticResource Baslik}"/>
+            <TextBlock Text="Fanlar 3 dakika tam hızda, sonra otomatik." Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </RadioButton>
+        <RadioButton GroupName="Fan" Style="{StaticResource SecenekSatiri}" Tag="{StaticResource i.gauge}" IsChecked="{Binding CoolManual}" IsEnabled="{Binding CanCool}" AutomationProperties.Name="Elle">
+          <StackPanel>
+            <TextBlock Text="Elle" Style="{StaticResource Baslik}"/>
+            <TextBlock Text="BIOS'un fan tablosundan bir seviye seç. 85°'de ya da ısı okunamazsa kendiliğinden otomatiğe döner." Style="{StaticResource Alt}"/>
+          </StackPanel>
+        </RadioButton>
+
+        <!-- Elle seviye -->
+        <StackPanel Margin="46,4,16,12" Visibility="{Binding CoolManual, Converter={StaticResource BossaGizle}}">
+          <Slider Style="{StaticResource Kaydirac}" Minimum="0" Maximum="{Binding ManualMax}" Value="{Binding ManualLevel, Mode=TwoWay}" AutomationProperties.Name="Fan seviyesi"/>
+          <TextBlock Text="{Binding ManualText}" Style="{StaticResource Alt}" Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <TextBlock Margin="12,6,12,8" Style="{StaticResource Alt}" Visibility="{Binding CanCool, Converter={StaticResource DogruysaGizle}}"
+                   Text="Erken fan, Serinlet ve Elle bu bilgisayarda kullanılamıyor: fan denetimi yalnızca tanınan HP Victus S ve yeni Omen modellerinde ve yönetici izniyle çalışır."/>
+      </StackPanel>
+    </Border>
+
+    <!-- Bilgi -->
+    <TextBlock Text="Bu bilgisayar" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}">
+      <StackPanel>
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding FanBackend}" Foreground="{DynamicResource Sis}"/>
+          <TextBlock Text="Fan denetimi"/>
+        </DockPanel>
+        <Border Height="1" Background="{DynamicResource Cizgi}" Margin="0,12"/>
+        <TextBlock Style="{StaticResource Aciklama}" MaxWidth="9999"
+                   Text="Ekran kartı Discrete moddayken hep açık kalır ve fanlar durmayabilir. OMEN Hub gibi üretici uygulamasından Hybrid moda geçersen daha sessiz ve serin olur."/>
+      </StackPanel>
+    </Border>
+
+    <TextBlock Text="Prizde ısıyı düşüren güç ayarları" Style="{StaticResource SatirBasligi}" Margin="0,28,0,10"/>
+    <Border Style="{StaticResource Kart}" Padding="20,4,20,4">
+      <ItemsControl ItemsSource="{Binding Quiet}" Style="{StaticResource Liste}" IsEnabled="{Binding Idle}"/>
+    </Border>
+  </StackPanel>
+</UserControl>

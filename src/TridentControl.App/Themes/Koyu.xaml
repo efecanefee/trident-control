@@ -1,26 +1,22 @@
-<!-- Koyu okyanus: derin su. Anahtar adları Acik.xaml ile birebir aynı olmalı. -->
+<!-- Koyu tema: lacivert zemin, elektrik mavisi yalnızca etkin durumlarda. Anahtar adları Acik.xaml ile birebir aynı olmalı. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="Kar" Color="#071C2D"/>
-  <SolidColorBrush x:Key="Panel" Color="#0B273C"/>
-  <SolidColorBrush x:Key="Murekkep" Color="#E2F1FB"/>
-  <SolidColorBrush x:Key="Sis" Color="#94B5CB"/>
-  <SolidColorBrush x:Key="Cizgi" Color="#1D4159"/>
-  <SolidColorBrush x:Key="Buz" Color="#4CB4E7"/>
-  <SolidColorBrush x:Key="BuzUstu" Color="#04192A"/>
-  <SolidColorBrush x:Key="Kor" Color="#FF9179"/>
-
-  <!-- Koyu zeminde yön ters: derinden yüzeye, sıcak uç en parlak -->
-  <LinearGradientBrush x:Key="IsiSeridi" StartPoint="0,0" EndPoint="1,0">
-    <GradientStop Color="#1B5F8C" Offset="0"/>
-    <GradientStop Color="#2F93CB" Offset="0.45"/>
-    <GradientStop Color="#6CC7F0" Offset="0.75"/>
-    <GradientStop Color="#D3F0FF" Offset="1"/>
-  </LinearGradientBrush>
-
-  <!-- Açık mod düğmesinin dolgusu; üstündeki yazı iki temada da beyaz -->
-  <LinearGradientBrush x:Key="ModAcik" StartPoint="0,0" EndPoint="0.35,1">
-    <GradientStop Color="#1577AF" Offset="0"/>
-    <GradientStop Color="#0A4470" Offset="1"/>
-  </LinearGradientBrush>
+  <SolidColorBrush x:Key="Kar" Color="#050B14"/>          <!-- ana zemin -->
+  <SolidColorBrush x:Key="KenarMenu" Color="#09182A"/>    <!-- sol menü -->
+  <SolidColorBrush x:Key="Panel" Color="#102033"/>        <!-- kart -->
+  <SolidColorBrush x:Key="Yuzey" Color="#142B42"/>        <!-- ikincil yüzey, seçili kart -->
+  <SolidColorBrush x:Key="Cizgi" Color="#1D405C"/>        <!-- kenarlık -->
+  <SolidColorBrush x:Key="Vurgu" Color="#087CC1"/>        <!-- ana vurgu: dolu düğme -->
+  <SolidColorBrush x:Key="Buz" Color="#13B8F5"/>          <!-- elektrik mavisi: etkin durum, grafik -->
+  <SolidColorBrush x:Key="AcikMavi" Color="#64CEFF"/>
+  <SolidColorBrush x:Key="Murekkep" Color="#EAF6FF"/>     <!-- ana metin -->
+  <SolidColorBrush x:Key="Sis" Color="#8CA9C0"/>          <!-- ikincil metin -->
+  <SolidColorBrush x:Key="BuzUstu" Color="#04121F"/>      <!-- elektrik mavisinin üstündeki yazı -->
+  <SolidColorBrush x:Key="VurguUstu" Color="#FFFFFF"/>    <!-- ana vurgunun üstündeki yazı -->
+  <SolidColorBrush x:Key="Kor" Color="#FF9B7A"/>          <!-- yalnızca uyarı -->
+  <SolidColorBrush x:Key="Gezinme" Color="#1A13B8F5"/>    <!-- üzerine gelince hafif mavi -->
+  <SolidColorBrush x:Key="Secili" Color="#2413B8F5"/>     <!-- seçili öğenin zemini -->
+  <!-- Grafik serileri: aynı aileden, açıklıkları belirgin farklı iki mavi -->
+  <SolidColorBrush x:Key="Seri1" Color="#64CEFF"/>
+  <SolidColorBrush x:Key="Seri2" Color="#087CC1"/>
 </ResourceDictionary>

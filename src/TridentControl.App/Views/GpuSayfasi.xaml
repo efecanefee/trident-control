@@ -3,24 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:TridentControl.App.Views">
   <StackPanel>
-    <TextBlock Text="{Binding Name}" Style="{StaticResource Aciklama}" Margin="0,0,0,20"/>
-    <StackPanel Visibility="{Binding IsNvidia, Converter={StaticResource BossaGizle}}">
-      <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False" Margin="0,0,-24,0">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <StackPanel Margin="0,0,24,24">
-              <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Sis}"/>
-              <TextBlock Text="{Binding Text}" FontFamily="{StaticResource Baslik}" FontSize="{StaticResource FsBaslik}" FontWeight="SemiBold"/>
-              <v:Grafik Height="56" Margin="0,6,0,0" Degerler="{Binding Values}" EnCok="{Binding Max}" Birim="{Binding Unit}"
-                        Renk="{DynamicResource Buz}" Taban="{DynamicResource Cizgi}" AutomationProperties.Name="{Binding Name, StringFormat={}{0} son bir dakika}"/>
-            </StackPanel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      <TextBlock Text="Grafikler bu sayfa açıkken son bir dakikayı gösterir." Style="{StaticResource Aciklama}" FontSize="{StaticResource FsKucuk}"/>
-
-      <TextBlock Text="NVIDIA Denetim Masası ayarları" Style="{StaticResource SatirBasligi}" Margin="0,32,0,0"/>
+    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+      <TextBlock Text="NVIDIA Denetim Masası ayarları" Style="{StaticResource SatirBasligi}"/>
       <TextBlock Text="Masaüstüne sağ tıklayıp NVIDIA Denetim Masası'nı aç ve sırayla uygula." Style="{StaticResource Aciklama}" Margin="0,0,0,4"/>
       <ItemsControl ItemsSource="{Binding Guide}" Focusable="False">
         <ItemsControl.ItemTemplate>

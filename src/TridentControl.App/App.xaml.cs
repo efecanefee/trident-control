@@ -36,6 +36,9 @@ public partial class App : Application
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         SessionEnding += (_, _) => window.PrepareForShutdown();
         ThreadPool.RegisterWaitForSingleObject(_show, (_, _) => Dispatcher.BeginInvoke(window.ShowFromTray), null, Timeout.Infinite, false);
-        window.Show();
+        // Windows ile başlayınca yalnızca tepsi simgesi açılır.
+        if (e.Args.Contains(TridentControl.Core.Sys.AutoStart.TrayArgument) && AppSettings.Load().StartHidden)
+            new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+        else window.Show();
     }
 }

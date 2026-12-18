@@ -3,6 +3,9 @@
                     xmlns:vm="clr-namespace:TridentControl.App.ViewModels">
   <vm:PageVisibility x:Key="Sayfa"/>
   <vm:EmptyToCollapsed x:Key="BossaGizle"/>
+  <vm:ResourceLookup x:Key="Kaynak"/>
+  <vm:NumberText x:Key="Sayi"/>
+  <vm:TrueToCollapsed x:Key="DogruysaGizle"/>
 
   <!-- Ayar satırı: başlık + açıklama solda, anahtar sağda, altında ince çizgi -->
   <DataTemplate x:Key="AyarSatiri" DataType="{x:Type vm:TweakItem}">
@@ -18,7 +21,7 @@
       <StackPanel Margin="0,14,24,14">
         <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
         <TextBlock Text="{Binding Description}" Style="{StaticResource Aciklama}"/>
-        <TextBlock Text="{Binding Note}" Foreground="{DynamicResource Buz}" FontSize="{StaticResource FsKucuk}"
+        <TextBlock Text="{Binding Note}" Foreground="{DynamicResource AcikMavi}" FontSize="{StaticResource FsKucuk}"
                    Visibility="{Binding Note, Converter={StaticResource BossaGizle}}"/>
       </StackPanel>
       <CheckBox Grid.Column="1" Style="{StaticResource Anahtar}" VerticalAlignment="Center" IsEnabled="{Binding IsSupported}"
